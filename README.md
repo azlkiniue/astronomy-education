@@ -31,7 +31,9 @@ npx serve .
 ```
 
 Opening `index.html` directly via `file://` also works, because translations and
-the catalog are plain `<script>` files (no `fetch`).
+the catalog are plain `<script>` files (no `fetch`). The few data files that a
+simulation reads have a copy written as a script (`<file>.js`) for the same reason.
+Only the Flash originals (`play.html`) need a server: Ruffle won't run from `file://`.
 
 ---
 
@@ -62,6 +64,7 @@ the catalog are plain `<script>` files (no `fetch`).
 │   ├── animationsLinks.html   # vendored source catalog (UNL), for reproducible builds
 │   ├── catalog-id-titles.js   # Indonesian title translations
 │   ├── build-catalog.js       # regenerates catalog-data.js + copies originals/ assets
+│   ├── build-disk-data.js     # writes the script copies of data files, for file://
 │   └── build-thumbs.js        # re-captures the card pictures (with thumbs.html)
 └── .github/workflows/deploy.yml   # GitHub Pages deploy
 ```

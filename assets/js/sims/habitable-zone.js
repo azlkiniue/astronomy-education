@@ -136,7 +136,7 @@ Sim.create({
     }
     var stars = null;
     window.__simBusy = (window.__simBusy || 0) + 1;   // (lets the thumbnail capturer wait for the data)
-    fetch("../shzStars.dat").then(function (r) { return r.arrayBuffer(); }).then(function (buf) {
+    DataFile.load("../shzStars.dat").then(function (buf) {
       var ds = new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("deflate")));
       return ds.arrayBuffer();
     }).then(function (buf) {

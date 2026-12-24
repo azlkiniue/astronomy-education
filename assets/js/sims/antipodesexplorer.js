@@ -63,7 +63,7 @@ Sim.create({
       mapData = cx.getImageData(0, 0, mapW, mapH).data;
       S.requestDraw();
     };
-    img.src = "../assets/img/sims/world-map.jpg";
+    DataFile.image(img, "../assets/img/sims/world-map.jpg");
 
     S.group("ap.opt");
     var hint = document.createElement("p");

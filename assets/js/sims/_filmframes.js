@@ -12,7 +12,8 @@
    55 MB for the nail. Drawing a frame converts it to RGB in a small canvas, which
    is then drawn scaled like any image, synchronously, whatever frame was asked for.
    The conversion is BT.601, with the chroma upsampled by libjpeg's "fancy"
-   triangle filter.
+   triangle filter. The page loads _datafile.js first: it reads the MP4, on the site
+   and from disk alike.
 
    Decoding uses WebCodecs. A small reader below walks the MP4's own sample table
    (moov/trak/mdia/minf/stbl) and feeds each sample to a VideoDecoder. A browser
@@ -296,22 +297,18 @@ window.FilmFrames = (function () {
       video.src = url; video.load();
     }
 
-    if (window.fetch && location.protocol !== "file:") {
-      fetch(src).then(function (res) { if (!res.ok) throw new Error(res.status); return res.arrayBuffer(); })
-        .then(function (buf) {
-          function fallback() {
-            blobURL = URL.createObjectURL(new Blob([buf], { type: "video/mp4" }));
-            viaVideo(blobURL);
-          }
-          var mp4;
-          try { mp4 = readMP4(buf); } catch (e) { fallback(); return; }
-          count = mp4.samples.length;
-          setSize(mp4.width, mp4.height);
-          if (!window.VideoDecoder || !window.EncodedVideoChunk) { fallback(); return; }
-          decodeAll(buf, mp4).then(function () { if (!film.done) fallback(); }, fallback);
-        })
-        .catch(function () { viaVideo(src); });
-    } else viaVideo(src);
+    DataFile.load(src).then(function (buf) {
+      function fallback() {
+        blobURL = URL.createObjectURL(new Blob([buf], { type: "video/mp4" }));
+        viaVideo(blobURL);
+      }
+      var mp4;
+      try { mp4 = readMP4(buf); } catch (e) { fallback(); return; }
+      count = mp4.samples.length;
+      setSize(mp4.width, mp4.height);
+      if (!window.VideoDecoder || !window.EncodedVideoChunk) { fallback(); return; }
+      decodeAll(buf, mp4).then(function () { if (!film.done) fallback(); }, fallback);
+    }).catch(function () { viaVideo(src); });
     return film;
   }
 
