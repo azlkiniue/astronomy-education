@@ -303,6 +303,18 @@ Sim.create({
       button.style.opacity = on ? "" : "0.45"; button.style.cursor = on ? "" : "default";
     }
 
+    /* Flash reads a typed number by adding up its digits, each divided by its power of ten. The sum can land a
+       hair above or below the number, which decides where half a step goes: 0.145 gives 0.15, 0.035 gives 0.03. */
+    function typedNumber(text) {
+      var m = /^([+\-]?)(\d*)\.?(\d*)$/.exec(text), sum = 0;
+      if (!m || !(m[2] + m[3])) return parseFloat(text);          // (with an exponent, or not a number)
+      (m[2] + m[3]).split("").forEach(function (digit, i) {
+        var power = m[2].length - 1 - i;
+        sum += power < 0 ? digit / Math.pow(10, -power) : digit * Math.pow(10, power);
+      });
+      return m[1] === "-" ? -sum : sum;
+    }
+
     /* one of the four parameters: a slider with a box to type in, both holding the value
        rounded to `digits` decimals (Standard Slider v6) */
     function parameter(key, min, max, digits, start, change) {
@@ -325,7 +337,7 @@ Sim.create({
         typing = false; box.style.fontStyle = "normal"; box.value = shown();
       }
       function enter() {                                          // (not a number: the old value goes in again)
-        var v = parseFloat(box.value);
+        var v = typedNumber(box.value);
         set(isFinite(v) ? v : value);
         change(value);
       }
@@ -441,6 +453,7 @@ Sim.create({
     }
 
     /* =============================== the canvas =============================== */
+    // (the arrow stays an arrow over the Sun and the tabs: the Original switches Flash's hand off for both)
     var tab = 0, sunHover = false, drag = null;                   // drag: how far the Sun's angle is from the pointer's
     function at(ev) {
       var r = S.canvas.getBoundingClientRect();
@@ -462,7 +475,6 @@ Sim.create({
         drag = pointerAngle(p) - sunAngle;
         sunHover = true;
         try { S.canvas.setPointerCapture(ev.pointerId); } catch (e) { /* no live pointer */ }
-        S.canvas.style.cursor = "grabbing";
         ev.preventDefault(); S.requestDraw();
         return;
       }
@@ -475,13 +487,11 @@ Sim.create({
       if (touch) return;
       var over = onSun(p, false);
       if (over !== sunHover) { sunHover = over; S.requestDraw(); }
-      S.canvas.style.cursor = over ? "grab" : tabAt(p, false) >= 0 ? "pointer" : "default";
     });
     function release(ev) {
       if (drag === null) return;
       drag = null;
       sunHover = ev.pointerType !== "touch" && onSun(at(ev), false);
-      S.canvas.style.cursor = sunHover ? "grab" : "default";
       S.requestDraw();
     }
     S.canvas.addEventListener("pointerup", release);

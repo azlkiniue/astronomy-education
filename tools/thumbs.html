@@ -46,6 +46,13 @@
       blinkcomparatorsimulator: [["click", "Queue every tenth"]]
     };
 
+    /* A card shows only the middle of its picture. In these tall sims the part that matters sits
+       higher up, at this share of the canvas's height: the picture is cut below, so that this
+       becomes its middle. */
+    var MIDDLE = {
+      ptolemaic: 0.377                                        // the Earth, in the Orbit View
+    };
+
     var only = new URLSearchParams(location.search).get("only");
     var ids = ANIM.sims.map(function (s) { return s.ready; }).filter(Boolean);
     if (only) ids = ids.filter(function (id) { return only.split(",").indexOf(id) !== -1; });
@@ -152,12 +159,12 @@
 
     // the sim's canvas over the stage colour that shows through it on the page, plus the
     // text boxes a few sims lay over their canvas
-    function still(frame) {
+    function still(frame, middle) {
       var d = frame.contentDocument, w = frame.contentWindow;
       var stage = d.querySelector(".sim-stage"), cv = stage && stage.querySelector("canvas");
       if (!cv || !cv.width) throw new Error("no canvas on the stage");
       var c = document.createElement("canvas");
-      c.width = cv.width; c.height = cv.height;
+      c.width = cv.width; c.height = middle ? Math.round(2 * middle * cv.height) : cv.height;
       var g = c.getContext("2d");
       g.fillStyle = w.getComputedStyle(stage).backgroundColor;
       g.fillRect(0, 0, c.width, c.height);
@@ -239,7 +246,7 @@
             pose(frame, POSE[item.id]);
             await settle(frame.contentWindow);
           }
-          var pic = shrink(still(frame)), blob = await webp(pic);
+          var pic = shrink(still(frame, MIDDLE[item.id])), blob = await webp(pic);
           item.errors = frame.contentWindow.__errors.slice();
           item.kb = blob.size / 1024;
           await save(item.id, blob);
