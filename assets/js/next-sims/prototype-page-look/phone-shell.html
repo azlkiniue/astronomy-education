@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Next-gen page looks</title>
+<meta name="claude:search" content="A throwaway design prototype of one page look for interactive astronomy simulations, tried on three of them: Three Views Simulator, where a person drags the Moon or plays time and sees the Moon's phase from Earth, the Sun or space; Gravity Algebra, where changing masses and distance changes the force; and Eclipsing Binary Simulator, where two stars pass in front of each other and a graph shows how bright the pair looks.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<!-- PROTOTYPE, throwaway. The private copy for trying the picked look on a real phone: the strip, and the page in a frame above it. -->
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#000}
+  iframe{display:block;width:100%;height:calc(100svh - 52px);border:0;background:#0b1020}
+  nav{height:52px;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 6px;background:#000;color:#fff;border-top:2px dashed #ff4fa0;font:600 15px/1 system-ui,sans-serif}
+  select{font:inherit;font-size:16px;color:#fff;height:44px;border:0;border-radius:8px;background:#222;padding:0 10px;min-width:0;flex:0 1 13rem}
+  :focus-visible{outline:3px solid #ff4fa0;outline-offset:1px}
+</style>
+</head>
+<body>
+<iframe id="f" title="The page look"></iframe>
+<nav aria-label="Prototype"><select id="v" aria-label="Sim"><option value="moonphases">Three Views</option><option value="gravalgebra">Gravity Algebra</option><option value="eclipsing-binary">Eclipsing Binary</option></select><select id="s" aria-label="What the page is showing"></select></nav>
+<script>
+{
+  const states = { moonphases: { "": "Opening", day: "Another day", play: "Playing", space: "From space", sun: "From the Sun", help: "Help", note: "Help, a note", numbers: "Numbers", hidden: "View hidden", about: "About" },
+    gravalgebra: { "": "Opening", changed: "One change", help: "Help", note: "Help, a note", why: "Why, 1 change", why3: "Why, 2 changes", numbers: "Numbers", predict: "Challenge", wrong: "Wrong answer", target: "Target", about: "About" },
+    "eclipsing-binary": { "": "Opening", star: "Star 1 open", system: "System open", real: "A real system", hr: "HR diagram", turned: "View turned", play: "Playing", help: "Help", note: "Help, a note", numbers: "Numbers", about: "About" } };
+  const f = document.getElementById("f"), s = document.getElementById("s"), v = document.getElementById("v"); let n = 0;
+  const show = () => { f.src = `next-sims/prototype-page-look.html?n=${++n}&variant=D&sim=${v.value}&bar=0${s.value ? "&state=" + s.value : ""}`; };
+  const fill = () => { s.innerHTML = Object.entries(states[v.value]).map(([k, t]) => `<option value="${k}">${t}</option>`).join(""); };
+  v.addEventListener("change", () => { fill(); show(); }); s.addEventListener("change", show); fill(); show();
+}
+</script>
+</body>
+</html>

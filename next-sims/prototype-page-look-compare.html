@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE, throwaway. The pick (look A with C's help button) holding three sims, side by side, all live, at laptop and phone size.
+     With ?first in the address: the first three looks, as they were compared. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Prototype: next-gen page look, side by side</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;padding:20px 24px 40px;background:#8d939e;color:#0d1117;font:16px/1.45 system-ui,sans-serif}
+  header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding-bottom:18px}
+  h1{font-size:20px;margin:0 auto 0 0}
+  label{display:flex;align-items:center;gap:8px}
+  select{font:inherit;height:44px;padding:0 10px;border-radius:8px;border:0;background:#fff;color:#0d1117}
+  .grid{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px 24px;align-items:start}
+  h2{font-size:17px;margin:0;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  h2 a{margin-left:auto;font-weight:400;font-size:15px;color:inherit;padding:8px 0}
+  section{display:contents}.head{order:1}.laptop{order:2}.phonebox{order:3}
+  p{margin:2px 0 0}.cap{display:none;font-weight:700;text-align:center;margin:0 0 6px}
+  .frame{position:relative;overflow:hidden;background:#000;border-radius:6px}
+  .phone{margin:0 auto;border-radius:26px;border:9px solid #0b0d12}
+  iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0}
+  .phonebox{padding-top:10px}
+  /* narrow window: the laptops one under the other, then the three phones in a row */
+  @media (max-width:900px){body{padding:16px 16px 40px}.grid{gap:8px 10px}.head,.laptop{grid-column:1/-1}.two{--n:2}.head{padding-top:12px}.head,.laptop{order:1}.cap{display:block}.phonebox{padding-top:22px}.phone{border-width:6px;border-radius:20px}}
+</style>
+</head>
+<body>
+<header><h1 id="h"></h1>
+  <label>Showing <select id="state"></select></label>
+  <label>Language <select id="lang"><option value="en">English</option><option value="id">Indonesia</option></select></label>
+</header>
+<div class="grid" id="grid"></div>
+<script>
+  "use strict";
+  const q = new URLSearchParams(location.search), first = q.has("first");
+  // each column: name, what to say, its address, and what each choice in the menu means there
+  const looks = first ? [["A · Bench", "Dark. Controls beside the picture; tabs under it on a phone.", "variant=A"], ["B · Plate", "Light, like a textbook. One column, controls under the figure.", "variant=B"], ["C · Sky", "The sim fills the window. Controls in a dock at the bottom.", "variant=C"]]
+    : [["Three Views Simulator", "The pilot. It animates and has two linked views, but no Challenges and no Why view.", "variant=D&sim=moonphases", { changed: "day", why: "space", play: "play" }], ["Gravity Algebra", "The fullest case: an equation, a Why view and two Challenges.", "variant=D&sim=gravalgebra", { play: "why", space: "predict" }], ["Eclipsing Binary Simulator", "The busiest: 18 controls, most of them in folds, a graph and a third view.", "variant=D&sim=eclipsing-binary", { changed: "star", space: "hr" }]];
+  const menu = first ? [["", "Opening"], ["changed", "One change"], ["why", "Why, 1 change"], ["why3", "Why, 2 changes"], ["numbers", "Numbers"], ["help", "Help"], ["predict", "Challenge"], ["wrong", "Wrong answer"], ["target", "Target"]]
+    : [["", "Opening"], ["help", "Help"], ["note", "Help, one note open"], ["numbers", "Numbers"], ["play", "Playing · Why view · Playing"], ["space", "From space · Challenge · HR diagram"], ["changed", "Another day · One change · A fold open"], ["about", "About"]];
+  document.getElementById("h").textContent = first ? "The first three looks for a next-gen sim page" : "The picked look: A with C’s help button, on three sims";
+  document.getElementById("state").innerHTML = menu.map(([v, n]) => `<option value="${v}">${n}</option>`).join(""); document.body.style.setProperty("--n", looks.length);
+  const grid = document.getElementById("grid"), S = document.getElementById("state"), L = document.getElementById("lang"), frames = [];
+  S.value = q.get("state") || ""; L.value = q.get("lang") || ((navigator.language || "").toLowerCase().startsWith("id") ? "id" : "en");
+  const src = (k, bar, map) => { const s = map && S.value in map ? map[S.value] : S.value; return `prototype-page-look.html?v=6&${k}&lang=${L.value}${s ? "&state=" + s : ""}${bar ? "" : "&bar=0"}`; };
+  for (const [name, says, k, map] of looks) {
+    const c = document.createElement("section"); c.innerHTML = `<div class="head"><h2>${name}<a>Open full size</a></h2><p>${says}</p></div>`; grid.append(c);
+    const link = c.querySelector("a");
+    for (const [cls, w, h] of [["laptop", 1280, 720], ["phone", 390, 700]]) { const b = document.createElement("div"), f = document.createElement("iframe"); b.className = "frame " + cls; f.width = w; f.height = h; f.title = `${name}, ${cls}`; b.append(f); let box = b; if (cls === "phone") { box = document.createElement("div"); box.className = "phonebox"; box.innerHTML = `<div class="cap">${name}</div>`; box.append(b); } c.append(box); frames.push({ b, f, k, map, w, h, link }); }
+  }
+  const load = () => frames.forEach(o => { o.f.src = src(o.k, false, o.map); o.link.href = src(o.k, true, o.map); });
+  const fit = () => frames.forEach(o => { const phone = o.w < 500, slim = innerWidth <= 900, edge = phone ? slim ? 12 : 18 : 0, room = phone ? o.b.parentNode.clientWidth : slim ? grid.clientWidth : (grid.clientWidth - 24 * (looks.length - 1)) / looks.length, s = Math.min(1, phone ? Math.min(first ? .8 : .95, (room - edge) / o.w) : room / o.w); o.f.style.transform = `scale(${s})`; o.b.style.width = o.w * s + edge + "px"; o.b.style.height = o.h * s + edge + "px"; });
+  // &report=1: after a moment, write down what this browser made of the pages, and send it to the local server's log
+  if (q.has("report")) setTimeout(() => {
+    const out = frames.map(o => { const w = o.f.contentWindow, d = w.document, r = s => { const e = d.querySelector(s); return e ? e.getBoundingClientRect() : { right: 0, bottom: 0, height: 0 }; }, R = Math.round; return [o.k.replace(/.*=/, "") + (o.w < 500 ? " phone" : " laptop"), "err:" + (w.__errs.join("~") || "none"), "side:" + (d.documentElement.scrollWidth - d.documentElement.clientWidth), "eqRight:" + R(r(".eq-after").right), "eqH:" + R(r(".eqs").height), "scene:" + R(r(".scene").height), "ctl:" + R(Math.max(...[...d.querySelectorAll(".choice")].map(e => e.getBoundingClientRect().bottom))), "fonts:" + [...d.fonts].filter(f => f.status === "loaded").length].join(" "); });
+    const e = (navigator.userAgent.match(/(Firefox|Chrome|Version)\/[\d.]+/) || ["?"])[0]; window.report = e + " | " + out.join(" | "); new Image().src = "/__look?" + encodeURIComponent(window.report);
+  }, 7000);
+  S.onchange = L.onchange = load; addEventListener("resize", fit); fit(); fit(); load();   // twice: the first run brings in the scrollbar
+</script>
+</body>
+</html>
