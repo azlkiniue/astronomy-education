@@ -1,11 +1,8 @@
 # How a Next-gen sim is built
 
-What every Next-gen sim is made of, and the checks that run on it. [The standard](standard.md) says what a sim must have, and [the look](look.md) says what its page looks like; this page says what to build it with. The reasons are in [ADR 0004](../adr/0004-next-gen-sims-plain-scripts-html-over-canvas.md). The terms are defined in [`GLOSSARY.md`](../../GLOSSARY.md).
+What every Next-gen sim is made of, and the checks that run on it. [The standard](standard.md) says what a sim must have, [the look](look.md) says what its page looks like, and [the framework](framework.md) says how to write one; this page says what to build it with. The reasons are in [ADR 0004](../adr/0004-next-gen-sims-plain-scripts-html-over-canvas.md). The terms are defined in [`GLOSSARY.md`](../../GLOSSARY.md).
 
-Decided on 2026-12-24 in [Keep vanilla JS or change the stack?](https://github.com/azlkiniue/astronomy-education/issues/9) It holds for Next-gen sims only. The Original rebuilds stay as they are. Two tickets can still change it before the batches start:
-
-- [What does the Next-gen framework give every sim?](https://github.com/azlkiniue/astronomy-education/issues/15) settles the framework's calls.
-- The [pilot](https://github.com/azlkiniue/astronomy-education/issues/12) tries all of it on one real sim.
+Decided on 2026-12-24 in [Keep vanilla JS or change the stack?](https://github.com/azlkiniue/astronomy-education/issues/9) It holds for Next-gen sims only. The Original rebuilds stay as they are. [What does the Next-gen framework give every sim?](https://github.com/azlkiniue/astronomy-education/issues/15) then settled the framework's calls. The [pilot](https://github.com/azlkiniue/astronomy-education/issues/12) tries all of it on one real sim, and can still change it before the batches start.
 
 ## It opens from disk
 
@@ -29,12 +26,14 @@ next-sims/<id>.html                   the page
 assets/js/next-sims/<id>/model.js     the calculation and its variables
 assets/js/next-sims/<id>/strings.js   every text, in both languages
 assets/js/next-sims/<id>/view.js      the picture, controls and Challenges
-assets/js/next/                       shared by all: framework, shared drawings, palette
+assets/js/next/                       shared by all: framework, shared drawings, palette, fonts
+assets/js/next/next.d.ts              the contract every sim is checked against
 tests/                                the checks
 ```
 
 - Data that only one sim uses goes in that sim's folder.
 - The framework is separate from `assets/js/sim.js`, which stays with the Original rebuilds.
+- Every script and style address on a page ends in a version number made from the file's contents, because browsers keep old copies. A small tool writes them. Which files a page loads, and in what order, is in [the framework](framework.md#script-order).
 - A sim may load the rebuilds' `assets/js/sims/_*.js` helpers unchanged ([ADR 0001](../adr/0001-next-gen-sims-beside-frozen-original-rebuilds.md)). When it needs one changed, the changed copy goes in `assets/js/next/`.
 
 ## The model
@@ -83,8 +82,9 @@ The checks run on every pull request, and on `main` before each deploy. A failur
 | Numbers follow the page's language (S33) | standard | browser |
 | Contrast, sideways scrolling, hit areas and text size (S38 to S41) | standard | browser |
 | The page opens from disk without an error | this page | browser |
+| The version numbers on script and style addresses are up to date | this page | Node |
 
 - The Node checks use Node's own test runner. The browser checks use Playwright, in Chromium and WebKit, the engines behind Chrome and Safari.
 - The browser checks can read text drawn on a canvas too, by wrapping `fillText`: its size, and its contrast with what is behind it. They can't see a hit area unless it is an HTML element.
 - Each run saves stills of every sim, on a phone and a laptop screen and in both languages, for the second checker. No machine compares them, because that fails on every font or browser update.
-- None of these checks exists yet. The pilot builds the ones its own sim needs, and [What is the batch roster and order?](https://github.com/azlkiniue/astronomy-education/issues/13) decides when the rest land. Until a check exists, a person or an agent does its job by eye.
+- None of these checks exists yet. The type check, the strings check and the version check come with [the framework](https://github.com/azlkiniue/astronomy-education/issues/20). The pilot builds the others its own sim needs, and [What is the batch roster and order?](https://github.com/azlkiniue/astronomy-education/issues/13) decides when the rest land. Until a check exists, a person or an agent does its job by eye.

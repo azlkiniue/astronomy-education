@@ -16,7 +16,7 @@ Decided in [Keep vanilla JS or change the stack?](https://github.com/azlkiniue/a
 
 - Each sim is split into a model, its strings and a view, so a test can call the model and read the strings without the page.
 - A picture is laid out for the width it is shown at, instead of being drawn at a fixed size and shrunk. At 360 CSS px wide, the canvas text of today's sims typically comes out near 5 CSS px; the standard asks for at least 12.
-- Canvas and HTML have to stay in step in every frame, and the framework does that, not each sim. On a Mac, moving 40 labels and 10 touch areas took about 0.5 ms a frame, not counting painting. It hasn't been tried on a phone yet. [What does the Next-gen framework give every sim?](https://github.com/azlkiniue/astronomy-education/issues/15) does that before the pilot.
+- Canvas and HTML have to stay in step in every frame, and the framework does that, not each sim. On a Mac, moving 40 labels and 10 touch areas took about 0.5 ms a frame, not counting painting. On the maintainer's phone they stayed in step too, tried in [What does the Next-gen framework give every sim?](https://github.com/azlkiniue/astronomy-education/issues/15)
 - `_celestialsphere.js`, which 14 sims load, writes its labels on the canvas, so the Next-gen sims need their own version of it.
 - The five already-richer sims write their text on the canvas too. Their lighter pass now includes moving it to HTML.
 - A card's thumbnail can no longer be a copy of the canvas. For a Next-gen sim it has to be a picture of the page.

@@ -1,11 +1,8 @@
 # How a Next-gen sim looks
 
-What the page of every Next-gen sim looks like: where its parts go, its colours and type, its controls, and how help, Challenges and the version switch appear. [The standard](standard.md) says what a sim must have, and [the stack](stack.md) says what to build it with. The terms are defined in [`GLOSSARY.md`](../../GLOSSARY.md).
+What the page of every Next-gen sim looks like: where its parts go, its colours and type, its controls, and how help, Challenges and the version switch appear. [The standard](standard.md) says what a sim must have, [the stack](stack.md) what to build it with, and [the framework](framework.md) how a sim gets these parts. The terms are defined in [`GLOSSARY.md`](../../GLOSSARY.md).
 
-Decided on 2026-12-26 in [What does a Next-gen sim page look like?](https://github.com/azlkiniue/astronomy-education/issues/10) Three looks were tried. The one that was picked was then tried on three sims: the pilot, `gravalgebra`, and `eclipsing-binary`, which has the most controls of all 104. That rough version is on the branch [`prototype/next-gen-page-look`](https://github.com/azlkiniue/astronomy-education/tree/prototype/next-gen-page-look/next-sims). It is throwaway code, and where it differs from this page, this page holds. Two tickets can still change the look before the batches start:
-
-- [What does the Next-gen framework give every sim?](https://github.com/azlkiniue/astronomy-education/issues/15) works out how a sim gets these parts.
-- The [pilot](https://github.com/azlkiniue/astronomy-education/issues/12) uses them in one finished sim.
+Decided on 2026-12-26 in [What does a Next-gen sim page look like?](https://github.com/azlkiniue/astronomy-education/issues/10) Three looks were tried. The one that was picked was then tried on three sims: the pilot, `gravalgebra`, and `eclipsing-binary`, which has the most controls of all 104. That rough version is on the branch [`prototype/next-gen-page-look`](https://github.com/azlkiniue/astronomy-education/tree/prototype/next-gen-page-look/next-sims). It is throwaway code, and where it differs from this page, this page holds. [What does the Next-gen framework give every sim?](https://github.com/azlkiniue/astronomy-education/issues/15) then changed two things: what a press does while help is open, and when "Put it there" is checked. The [pilot](https://github.com/azlkiniue/astronomy-education/issues/12), the first finished sim, can still change the look before the batches start.
 
 ![The pilot on a laptop. On the left, the picture card: the Sun, Earth and Moon, the view of the Moon beside them, and the time bar underneath. On the right, the panel: the controls, Numbers and Reset.](look/laptop.webp)
 
@@ -156,13 +153,14 @@ The prototype's drawings are rough. A finished one is made before the first sim 
 
 - There is one help button, the "?" in the title row. It puts a "?" on every part that has help, and pressing one of those opens a note beside that part (S28). The button turns into a ✕ that closes help again. Esc does too.
 - An animation that is running pauses while help is open, and runs on afterwards.
-- Nothing in the picture can be dragged while help is open.
+- While help is open, pressing anywhere on a part opens its note, and nothing on that part reacts: no control changes and nothing in the picture can be dragged. In the picture, a press goes to the nearest "?". So a "?" never has to be hit exactly, and it never leaves a control with too small a touch area.
 - So a help text is two presses away. It is the only thing from the Original that may be (S30). Controls, readouts, labels and views stay at one press.
 
 ## Challenges
 
 - On a laptop, each Challenge is a card under the picture with its name and one line on what it asks. On a phone they are in their own tab.
 - While one runs, the panel becomes the question: the question, the score, the answers, the explanation, and Next. "Back to Explore" takes the place of Reset, and a phone's tabs go away. If the learner needs the controls to answer, they stay below the question.
+- When the learner has to reach a goal, such as "Put it there", they press **Check** when they think they are there. Until then the view and the numbers that would give it away stay covered.
 - The right answer gets a green edge and ✓. A wrong one that was picked gets a pink edge and ✗, and one sentence on the idea behind it (S24). If the sim has a Why view, it then opens with the learner's own answer marked in pink.
 
 ![Gravity Algebra on a laptop after a wrong answer. The panel shows the right answer in green, the picked one in pink, and one sentence that explains it. The Why view is open under the picture.](look/challenge.webp)
