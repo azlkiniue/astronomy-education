@@ -191,7 +191,7 @@ sup{vertical-align:.52em}
 /* a tall window gets a wider page, so the picture keeps its shape */
 .D .titlerow,.D .bench,.D .about,.D .foot{max-width:max(76rem,min(100rem,148svh))}
 .D .card,.D .side{min-height:max(26rem,min(48rem,calc(100svh - var(--bar) - var(--rest))))}
-.D:not(.small) .card{position:sticky;top:1rem}.D .titlerow{gap:.25rem}.D h1{min-width:0;text-wrap:balance}
+.D:not(.small) .card{position:sticky;top:1rem}.D:not(.small) .card.open{position:relative;top:0}.D .titlerow{gap:.25rem}.D h1{min-width:0;text-wrap:balance}
 .D .askhelp{display:grid;place-items:center;flex:none;width:2.75rem;height:2.75rem;border-radius:50%;text-align:center;font-weight:700;font-size:1.25rem}.D .askhelp[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .D .tip{display:none;color:var(--ink)}.D.helping .tip{display:block;margin-right:.75rem}.D.helping .seg{display:none}
 .D .hm{display:none;z-index:4;width:1.625rem;height:1.625rem;border:0;background:var(--ink);color:#0b1020;box-shadow:0 0 0 4px rgba(238,242,251,.28)}.D.helping .hm{display:inline-grid}
