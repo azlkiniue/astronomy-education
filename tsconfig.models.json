@@ -1,0 +1,1 @@
+{ "extends": "./tsconfig.json", "compilerOptions": { "lib": ["es2023"], "skipLibCheck": true }, "include": ["assets/js/next/next.d.ts", "assets/js/next-sims/*/model.js"] }
