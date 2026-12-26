@@ -74,14 +74,14 @@ A Challenge is optional. S21 to S25 hold for a sim that has one.
 - **S27.** There are no instruction paragraphs and no guided tour. *Eye.*
 - **S28.** Each object or control can open one or two sentences of help, on request, beside it. *Eye.*
 - **S29.** The key idea is stated in full only in Challenge feedback and in the About. The About sits below the sim, starts closed and runs to about 150 words. *Eye.*
-- **S30.** Explanatory text the Inventory keeps from the Original goes into the help beside the thing it describes, or else into the About, rewritten in the sim's own voice. It may take the About past 150 words. A label in the Original that states a conclusion moves there too. *Eye.*
+- **S30.** Explanatory text the Inventory keeps from the Original goes into the help beside the thing it describes, or else into the About, rewritten in the sim's own voice. It may take the About past 150 words. A label in the Original that states a conclusion moves there too. Such a text may be two actions away, one to open the help and one to open its note. Everything else on the Inventory is at most one away. *Eye.*
 - **S31.** The text is written for an introductory college student who isn't majoring in science. Each technical term is explained the first time it appears in the sim, so a strong SMA (upper secondary) student can follow. *Eye.*
 - **S32.** Every string exists in English and Indonesian. The Indonesian uses *Anda* and reads as natural Indonesian, not as a word-for-word translation. *Machine: both languages are there. Eye: the wording.*
 - **S33.** Numbers follow the page's language everywhere, text on the canvas included: "299,792.5" in English, "299.792,5" in Indonesian. A box the learner types in reads numbers the same way. *Machine.*
 
 ## Look
 
-- **S34.** The sim is drawn in the one shared Next-gen look, not with the Original's art. The Original's art is kept only where it is data: photographs, film frames, real astronomical images, and maps and charts drawn from real data ([ADR 0003](../adr/0003-next-gen-sims-redrawn-in-one-shared-look.md)). *Eye.*
+- **S34.** The sim is drawn in the one shared Next-gen look ([`look.md`](look.md)), not with the Original's art. The Original's art is kept only where it is data: photographs, film frames, real astronomical images, and maps and charts drawn from real data ([ADR 0003](../adr/0003-next-gen-sims-redrawn-in-one-shared-look.md)). *Eye.*
 - **S35.** An object that recurs across sims (the Sun, Earth, the Moon, a star, an observer and horizon, a telescope) is drawn the same way in all of them, from one shared drawing. *Eye.*
 - **S36.** Colours come from the one shared palette, which is safe for the common forms of colour blindness. A quantity keeps its colour in every sim where it appears. *Eye.*
 - **S37.** Colour is never the only cue. Anything coloured also has a label, a shape or a pattern. *Eye.*
@@ -114,5 +114,5 @@ This part says what every sim has. A Family pattern says which and how, for its 
 
 - What a sim must keep from its Original, and how that is proved: the Inventory check, in [ADR 0002](../adr/0002-inventory-from-the-original-model-run-against-the-frozen-rebuild.md).
 - Where a Next-gen sim lives and how it sits beside the other versions: [ADR 0001](../adr/0001-next-gen-sims-beside-frozen-original-rebuilds.md).
-- The shared look, the palette and the page layout: [What does a Next-gen sim page look like?](https://github.com/azlkiniue/astronomy-education/issues/10)
+- The shared look, the palette and the page layout: [`look.md`](look.md), from [What does a Next-gen sim page look like?](https://github.com/azlkiniue/astronomy-education/issues/10)
 - What the sims are built with and what runs the machine checks: [`stack.md`](stack.md), with the reasons in [ADR 0004](../adr/0004-next-gen-sims-plain-scripts-html-over-canvas.md)

@@ -14,4 +14,4 @@ Decided in [What is the next-gen standard?](https://github.com/azlkiniue/astrono
 - A Next-gen sim that is drawn differently from its Original is as intended, not a fault to fix. What gets checked is that its Main picture is recognisable (S4 in `docs/next-gen/standard.md`), not its drawing style.
 - The art files made for the Original rebuilds (`assets/js/sims/_*-art.js`) stay with the rebuilds. What counts as data can still be used, such as the coastlines in `_earth.js` and the photographs `telescope10` shows.
 - A shared drawing has to exist before the first sim that needs it. Which batch makes which is for [What is the batch roster and order?](https://github.com/azlkiniue/astronomy-education/issues/13) to decide.
-- What the shared look is gets decided in [What does a Next-gen sim page look like?](https://github.com/azlkiniue/astronomy-education/issues/10)
+- What the shared look is: [`docs/next-gen/look.md`](../next-gen/look.md), decided in [What does a Next-gen sim page look like?](https://github.com/azlkiniue/astronomy-education/issues/10)

@@ -1,6 +1,6 @@
 # How a Next-gen sim is built
 
-What every Next-gen sim is made of, and the checks that run on it. [The standard](standard.md) says what a sim must have; this page says what to build it with. The reasons are in [ADR 0004](../adr/0004-next-gen-sims-plain-scripts-html-over-canvas.md). The terms are defined in [`GLOSSARY.md`](../../GLOSSARY.md).
+What every Next-gen sim is made of, and the checks that run on it. [The standard](standard.md) says what a sim must have, and [the look](look.md) says what its page looks like; this page says what to build it with. The reasons are in [ADR 0004](../adr/0004-next-gen-sims-plain-scripts-html-over-canvas.md). The terms are defined in [`GLOSSARY.md`](../../GLOSSARY.md).
 
 Decided on 2026-12-24 in [Keep vanilla JS or change the stack?](https://github.com/azlkiniue/astronomy-education/issues/9) It holds for Next-gen sims only. The Original rebuilds stay as they are. Two tickets can still change it before the batches start:
 
