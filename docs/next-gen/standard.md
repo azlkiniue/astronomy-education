@@ -1,6 +1,6 @@
 # The next-gen standard
 
-What every Next-gen sim must have on top of its Inventory. This is the universal part, and it holds for all 104 Sims. A Family pattern completes it for one Family, in a file of its own beside this one. The terms are defined in [`GLOSSARY.md`](../../GLOSSARY.md).
+What every Next-gen sim must have on top of its Inventory. This is the universal part, and it holds for all 104 Sims. A Family pattern completes it for one Family, in a file of its own beside this one. The first is [Orbit views](orbit-views.md). The terms are defined in [`GLOSSARY.md`](../../GLOSSARY.md).
 
 Decided on 2026-12-24 in [What is the next-gen standard?](https://github.com/azlkiniue/astronomy-education/issues/8). The evidence behind it is in the research note [What makes an interactive science sim teach?](https://github.com/azlkiniue/astronomy-education/blob/research/what-makes-a-sim-teach/docs/research/what-makes-a-sim-teach.md) The [pilot](https://github.com/azlkiniue/astronomy-education/issues/12) tests this standard, and what it shows may change it before the batches start.
 
@@ -109,6 +109,12 @@ This part says what every sim has. A Family pattern says which and how, for its 
 - which kinds of Challenge suit them, if any
 - which shared drawings and components they use
 - how ground views and space views are paired, where the Family has both
+- what else the Family needs, such as what dragging a body does and what the time bar covers
+
+| Family | Pattern |
+|---|---|
+| Orbit views | [`orbit-views.md`](orbit-views.md), from [What is the Family pattern for the pilot's family?](https://github.com/azlkiniue/astronomy-education/issues/14) |
+| the other eight | not written yet |
 
 ## Settled elsewhere
 

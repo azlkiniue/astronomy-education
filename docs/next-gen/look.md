@@ -147,7 +147,7 @@ Shapes are simple: flat, with at most one soft shade and a thin rim. In a pictur
 
 - **The Sun**: a yellow disc with a soft glow.
 - **Earth from above a pole**: blue sea (`#3f86d0`), green land (`#a4dc96`) from the real coastlines in `_earth.js`, and a dark night half.
-- **The Moon**: a pale disc with a dark half. What the learner sees of it from somewhere is a photograph.
+- **The Moon**: a pale disc with a dark half. What the learner sees of it from somewhere is a photograph, the same one in every sim ([V16](orbit-views.md#light-the-moon-and-shadow)).
 - **A star**: a shaded ball in the colour of its temperature. **A body that stands for a mass**: the same ball, in its quantity's colour.
 
 The prototype's drawings are rough. A finished one is made before the first sim that needs it ([ADR 0003](../adr/0003-next-gen-sims-redrawn-in-one-shared-look.md)).
