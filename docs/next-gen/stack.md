@@ -28,12 +28,15 @@ assets/js/next-sims/<id>/strings.js   every text, in both languages
 assets/js/next-sims/<id>/view.js      the picture, controls and Challenges
 assets/js/next/                       shared by all: framework, shared drawings, palette, fonts
 assets/js/next/next.d.ts              the contract every sim is checked against
-tests/                                the checks
+assets/js/next/inner.d.ts             the types the framework's own files share
+tests/                                the checks, and three sims that only test the framework
+tools/next-versions.js                writes the version numbers
+package.json, tsconfig*.json          the checks' commands and settings; the site needs none of them
 ```
 
 - Data that only one sim uses goes in that sim's folder.
 - The framework is separate from `assets/js/sim.js`, which stays with the Original rebuilds.
-- Every script and style address on a page ends in a version number made from the file's contents, because browsers keep old copies. A small tool writes them. Which files a page loads, and in what order, is in [the framework](framework.md#script-order).
+- Every script and style address on a page ends in a version number made from the file's contents, because browsers keep old copies. `npm run versions` writes them. Which files a page loads, and in what order, is in [the framework](framework.md#script-order).
 - A sim may load the rebuilds' `assets/js/sims/_*.js` helpers unchanged ([ADR 0001](../adr/0001-next-gen-sims-beside-frozen-original-rebuilds.md)). When it needs one changed, the changed copy goes in `assets/js/next/`.
 
 ## The model
@@ -87,4 +90,4 @@ The checks run on every pull request, and on `main` before each deploy. A failur
 - The Node checks use Node's own test runner. The browser checks use Playwright, in Chromium and WebKit, the engines behind Chrome and Safari.
 - The browser checks can read text drawn on a canvas too, by wrapping `fillText`: its size, and its contrast with what is behind it. They can't see a hit area unless it is an HTML element.
 - Each run saves stills of every sim, on a phone and a laptop screen and in both languages, for the second checker. No machine compares them, because that fails on every font or browser update.
-- None of these checks exists yet. The type check, the strings check and the version check come with [the framework](https://github.com/azlkiniue/astronomy-education/issues/20). The pilot builds the others its own sim needs, and [What is the batch roster and order?](https://github.com/azlkiniue/astronomy-education/issues/13) decides when the rest land. Until a check exists, a person or an agent does its job by eye.
+- `npm run check` runs what exists so far: the type check, the strings check, the version check, and [what else Node can see in every sim](framework.md#testing-a-sim). They came with [the framework](https://github.com/azlkiniue/astronomy-education/issues/20). Nothing runs them by itself yet. The pilot builds the others its own sim needs, and [What is the batch roster and order?](https://github.com/azlkiniue/astronomy-education/issues/13) decides when the rest land. Until a check exists, a person or an agent does its job by eye.

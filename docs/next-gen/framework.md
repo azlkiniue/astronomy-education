@@ -4,7 +4,7 @@ How to write a Next-gen sim on the shared framework: what the sim says, and what
 
 The full contract is the type file, [`assets/js/next/next.d.ts`](../../assets/js/next/next.d.ts). It explains every field, and every sim is checked against it. Where this page and that file differ, the file holds.
 
-Decided on 2026-12-26 in [What does the Next-gen framework give every sim?](https://github.com/azlkiniue/astronomy-education/issues/15), after a rough version was tried with three sims and on a phone. That version is on the branch [`prototype/next-gen-framework`](https://github.com/azlkiniue/astronomy-education/tree/prototype/next-gen-framework). It is throwaway code. The real one is built in [Build the Next-gen framework](https://github.com/azlkiniue/astronomy-education/issues/20), before the [pilot](https://github.com/azlkiniue/astronomy-education/issues/12).
+Decided on 2026-12-26 in [What does the Next-gen framework give every sim?](https://github.com/azlkiniue/astronomy-education/issues/15), after a rough version was tried with three sims and on a phone. The real one was then written in [Build the Next-gen framework](https://github.com/azlkiniue/astronomy-education/issues/20). The shared drawings aren't there yet: the [pilot](https://github.com/azlkiniue/astronomy-education/issues/12) makes the first ones. Until then, the test sims in `tests/sims/` draw with stand-ins.
 
 ## A sim says what it is
 
@@ -25,7 +25,8 @@ This is a shortened version of the pilot's `view.js`:
 
 ```js
 Next.sim({
-  id: "moonphases", model: MoonphasesModel, strings: MoonphasesStrings,
+  id: "moonphases", original: "classaction/animations/lunarcycles/moonphases.swf",
+  model: MoonphasesModel, strings: MoonphasesStrings,
 
   controls: ["from", "speed"],
   time: { of: "day", lap: 28, back: true, says: now => now.fill(now.text.day.now, { x: Math.floor(now.r.dayOfMonth) }) },
@@ -48,6 +49,8 @@ Next.sim({
 
 From this, the Moon gets its name, its help, a touch area, a cue, and a ring and a bubble while it is dragged.
 
+`original` is the Original's file as the catalog lists it. The version switch opens that file, because not every sim's name leads `play.html` to the right one.
+
 ## What a sim never asks for
 
 Every page has these, and a sim has no say in them: the two layouts and the switch between them, the tabs on a phone, Reset, full screen, the language, the version switch, the help button, the keyboard, and the score of a Challenge.
@@ -67,6 +70,7 @@ Each variable is declared once. Its kind decides its control.
 
 - `controls` lists the names that are always open, and `folds` groups the rest. `when` leaves a control out, and `off` dims it.
 - Two variables that are a place in the picture share one control: `{ of: ["eyeX", "eyeY"], named: "place" }`.
+- `step` is what the slider and the box go by. A drag, a Challenge and the clock may set any number in between.
 - A variable that changes only what is shown goes in `settings` in `view.js`, not in the model. What an Original did only while Shift was held (V5) is a switch there, and `drag` reads it.
 - Its colour goes in `looks`, by what it means (`first`, `distance`), never as a colour code.
 
@@ -83,7 +87,8 @@ A model has no page, no clock and no chance of its own. Time comes in as `second
 
 - Whatever has a name in the sim has its words under that same name: `moon: { name, help, cue }`, `from: { name, options, help }`. A `help` text is all it takes to give a part its "?".
 - Both languages have the same keys, and lists of the same length. The type check says what is missing.
-- A gap in a text is written `{x}`, and `now.fill` fills it.
+- A gap in a text is written `{x}`, and `now.fill` fills it. A gap that was forgotten stays in the text, so it is seen.
+- A letter that stands for a quantity is written `<i>M</i>`, in a name as much as in a sentence.
 - Numbers are written with `now.num`, `now.figures`, `now.percent` or `now.show`, never with `toFixed`. They follow the page's language, with a real minus sign and never "−0".
 - Equations use `Next.maths`. Its fractions are stacked, and read as "1/4" to a script or a screen reader.
 
@@ -97,7 +102,8 @@ A typed number is read in the page's language, with one exception. A mark that c
 - **The sim's own units.** Declare the part of space to show as `area`. Then `pic.at(x, y)` gives the place in px, and `pic.k` the px per unit.
 - **Full screen.** Multiply every fixed size by `pic.u`: line widths, gaps, smallest radii.
 - **Things.** `pic.place(name, x, y, { r })` says where a thing is. Its name, help, touch area, ring, bubble and cue follow it, in the same frame.
-- **Other words** go through `pic.label`. A sim doesn't write on the canvas itself, except for a label that passes behind an object.
+- **Names** stand on the side the sim asks for. When something would cover a name, it glides round its thing to a free side, and it never jumps.
+- **Other words** go through `pic.label`, which keeps them inside the picture. A sim doesn't write on the canvas itself, except for a label that passes behind an object.
 - **Gliding.** `pic.ease(name, to)` moves a value there smoothly, or at once for a learner who asked for less motion.
 
 ### Touch
@@ -111,6 +117,9 @@ A typed number is read in the page's language, with one exception. A mark that c
 
 `time` names the clock, which is one of the model's variables. Play, the time bar and a drag all move it. With `lap`, the bar covers one round and starts over while the clock keeps counting, so a drag can carry it past either end.
 
+- `first: true` makes pressing Play the first action (S17). The button is then wider and says "Play", until the learner has done something.
+- `marks` puts the moments worth finding under the bar, such as the two eclipses. Where two would touch, the second goes on a line below. One with no room there either is left out.
+
 What follows from the time, such as the path behind a body, is worked out from the clock in `compute` or `draw`, never recorded frame by frame.
 
 ## Challenges
@@ -123,6 +132,8 @@ Two kinds cover what the standard asks. The framework keeps the question, the co
 | `reach` | moves things until the goal is met, then presses **Check** | the `goal`, when it is `met`, and which Wrong idea leads to where they are |
 
 - `covers` names the views and numbers that stay hidden until the learner has answered. In `reach` they stay hidden until Check, so nobody finds the answer by sweeping around.
+- The Why view explains what is on show, so it would give the answer away too. It waits until the learner has answered, without being told.
+- In `reach`, a goal that is already met is never asked: the framework poses another case. After a miss, any change covers the answer again. Once the goal is met, it stays open.
 - The words for each idea are in `ideas`. For `reach`, `rule` explains a miss that no idea does.
 
 ## Script order
@@ -141,13 +152,45 @@ Two kinds cover what the standard asks. The framework keeps the question, the co
 <script src="../assets/js/next-sims/moonphases/view.js?v=…"></script>
 ```
 
-The page's `<body>` holds nothing else. Each `v` is made from the file's contents by a small tool, and a check fails when one is out of date. Without it, a browser can pair a new sim with an old copy of the framework.
+The page's `<body>` holds nothing else. Each `v` is made from the file's contents. `npm run versions` writes them, and a check fails when one is out of date. Without it, a browser can pair a new sim with an old copy of the framework.
 
 ## Testing a sim
 
-Node loads `core.js` and the sim's own three files, unchanged and without a page. `Next.declared` then holds the whole declaration, and `Next.start`, `Next.change` and `Next.random(seed)` do what the page does. So one test file can check every sim: its words, its ranges, and hundreds of cases of each Challenge.
+Once, in the repo's folder:
 
-The type check finds most slips while the sim is written. In the trial it caught 11 of 12 planted ones. It missed a drag that returns a variable the sim doesn't have, which stops with an error when it runs.
+```bash
+npm install
+```
+
+After every change to a sim or to the framework:
+
+```bash
+npm run versions
+```
+
+```bash
+npm run check
+```
+
+`check` runs the type checks, the version check and the tests, in about ten seconds. It finds a new sim by itself.
+
+- **The types** are checked three times: the sims, their models without a page, and the framework.
+- **[`tests/sims.test.js`](../../tests/sims.test.js) holds for every sim.** Node loads `core.js` and the sim's own three files, unchanged and without a page, and plays them:
+  - both languages have the same texts and gaps, and everything it says is whole, with no "NaN" and no empty gap
+  - every variable has a control or the clock, and stays in range whatever it is set to
+  - the clock runs for ten minutes without leaving its range
+  - every picture can be drawn at the ends of every variable, and every drag changes only what the sim has
+  - it has one first action, with a cue of at most three words
+  - in 500 cases of each Challenge there is one right answer, no two answers look the same, every wrong one has its sentence, and no goal is met from the start
+  - its title and its Original are the catalog's, and its page loads the right files in the right order
+- **A sim's own rules** go in `tests/<id>.test.js`, such as "half a Moon on day 7". [`tests/moonphases.test.js`](../../tests/moonphases.test.js) is an example.
+- **`tests/core.test.js`** checks the framework itself: numbers, variables, and a visit with a Challenge in it.
+
+To see how good this is, 32 mistakes were planted one at a time, such as a text missing in Indonesian, a drag that sets a variable the sim doesn't have, and a page that leaves out a script. All 32 were caught: 13 by the types, and 30 by the tests.
+
+None of this sees that something from the Original was left out. The first version showed the Moon's near side from everywhere, and every check passed. Compare each view with the Original in every option it has, not only the opening one.
+
+`tests/sims/` has three sims that only test the framework: the pilot, `gravalgebra` and `eclipsing-binary`. They aren't finished Next-gen sims, nothing links to them, and each one goes once its real sim is there.
 
 ## When the framework can't do it
 
@@ -155,9 +198,12 @@ The framework gains it, in the type file first. A sim doesn't work around it ([t
 
 ## What was tried
 
-The rough version ran the pilot, `gravalgebra` and `eclipsing-binary`, the busiest of the 104 sims.
+The three test sims were tried in every state: each tab, each fold, help open, Why open, and each Challenge before and after an answer.
 
-- **In step.** On the maintainer's phone, a ring in HTML stayed centred on a moving dot on the canvas. On a Mac, 40 names and 10 things to drag took about 1 ms a frame.
-- **Size and touch.** At 360 × 640, 640 × 360 and 1280 × 720, in both languages, no touch area was under 44 px, no text was too small and nothing scrolled sideways.
-- **From disk.** All three opened without an error in Safari's engine.
-- **Not tried:** Firefox, Chrome from disk, and `eclipsing-binary` against its Original.
+- **Size and touch.** At 360 × 640, 640 × 360 and 1280 × 720, in both languages, every touch area is at least 44 px, no text is under 12 px, nothing scrolls sideways, and the lowest contrast is 4.7:1. This was measured in Safari's engine and in Zen, which has Firefox's engine.
+- **From disk.** All three open without an error in both, with their fonts.
+- **Names.** While Play runs, no name moves more than about 6 px from one frame to the next.
+- **Less motion.** For a learner who asked for less motion, nothing glides.
+- **In step.** On the maintainer's phone, in the rough version, a ring in HTML stayed centred on a moving dot on the canvas.
+- **On a phone.** The maintainer tried all three. That found the Moon that didn't turn, which is fixed.
+- **Not tried:** Chrome from disk, a screen reader, and, apart from the pilot's view of the Moon, any of the three against its Original.

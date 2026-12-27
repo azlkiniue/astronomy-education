@@ -1,0 +1,6 @@
+// The models once more, without the browser's types: a model that touches the page fails here.
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "lib": ["es2023"], "skipLibCheck": true },
+  "include": ["assets/js/next/next.d.ts", "assets/js/next-sims/*/model.js", "tests/sims/*/model.js"]
+}

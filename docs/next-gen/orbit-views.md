@@ -46,7 +46,8 @@ This is the first Family pattern. The other eight can use the same headings: wor
 
   The pilot's Original does both: the first from Earth, the second from space.
 - **V16.** Every sim that shows the Moon as it looks from Earth shows the same photograph: the face we really see, with north up. Pictures of the Moon from other places are turned to match it.
-  - The pilot's Original breaks this. Its photograph from Earth shows a face we never see straight on, and its pictures from the Sun and from space are turned to go with that one. The pilot's Brief records the correction.
+  - The pilot's Original breaks this. Its photograph from Earth shows a face we never see straight on, and its pictures from the Sun and from space are turned to go with that one. From space they also turn the wrong way: on day 0 the eye sees the far side where the near side should be. The pilot's Brief records both corrections.
+  - From anywhere but Earth the surface turns, because the Moon always keeps the same face to Earth. The model works out how far, and the drawing takes that number (`moon` of `Next.draw.lit` in [`next.d.ts`](../../assets/js/next/next.d.ts)).
 - **V17.** In those sims the help says that the Moon can look tilted or lying on its side, as it often does from Indonesia.
 - **V18.** Earth's shadow is never drawn in a flat view from above. These pictures aren't to scale, so the full Moon would pass through the shadow every month. Where a sim targets the Wrong idea that Earth's shadow makes the phases, the help and the Challenges answer it in words, and the About links to Moon Inclination, which shows why eclipses are rare.
 - **V19.** A sim whose sizes or distances aren't to scale says so in its help.
@@ -91,7 +92,7 @@ The pilot has both kinds, so that S21 to S25 are tested on a sim other than `gra
 | The Sun | the pilot | most sims |
 | Earth, from above | the pilot | most sims |
 | The Moon, from above | the pilot | `lunar-phases`, `lunarphasequizzer`, `moonbisector`, `tidesim` |
-| A lit disc: a photograph or a plain ball, with its dark part | the pilot | the other seven phase sims |
+| A lit disc: the Moon as it looks from Earth or turned, or a plain ball, with its dark part | the pilot | the other seven phase sims |
 | The eye and its pink arrow | the pilot | the other ten sims with a view from somewhere |
 | Two halves | the pilot | the other six sims that get it |
 | Sunlight arrows, where the Sun isn't in the picture | the first sim that needs it | `basketball`, `lunar-phases`, `lunarphasequizzer` |
@@ -101,7 +102,7 @@ The pilot has both kinds, so that S21 to S25 are tested on a sim other than `gra
 
 [What is the batch roster and order?](https://github.com/azlkiniue/astronomy-education/issues/13) decides which sim comes first.
 
-The two photographs that show the right face of the Moon, in Lunar Phase Simulator and Lunar Phase Quizzer, are only 228 px wide. That is too small for a laptop's screen. The pilot looks for a larger one that may be shipped with the site.
+The two photographs that show the right face of the Moon, in Lunar Phase Simulator and Lunar Phase Quizzer, are only 228 px wide. That is too small for a laptop's screen. The pilot looks for a larger one that may be shipped with the site. The 59 pictures of the turned Moon, from the pilot's Original, are smaller still: 150 px. A map of the whole Moon would replace them, and the Moon would then turn smoothly.
 
 ## The 19 sims
 

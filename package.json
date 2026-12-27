@@ -1,0 +1,15 @@
+{
+  "name": "astronomy-education",
+  "private": true,
+  "description": "Only for checking the code of the Next-gen sims. The site itself needs nothing from here.",
+  "scripts": {
+    "check": "npm run types && npm run versions:check && npm test",
+    "types": "tsc -p tsconfig.json && tsc -p tsconfig.models.json && tsc -p tsconfig.framework.json",
+    "test": "node --test \"tests/*.test.js\"",
+    "versions": "node tools/next-versions.js",
+    "versions:check": "node tools/next-versions.js --check"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2"
+  }
+}

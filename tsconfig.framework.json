@@ -1,0 +1,6 @@
+// The framework's own files, against the same contract that the sims are checked with.
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "noUnusedLocals": true, "noImplicitReturns": true },
+  "include": ["assets/js/next/*.d.ts", "assets/js/next/*.js", "assets/js/next/drawings/*.js"]
+}

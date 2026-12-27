@@ -1,0 +1,9 @@
+// The type check of every Next-gen sim, and of the test sims. The framework's own files have tsconfig.framework.json.
+{
+  "compilerOptions": {
+    "allowJs": true, "checkJs": true, "noEmit": true, "strict": true,
+    "target": "es2023", "lib": ["es2023", "dom", "dom.iterable"], "types": [],
+    "moduleDetection": "legacy"
+  },
+  "include": ["assets/js/next/next.d.ts", "assets/js/next-sims/**/*", "tests/sims/**/*"]
+}

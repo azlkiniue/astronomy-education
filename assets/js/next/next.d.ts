@@ -14,6 +14,7 @@ declare namespace Next {
     start: number;
     /** Leave both out for a clock that runs on without end. */
     min?: number; max?: number;
+    /** What the slider and the box go by. A drag, a Challenge and the clock may set any number in between. */
     step?: number;
     unit?: string;
     /** Decimals on show. Without it, as many as `step` has. */
@@ -86,6 +87,7 @@ declare namespace Next {
     num(x: number, digits?: number): string;
     figures(x: number, n: number): string;
     percent(x: number): string;
+    /** Fills each `{x}`. One that was forgotten stays in the text. */
     fill(text: string, gaps: Record<string, string | number>): string;
     /** For an equation: the variable's value on a tint of its colour. Pressing it opens its values. */
     pick(name: keyof Vs): string;
@@ -123,7 +125,7 @@ declare namespace Next {
     at(x: number, y: number): { x: number; y: number };
     /** Say where a thing is. Its name, help, touch area, ring, bubble and cue follow by themselves. */
     place(name: Name, x: number, y: number, how?: Place): void;
-    /** Any other words in the picture. */
+    /** Any other words in the picture. They are white, and on an axis grey. They never leave the picture. */
     label(text: string, x: number, y: number, how?: { colour?: Colour; align?: "left" | "centre" | "right"; valign?: "top" | "middle" | "bottom"; kind?: "name" | "axis" | "maths" }): void;
     /** A value that glides to `to` when that changes. At once for a learner who asked for less motion, and in a test. */
     ease(name: string, to: number): number;
@@ -172,14 +174,17 @@ declare namespace Next {
     off?(now: N): boolean;
   };
   interface Time<Vs, N> {
-    /** The clock. Its name and help are the time bar's. */
+    /** The clock. Its name and help are the time bar's. The model needs a `tick` that moves it. */
     of: keyof Vs;
+    /** Pressing Play is the sim's first action. Until the learner does something, the button says so. */
+    first?: true;
     /** How much of the clock the bar covers before it starts over. Without it, the clock's own min to max. */
     lap?: number;
     step?: number;
     /** A button back to the start. */
     back?: boolean;
     says(now: N): string;
+    /** Moments worth finding, marked under the bar. `at` is a place on the bar. */
     marks?(now: N): { at: number; says: string }[];
   }
   /** One number between 0 and 1, evenly spread. Everything left to chance in a sim comes from here. */
@@ -190,7 +195,7 @@ declare namespace Next {
     kind: "pick";
     /** A new case. The model works out the right answer; every other one comes from a Wrong idea. */
     pose(random: Random): { set: C; answers: ({ is: number; right: true } | { is: number; idea: string })[] };
-    /** What stays covered until the learner has answered: the second view, and numbers by name. */
+    /** What stays covered until the learner has answered: "second", "third", and numbers by name. The Why view waits by itself. */
     covers?: readonly string[];
     /** An answer in words, or drawn. */
     says?(is: number, now: N): string;
@@ -199,6 +204,7 @@ declare namespace Next {
   /** Reach a goal with the picture and the controls, then press Check. Its words are the same, and `rule` explains a miss that no idea does. */
   interface ReachChallenge<N, C, T> {
     kind: "reach";
+    /** A goal that is met already is never asked: the framework poses another case. */
     pose(random: Random): { set?: C; goal: number };
     says(goal: number, now: N): string;
     met(goal: number, now: N): boolean;
@@ -212,6 +218,8 @@ declare namespace Next {
   function sim<Vs extends Variables, R extends object, S extends string, T extends Words,
     const Ws extends Variables = {}, M extends string = string, D extends string = string, E extends string = string>(sim: {
     id: string;
+    /** Its Original's file under `originals/`, the one the catalog lists. The version switch opens it. */
+    original: string;
     model: Model<Vs, R, S>;
     strings: Strings<T>;
     /** Variables that only change what is shown. */
@@ -240,12 +248,15 @@ declare namespace Next {
   function mod(a: number, n: number): number;
   /** Set in HTML. A fraction reads as "1/4" to a script and a screen reader. */
   const maths: {
+    /** A letter that stands for a quantity. In strings.js it is written `<i>M</i>`. */
     sym(s: string): string;
     sub(s: string | number): string;
     sup(s: string | number): string;
     frac(top: string | number, bottom: string | number): string;
-    /** 1/3, 4/9, 27 … as a small stacked fraction, or a plain number. */
+    /** 1/3, 4/9, 27 … as a small stacked fraction, or else a number in the page's language. */
     ratio(x: number): string;
+    /** The result, in its colour. */
+    result(s: string): string;
   };
   /** A model's starting values. */
   function start<Vs, R, S extends string>(m: Model<Vs, R, S>): Values<Vs>;
@@ -263,8 +274,11 @@ declare namespace Next {
     /** From above the north pole. `light` is the direction the light comes from, in radians. */
     earth(pic: Pic, x: number, y: number, r: number, how: { light: number; spin?: number }): void;
     moon(pic: Pic, x: number, y: number, r: number, how: { light: number }): void;
-    /** A disc as it looks from somewhere. `angle` is between the Sun and the learner, seen from the body: 0 is full. */
-    lit(pic: Pic, x: number, y: number, r: number, how: { angle: number; photo?: string; dark?: number }): void;
+    /** A disc as it looks from somewhere. `angle` is between the Sun and the learner, seen from the body: 0 is full.
+     *  `moon` gives it the Moon's surface: "near" is the photograph of the face Earth sees, for a view from Earth. For a view from
+     *  anywhere else it is how far the Moon is turned: how far the middle of the view lies to the west of that face, in radians.
+     *  Without `moon` it is a plain ball. */
+    lit(pic: Pic, x: number, y: number, r: number, how: { angle: number; moon?: "near" | number; dark?: number }): void;
     /** The learner's eye. */
     eye(pic: Pic, x: number, y: number): void;
     /** The pink arrow from who looks to what they look at, stopping `gap` px short. */

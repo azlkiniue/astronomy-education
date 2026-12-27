@@ -52,13 +52,13 @@ This layout is for a screen up to 900 CSS px wide, or up to 480 CSS px high. A t
   - A picture stands beside the Main picture on every screen. It gets about a third of the card's width on a phone and two fifths on a laptop.
   - A graph is as wide as the Main picture. On a phone held upright it goes underneath.
 - **A third view** takes turns with the second. The names at the top of the view switch between them.
-- **The time bar** is for a sim that animates. It has Play or Pause, a button back to the start if the Original had one, a slider with both ends written, and the time.
+- **The time bar** is for a sim that animates. It has Play or Pause, a button back to the start if the Original had one, a slider with both ends written, and the time. Moments worth finding, such as an eclipse, have a mark and a short name under the slider.
 - **The Why bar** is for a sim with a Why view. It is one line with the question in it ("Why ¾?"), and pressing it opens the Why view underneath. On a phone the Why view is a tab instead.
 
 In the picture itself:
 
 - A name stands beside its object, in white or in the colour of its quantity.
-- The first action has a short label beside the thing to drag, such as "Drag the Moon" (S14). A small thing also has a white ring round it. Both go once the learner has done something.
+- The first action has a short label beside the thing to drag, such as "Drag the Moon" (S14). A small thing also has a white ring round it. Both go once the learner has done something. Where pressing Play is the first action (S17), the button itself is wider, says "Play" and has a soft ring round it.
 - While the learner drags something, it has a ring round it and its value shows in a bubble above the finger (S44).
 - Whatever stands for the learner is pink: an eye where they look from, and an arrow to what they look at.
 - What was there before a change stays as a dashed outline.
@@ -144,7 +144,7 @@ Shapes are simple: flat, with at most one soft shade and a thin rim. In a pictur
 
 - **The Sun**: a yellow disc with a soft glow.
 - **Earth from above a pole**: blue sea (`#3f86d0`), green land (`#a4dc96`) from the real coastlines in `_earth.js`, and a dark night half.
-- **The Moon**: a pale disc with a dark half. What the learner sees of it from somewhere is a photograph, the same one in every sim ([V16](orbit-views.md#light-the-moon-and-shadow)).
+- **The Moon**: a pale disc with a dark half. What the learner sees of it from Earth is a photograph, the same one in every sim, and from anywhere else it is a picture of the Moon turned to match ([V16](orbit-views.md#light-the-moon-and-shadow)).
 - **A star**: a shaded ball in the colour of its temperature. **A body that stands for a mass**: the same ball, in its quantity's colour.
 
 The prototype's drawings are rough. A finished one is made before the first sim that needs it ([ADR 0003](../adr/0003-next-gen-sims-redrawn-in-one-shared-look.md)).
@@ -161,6 +161,7 @@ The prototype's drawings are rough. A finished one is made before the first sim 
 - On a laptop, each Challenge is a card under the picture with its name and one line on what it asks. On a phone they are in their own tab.
 - While one runs, the panel becomes the question: the question, the score, the answers, the explanation, and Next. "Back to Explore" takes the place of Reset, and a phone's tabs go away. If the learner needs the controls to answer, they stay below the question.
 - When the learner has to reach a goal, such as "Put it there", they press **Check** when they think they are there. Until then the view and the numbers that would give it away stay covered.
+- The Why bar goes away while the answer is covered, because its question would give it away. Its place stays empty, so nothing jumps when it comes back.
 - The right answer gets a green edge and ✓. A wrong one that was picked gets a pink edge and ✗, and one sentence on the idea behind it (S24). If the sim has a Why view, it then opens with the learner's own answer marked in pink.
 
 ![Gravity Algebra on a laptop after a wrong answer. The panel shows the right answer in green, the picked one in pink, and one sentence that explains it. The Why view is open under the picture.](look/challenge.webp)
