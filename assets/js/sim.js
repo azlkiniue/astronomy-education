@@ -294,37 +294,54 @@ window.Sim = (function () {
        digits: 2     it is rounded to 2 decimals, or
        sig: 3        to 3 significant digits
        from: fn      the position on the slider it belongs to, where the two differ: on a logarithmic slider the
-                     position is the number's logarithm. Return NaN for a number that means nothing.
-       read: fn      the number that a text means, where it isn't written as one, such as the time 12:30. Return NaN
-                     for a text that means nothing.
+                     position is the number's logarithm (Sim.log10). Return NaN for a number that means nothing.
+       read: fn      the number that a text means, where it isn't written as one, such as a time (Sim.readTime) or
+                     a date (Sim.readDate). Return NaN for a text that means nothing.
        text: fn      what stands in the box, given the position. Without it the box holds the number that the
                      text from `format` starts with, and what follows it, such as a unit, stands beside the box.
+       sides: fn     the letters `format` ends with above and below zero, such as N and S. The box holds the
+                     number without its sign and the letter beside it is a button that changes sides. A typed
+                     number stays on the side it is on, unless a letter (35 S) or a minus sign comes with it.
      The slider stops only at its steps, but a typed number is kept as it is: value() and on() give its own
      position. */
   function typedBox(S, o, input, val, fmt, refreshers) {
-    var how = o.typed, min = +input.min, max = +input.max, pos = parseFloat(input.value), typing = false;
-    var box = el("input", "typed"), after = el("span");
+    var how = o.typed, pos = parseFloat(input.value), typing = false;
+    var box = el("input", "typed"), after = el("span"), side = how.sides && el("button", "side");
+    function within(p) { return Math.min(+input.max, Math.max(+input.min, p)); }
     if (typeof o.value === "number") pos = o.value;
     box.type = "text"; box.autocomplete = "off"; box.maxLength = 12;
-    box.inputMode = how.read || min < 0 && !how.from ? "text" : "decimal";    // (a phone's number pad may have no minus)
+    box.inputMode = how.read || +input.min < 0 && !how.from ? "text" : "decimal";    // (a phone's number pad may have no minus)
     [box, input].forEach(function (e) { e.setAttribute("data-i18n-attr", "aria-label:" + o.labelKey); });
     val.appendChild(box); val.appendChild(after);
+    if (side) {
+      side.type = "button"; side.setAttribute("data-i18n-attr", "title:sim.otherSide");
+      side.addEventListener("click", function () { still(); if (pos) put(-pos, -pos); });
+      val.appendChild(side);
+    }
 
     function refresh() {
       var all = String(fmt(pos)), m = /^([-+\u2212]?\d[\d.,]*(?:e[-+]?\d+)?)([^]*)$/i.exec(all);
       if (!typing) box.value = how.text ? how.text(pos) : m ? m[1] : all;
-      after.textContent = m && !how.text ? m[2] : "";
+      var rest = m && !how.text ? m[2] : "";
+      if (side) { side.textContent = how.sides()[pos < 0 ? 1 : 0]; rest = rest.replace(/\s*[a-z]+$/i, "\u00a0"); }
+      after.textContent = rest;
+    }
+    function sided(text) {
+      var word = /[a-z]*$/i.exec(text)[0].toUpperCase();          // (LS or S, in a language that says LU and LS)
+      var last = !word ? -1 : how.sides().map(function (s) { return s.toUpperCase().slice(-word.length) === word; }).indexOf(true);
+      var n = typedNumber((last < 0 ? text : text.slice(0, -word.length)).replace(/[\s\u00b0]+$/, "").replace(/,/g, ".").replace(/\u2212/g, "-"));
+      return last >= 0 ? (last ? -1 : 1) * Math.abs(n) : pos < 0 ? -Math.abs(n) : n;
     }
     function rounded(n) {
       if (how.digits != null) return Math.round(n / Math.pow(10, -how.digits)) / Math.pow(10, how.digits);
       if (how.sig && n) {
-        var power = 1 + Math.floor(Math.log(Math.abs(n)) / Math.LN10) - how.sig;
-        return +(Math.round(n / Math.pow(10, power)) + "e" + power);
+        var power = Math.floor(Math.log(Math.abs(n)) / Math.LN10), low = Math.pow(10, how.sig - 1);
+        return +(Math.round(n * low / Math.pow(10, power)) + "e" + (power + 1 - how.sig));     // (in this order: 5.55 is 5.6)
       }
       return n;
     }
     function put(p, told) {                                       // (the sim hears of it first: a text may tell of its values)
-      pos = Math.min(max, Math.max(min, p));
+      pos = within(p);
       if (+input.value !== pos) input.value = pos;
       if (o.on) o.on(told);
       refresh();
@@ -332,13 +349,13 @@ window.Sim = (function () {
     }
     function still() { typing = false; box.classList.remove("typing"); }
     function enter() {                                            // (not a number: the old one goes in again)
-      var n = how.read ? how.read(box.value.trim()) : typedNumber(box.value), p;
+      var text = box.value.trim(), n = how.read ? how.read(text) : side ? sided(text) : typedNumber(text), p;
       still();
       if (isFinite(n)) { n = rounded(n); p = how.from ? how.from(n) : n; }
-      if (p == null || isNaN(p)) refresh(); else { p = Math.min(max, Math.max(min, p)); put(p, p); }
+      if (p == null || isNaN(p)) refresh(); else { p = within(p); put(p, p); }
     }
     box.addEventListener("input", function () {
-      var clean = how.read ? box.value : box.value.replace(/,/g, ".").replace(/\u2212/g, "-").replace(/[^0-9.Ee+\-]/g, "");
+      var clean = how.read || side ? box.value : box.value.replace(/,/g, ".").replace(/\u2212/g, "-").replace(/[^0-9.Ee+\-]/g, "");
       if (clean !== box.value) box.value = clean;
       typing = true; box.classList.add("typing");
     });
@@ -352,7 +369,7 @@ window.Sim = (function () {
     });
     input.addEventListener("input", function () { still(); put(+input.value, +input.value); });
     if (o.cyclic) goRound(input);
-    new MutationObserver(function () { box.disabled = input.disabled; })
+    new MutationObserver(function () { box.disabled = input.disabled; if (side) side.disabled = input.disabled; })
       .observe(input, { attributes: true, attributeFilter: ["disabled"] });
 
     refreshers.push(refresh); refresh();
@@ -360,5 +377,27 @@ window.Sim = (function () {
       set: function (v) { put(+v, parseFloat(v)); } };
   }
 
-  return { create: create };
+  /* For a box's `from` on a slider that runs by powers of ten; what isn't above zero goes to the slider's low end. */
+  function log10(n) { return n > 0 ? Math.log(n) / Math.LN10 : -Infinity; }
+
+  /* For a box's `read`: a time of day, "14:30" or "14", as a fraction of the day. */
+  function readTime(text) {
+    var p = /^(\d{1,2})(?:[:.](\d{1,2}))?$/.exec(text);
+    return p && +p[1] < 24 && +(p[2] || 0) < 60 ? (+p[1] + (p[2] || 0) / 60) / 24 : NaN;
+  }
+
+  /* And a date, as the number of days since 1 January: "27" in the month given (0 for January), or "27 May" or
+     "May 27", with the names of the twelve months, of which three letters are enough. */
+  var MONTH_STARTS = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334, 365];
+  function readDate(text, month, names) {
+    var p = /^(\d+)\s*([a-z]*)\.?$/i.exec(text) || /^([a-z]+)\.?\s*(\d+)$/i.exec(text), day, word;
+    if (!p) return NaN;
+    day = +(/\d/.test(p[1]) ? p[1] : p[2]); word = (/\d/.test(p[1]) ? p[2] : p[1]).toLowerCase();
+    if (word) {
+      month = word.length < 3 ? -1 : names.map(function (n) { return n.toLowerCase().slice(0, word.length) === word.slice(0, n.length); }).indexOf(true);
+    }
+    return month >= 0 && day >= 1 && day <= MONTH_STARTS[month + 1] - MONTH_STARTS[month] ? MONTH_STARTS[month] + day - 1 : NaN;
+  }
+
+  return { create: create, log10: log10, readTime: readTime, readDate: readDate };
 })();

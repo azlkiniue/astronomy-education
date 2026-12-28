@@ -116,7 +116,7 @@ Sim.create({
     [["rg.x2", 1, "x"], ["rg.y2", 1, "y"], ["rg.x3", 2, "x"], ["rg.y3", 2, "y"]]
       .forEach(function (row) {
         off.push(S.slider({ labelKey: row[0], min: -60, max: 60,
-          value: START[row[1]][row[2]] - WORK_MARGIN, step: 1,
+          value: START[row[1]][row[2]] - WORK_MARGIN, step: 1, typed: { digits: 0 },
           format: function (v) { return v + " px"; },
           on: function (v) { pos[row[1]][row[2]] = WORK_MARGIN + v; sync(); } }));
       });

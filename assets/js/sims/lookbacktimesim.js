@@ -407,11 +407,17 @@ Sim.create({
     var startBtn = S.button({ labelKey: "lb.go", primary: true, on: onStartReset });
     var pauseBtn = S.button({ labelKey: "lb.dots", on: onPauseResume });
     var yearCtl = S.slider({ labelKey: "lb.snYear", min: MIN_YEAR, max: MAX_YEAR, step: 1, value: supernovaYear,
-      format: function (v) { return yearText(v); },
+      typed: { text: yearText, read: readYear }, format: yearText,
       on: function (v) { if (!syncing) onYearCursorDragged(Math.round(v)); } });
     var distCtl = S.slider({ labelKey: "lb.dist", min: MIN_DIST, max: MAX_DIST, step: 100, value: observerDistance,
       format: function (v) { return fmt("lb.ly", { d: v }); },
       on: function (v) { if (!syncing) onObserverDragged(v); } });
+    function readYear(text) {                      // parseForYear: "500 BC", "1054 AD" or "1054", and a minus for BC
+      var y = Math.round(parseFloat(text.replace(/\u2212/g, "-"))), era = text.toLowerCase().replace(/[^a-z]/g, "");
+      if (isNaN(y) || y < MIN_YEAR || y > MAX_YEAR) return NaN;
+      if (y === 0) return 0;
+      return era === "bc" || era === "bce" || era === "sm" ? 1 - Math.abs(y) : era ? Math.abs(y) : y;
+    }
     function label(b, key) { if (b.getAttribute("data-i18n") !== key) { b.setAttribute("data-i18n", key); b.textContent = t(key); } }
     function syncSidebar() {
       syncing = true;

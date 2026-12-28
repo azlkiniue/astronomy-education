@@ -114,17 +114,17 @@ Sim.create({
     hint.className = "sim-note"; hint.setAttribute("data-i18n", "gr.hint");
     S.canvas.parentNode.parentNode.querySelector(".sim-controls").appendChild(hint);
     var tCtl = S.slider({
-      labelKey: "gr.temp", min: LOG(T_MIN), max: LOG(T_MAX), value: LOG(user.temperature), step: 0.001,
+      labelKey: "gr.temp", min: LOG(T_MIN), max: LOG(T_MAX), value: LOG(user.temperature), step: 0.001, typed: { sig: 2, from: Sim.log10 },
       format: function (v) { return sig(Math.pow(10, v), 2) + " K"; },
       on: function (v) { user.temperature = Math.pow(10, v); unsnap(); upd(); }
     });
     var dCtl = S.slider({
-      labelKey: "gr.density", min: LOG(0.3), max: LOG(7), value: LOG(user.density), step: 0.001,
+      labelKey: "gr.density", min: LOG(0.3), max: LOG(7), value: LOG(user.density), step: 0.001, typed: { sig: 2, from: Sim.log10 },
       format: function (v) { return sig(Math.pow(10, v), 2) + " g/cm³"; },
       on: function (v) { user.density = Math.pow(10, v); unsnap(); fromSliders("density"); }
     });
     var rCtl = S.slider({
-      labelKey: "gr.radius", min: LOG(300), max: LOG(150000), value: LOG(user.radius), step: 0.001,
+      labelKey: "gr.radius", min: LOG(300), max: LOG(150000), value: LOG(user.radius), step: 0.001, typed: { sig: 3, from: Sim.log10 },
       format: function (v) { return sig(Math.pow(10, v), 3) + " km"; },
       on: function (v) { user.radius = Math.pow(10, v); unsnap(); fromSliders("radius"); }
     });

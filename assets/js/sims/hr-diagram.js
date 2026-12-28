@@ -515,9 +515,9 @@ Sim.create({
     var syncing = false;
     S.group("hr.cursor");
     var LT0 = log10(2300), LT1 = log10(40000);
-    var tempCtl = S.slider({ labelKey: "hr.temp", min: LT0, max: LT1, step: 0.0005, value: log10(temp),
+    var tempCtl = S.slider({ labelKey: "hr.temp", min: LT0, max: LT1, step: 0.0005, value: log10(temp), typed: { sig: 2, from: Sim.log10 },
       format: function () { return sigString(temp) + " K"; }, on: function (v) { if (!syncing) setTemp(Math.pow(10, v)); } });
-    var lumCtl = S.slider({ labelKey: "hr.lum", min: -4, max: 6, step: 0.002, value: 0,
+    var lumCtl = S.slider({ labelKey: "hr.lum", min: -4, max: 6, step: 0.002, value: 0, typed: { sig: 2, from: Sim.log10 },
       format: function () { return sigString(lum) + " L☉"; }, on: function (v) { if (!syncing) setLum(Math.pow(10, v)); } });
     S.group("hr.options");
     var xCtl = S.select({ labelKey: "hr.xScale", value: "logTemp", options: [{ v: "logTemp", labelKey: "hr.xTemp" }, { v: "BV", labelKey: "hr.xBV" }, { v: "type", labelKey: "hr.xType" }],

@@ -69,7 +69,7 @@ Sim.create({
     hint.className = "sim-note"; hint.setAttribute("data-i18n", "pd.hint");
     S.canvas.parentNode.parentNode.querySelector(".sim-controls").appendChild(hint);
     S.slider({
-      labelKey: "pd.lat", min: -90, max: 90, value: lat, step: 0.5,
+      labelKey: "pd.lat", min: -90, max: 90, value: lat, step: 0.5, typed: { digits: 1 },
       format: function (v) { return v.toFixed(1) + "°"; },
       on: function (v) { lat = v; upd(); }
     });
@@ -95,6 +95,7 @@ Sim.create({
     function positionSlider(key, value, set) {
       var ctl = S.slider({
         labelKey: key, min: 0.51, max: 8.49, value: value, step: 0.01,
+        typed: { digits: 0, from: function (n) { ctl.tween++; return Math.min(8, Math.max(1, n)); } },
         format: function (v) { return String(Math.round(v)); },
         on: function (v) { set(v); upd(); }
       });

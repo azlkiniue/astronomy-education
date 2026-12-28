@@ -296,7 +296,7 @@ Sim.create({
     var typeCtl = S.slider({ labelKey: "sp.type", min: 0, max: 69, value: 42, step: 1,
       format: function (v) { return typeName(v); },
       on: function (v) { numST = v; refresh(); } });
-    var magCtl = S.slider({ labelKey: "sp.mag", min: -10, max: 20, value: 1, step: 0.1,
+    var magCtl = S.slider({ labelKey: "sp.mag", min: -10, max: 20, value: 1, step: 0.1, typed: { digits: 1 },
       format: function (v) { return v.toFixed(1); },
       on: function (v) { appMag = v; refresh(); } });
     var classCtl = S.select({ labelKey: "sp.class", value: "5",

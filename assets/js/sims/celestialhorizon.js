@@ -70,6 +70,7 @@ Sim.create({
     S.canvas.parentNode.parentNode.querySelector(".sim-controls").appendChild(hint);
     var latCtl = S.slider({
       labelKey: "ch.lat", min: -90, max: 90, value: lat, step: 1,
+      typed: { digits: 1, sides: function () { return [I18N.t("ch.N"), I18N.t("ch.S")]; } },
       format: function (v) {
         return Math.abs(v) + "° " + (v < 0 ? I18N.t("ch.S") : I18N.t("ch.N"));
       },

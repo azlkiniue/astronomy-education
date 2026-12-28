@@ -42,9 +42,10 @@ Sim.create({
 
     /* ---- controls ---- */
     S.group("cm.obj");
-    var m1C = S.slider({ labelKey: "cm.m1", min: 0.5, max: 15, step: 0.1, value: P.m1, on: function (v) { P.m1 = v; upd(); } });
-    var m2C = S.slider({ labelKey: "cm.m2", min: 0.5, max: 15, step: 0.1, value: P.m2, on: function (v) { P.m2 = v; upd(); } });
-    var sepC = S.slider({ labelKey: "cm.sep", min: 2, max: 16, step: 0.1, value: P.sep, on: function (v) { P.sep = v; upd(); } });
+    function one(v) { return v.toFixed(1); }
+    var m1C = S.slider({ labelKey: "cm.m1", min: 0.5, max: 15, step: 0.1, value: P.m1, typed: { digits: 1 }, format: one, on: function (v) { P.m1 = v; upd(); } });
+    var m2C = S.slider({ labelKey: "cm.m2", min: 0.5, max: 15, step: 0.1, value: P.m2, typed: { digits: 1 }, format: one, on: function (v) { P.m2 = v; upd(); } });
+    var sepC = S.slider({ labelKey: "cm.sep", min: 2, max: 16, step: 0.1, value: P.sep, typed: { digits: 1 }, format: one, on: function (v) { P.sep = v; upd(); } });
 
     S.group("cm.opt");
     var optFixed = S.toggle({ labelKey: "cm.fixed", value: true });

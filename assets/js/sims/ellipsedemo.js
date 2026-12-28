@@ -38,9 +38,9 @@ Sim.create({
     function ecc() { return a > 0 ? c / a : 0; }
 
     S.group("el.controls");
-    var aCtl = S.slider({ labelKey: "el.a", min: 40, max: 110, step: 1, value: a,
+    var aCtl = S.slider({ labelKey: "el.a", min: 40, max: 110, step: 1, value: a, typed: { digits: 0 },
       format: function (v) { return v.toFixed(0); }, on: function (v) { a = v; if (c > a) { c = a; cCtl.set(a); } upd(); } });
-    var cCtl = S.slider({ labelKey: "el.c", min: 0, max: 110, step: 1, value: c,
+    var cCtl = S.slider({ labelKey: "el.c", min: 0, max: 110, step: 1, value: c, typed: { digits: 0 },
       format: function (v) { return v.toFixed(0); }, on: function (v) { c = Math.min(v, a); if (v > a) cCtl.set(a); upd(); } });
 
     S.group("el.show");

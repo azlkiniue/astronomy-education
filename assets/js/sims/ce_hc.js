@@ -25,6 +25,8 @@ Sim.create({
       "rs.dipper": "Big Dipper", "rs.cross": "Southern Cross",
       "rs.trail": "star trails", "rs.tnone": "no trails", "rs.tshort": "short", "rs.tlong": "long",
       "rs.reset": "reset star trails",
+      "rs.sel": "Selected Star", "rs.selHint": "Click a star to select it, then type its position or drag the sliders. Azimuth and altitude change as the sky turns.",
+      "rs.ra": "right ascension", "rs.dec": "declination", "rs.az": "azimuth", "rs.alt": "altitude",
       "rs.celestial": "celestial sphere view", "rs.horizon": "horizon diagram view",
       "rs.rTime": "elapsed", "rs.rSid": "sidereal time", "rs.rStar": "selected star",
       "rs.nostar": "none — click a star",
@@ -48,6 +50,8 @@ Sim.create({
       "rs.dipper": "Biduk", "rs.cross": "Salib Selatan",
       "rs.trail": "jejak bintang", "rs.tnone": "tanpa jejak", "rs.tshort": "pendek", "rs.tlong": "panjang",
       "rs.reset": "atur ulang jejak",
+      "rs.sel": "Bintang Terpilih", "rs.selHint": "Klik sebuah bintang untuk memilihnya, lalu ketik posisinya atau seret penggesernya. Azimut dan ketinggian berubah seiring berputarnya langit.",
+      "rs.ra": "asensiorekta", "rs.dec": "deklinasi", "rs.az": "azimut", "rs.alt": "ketinggian",
       "rs.celestial": "tampilan bola langit", "rs.horizon": "tampilan diagram horizon",
       "rs.rTime": "waktu berlalu", "rs.rSid": "waktu sideris", "rs.rStar": "bintang terpilih",
       "rs.nostar": "belum ada — klik bintang",
@@ -102,10 +106,12 @@ Sim.create({
     hint.className = "sim-note"; hint.setAttribute("data-i18n", "rs.hint");
     PANEL.appendChild(hint);
     var latCtl = S.slider({ labelKey: "rs.lat", min: -90, max: 90, value: obsLat, step: 0.1,
-      format: function (v) { return Math.abs(v).toFixed(1) + "° " + (v < 0 ? "S" : "N"); },
+      typed: { digits: 1, sides: function () { return [I18N.t("rs.N"), I18N.t("rs.S")]; } },
+      format: function (v) { return Math.abs(v).toFixed(1) + "° " + I18N.t(v < 0 ? "rs.S" : "rs.N"); },
       on: function (v) { obsLat = v; upd(); drawMap(); } });
     var lonCtl = S.slider({ labelKey: "rs.lon", min: -180, max: 180, value: obsLon, step: 0.1,
-      format: function (v) { return Math.abs(v).toFixed(1) + "° " + (v < 0 ? "W" : "E"); },
+      typed: { digits: 1, sides: function () { return [I18N.t("rs.E"), I18N.t("rs.W")]; } },
+      format: function (v) { return Math.abs(v).toFixed(1) + "° " + I18N.t(v < 0 ? "rs.W" : "rs.E"); },
       on: function (v) { obsLon = v; upd(); drawMap(); } });
 
     var mapCv = document.createElement("canvas");
@@ -171,6 +177,30 @@ Sim.create({
       { v: "long", labelKey: "rs.tlong" }
     ], on: function (v) { changeTrailType(v); } });
     S.button({ labelKey: "rs.reset", on: function () { resetTrails(); } });
+    /* the SWF's star location panel: the selected star's four coordinates, each to be typed */
+    S.group("rs.sel");
+    var selHint = document.createElement("p");
+    selHint.className = "sim-note"; selHint.setAttribute("data-i18n", "rs.selHint");
+    PANEL.appendChild(selHint);
+    var syncingStar = false, starCtl = {};
+    [["ra", 0, 23.99, "h"], ["dec", -90, 90, "°"], ["az", 0, 359.99, "°"], ["alt", -90, 90, "°"]].forEach(function (c) {
+      starCtl[c[0]] = S.slider({ labelKey: "rs." + c[0], min: c[1], max: c[2], step: 0.1, value: 0, typed: { digits: 1 },
+        format: function (v) { return !selected ? "–" : v.toFixed(1) + (c[3] === "h" ? " " + I18N.t("rs.h") : c[3]); },
+        on: function (v) {
+          if (syncingStar || !selected) return;
+          var pos = c[0] === "ra" || c[0] === "dec" ? selected.s1.getPositionCelestial() : selected.s2.getPositionHorizon();
+          pos[c[0]] = v;
+          moveStar(selected, pos.az === undefined ? { ra: pos.ra, dec: pos.dec } : sph2.pointToCelestial({ az: pos.az, alt: pos.alt }));
+        } });
+    });
+    function syncStar(c, h) {
+      syncingStar = true;
+      [["ra", c], ["dec", c], ["az", h], ["alt", h]].forEach(function (k) {
+        starCtl[k[0]].input.disabled = !selected;
+        starCtl[k[0]].set(k[1] ? k[1][k[0]] : 0);
+      });
+      syncingStar = false;
+    }
     var outTime = S.readout({ labelKey: "rs.rTime" });
     var outSid = S.readout({ labelKey: "rs.rSid" });
     var outStar = S.readout({ labelKey: "rs.rStar" });
@@ -558,7 +588,8 @@ Sim.create({
         var c = selected.s1.getPositionCelestial(), h = selected.s2.getPositionHorizon();
         outStar("RA " + c.ra.toFixed(1) + "h  dec " + c.dec.toFixed(1) + "°  |  " +
           "az " + h.az.toFixed(1) + "°  alt " + h.alt.toFixed(1) + "°");
-      } else outStar(I18N.t("rs.nostar"));
+        syncStar(c, h);
+      } else { outStar(I18N.t("rs.nostar")); syncStar(); }
       S.requestDraw();
     }
     function hms(h) {
@@ -784,7 +815,7 @@ Sim.create({
         // for, so a half-width panel is two controls wide instead of twice as tall
         ".ce-col{order:1;display:grid;align-content:start;align-items:start;min-width:0;" +
         "grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:11px 20px}" +
-        ".ce-col>.group-title{grid-column:1/-1;margin:0 0 2px}" +
+        ".ce-col>.group-title,.ce-col>.sim-note{grid-column:1/-1;margin:0 0 2px}" +
         // the eight appearance checkboxes need about 270px each to keep their
         // labels on one line, so they take a full-width row of their own
         ".ce-col.wide{order:2;grid-column:1/-1;gap:9px 22px;" +

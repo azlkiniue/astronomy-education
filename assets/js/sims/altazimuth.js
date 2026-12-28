@@ -144,10 +144,10 @@ Sim.create({
 
     /* ---- controls: the Star Position and Labels panels ---- */
     S.group("aa.pos");
-    var azCtl = S.slider({ labelKey: "aa.az", min: 0, max: 360, step: 0.1, value: 140,
+    var azCtl = S.slider({ labelKey: "aa.az", min: 0, max: 360, step: 0.1, value: 140, typed: { digits: 1 },
       format: function (v) { return v.toFixed(1) + "°"; },
       on: function (v) { if (!syncing) setStarLocation({ alt: altCtl.value(), az: v }, true); } });
-    var altCtl = S.slider({ labelKey: "aa.alt", min: -90, max: 90, step: 0.1, value: 45,
+    var altCtl = S.slider({ labelKey: "aa.alt", min: -90, max: 90, step: 0.1, value: 45, typed: { digits: 1 },
       format: function (v) { return v.toFixed(1) + "°"; },
       on: function (v) { if (!syncing) setStarLocation({ alt: v, az: azCtl.value() }, true); } });
     var hint = document.createElement("p");

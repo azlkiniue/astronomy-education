@@ -439,11 +439,12 @@ Sim.create({
     function changed() { setBtn.disabled = false; reconcile(); updateAll(); }
     function logSlider(key, lo, hi, prop, sigs) {
       return S.slider({ labelKey: key, min: Math.log(lo) / Math.LN10, max: Math.log(hi) / Math.LN10, step: 0.0005, value: Math.log(P[prop]) / Math.LN10,
+        typed: { sig: sigs, from: Sim.log10 },
         format: function (v) { return sigRound(Math.pow(10, v), sigs).s; },
         on: function (v) { if (syncing) return; P[prop] = sigRound(Math.pow(10, v), sigs).v; changed(); } });
     }
     function linSlider(key, lo, hi, d, prop) {
-      return S.slider({ labelKey: key, min: lo, max: hi, step: Math.pow(10, -d), value: P[prop], format: function (v) { return flashToFixed(v, d); },
+      return S.slider({ labelKey: key, min: lo, max: hi, step: Math.pow(10, -d), value: P[prop], typed: { digits: d }, format: function (v) { return flashToFixed(v, d); },
         on: function (v) { if (syncing) return; P[prop] = fixRound(v, d).v; changed(); } });
     }
     S.group("rv.vis");
@@ -452,7 +453,7 @@ Sim.create({
     var animBtn = S.button({ labelKey: "rv.start", primary: true, on: function () { toggleAnimation(); } });
     var rateCtl = S.slider({ labelKey: "rv.speed", min: 1e-5, max: 0.001, step: 1e-5, value: 0.0005, format: function (v) { return sigRound(v, 2).s; },
       on: function (v) { rate = sigRound(v, 2).v; } });
-    var phaseCtl = S.slider({ labelKey: "rv.phase", min: 0, max: 1, step: 0.001, value: 0, format: function (v) { return flashToFixed(v, 3); },
+    var phaseCtl = S.slider({ labelKey: "rv.phase", min: 0, max: 1, step: 0.001, value: 0, typed: { digits: 3 }, format: function (v) { return flashToFixed(v, 3); },
       on: function (v) { if (!syncing) { phase = v; S.requestDraw(); } } });
     S.group("rv.orient");
     ctl.incl = linSlider("rv.incl", 0, 180, 1, "incl");
@@ -472,9 +473,9 @@ Sim.create({
     S.group("rv.plot");
     var curveCtl = S.toggle({ labelKey: "rv.showCurve", value: true, on: function (v) { showCurve = v; } });
     var measCtl = S.toggle({ labelKey: "rv.showMeas", value: false, on: function (v) { showMeas = v; noiseCtl.input.disabled = numberCtl.input.disabled = !v; updatePlot(); } });
-    var noiseCtl = S.slider({ labelKey: "rv.noise", min: 0, max: 2, step: 0.001, value: Math.log(15) / Math.LN10, format: function (v) { return sigRound(Math.pow(10, v), 2).s; },
+    var noiseCtl = S.slider({ labelKey: "rv.noise", min: 0, max: 2, step: 0.001, value: Math.log(15) / Math.LN10, typed: { sig: 2, from: Sim.log10 }, format: function (v) { return sigRound(Math.pow(10, v), 2).s; },
       on: function (v) { if (syncing) return; noise = sigRound(Math.pow(10, v), 2).v; updatePlot(); } });
-    var numberCtl = S.slider({ labelKey: "rv.number", min: 1, max: Math.log(300) / Math.LN10, step: 0.001, value: Math.log(150) / Math.LN10, format: function (v) { return String(Math.round(Math.pow(10, v))); },
+    var numberCtl = S.slider({ labelKey: "rv.number", min: 1, max: Math.log(300) / Math.LN10, step: 0.001, value: Math.log(150) / Math.LN10, typed: { digits: 0, from: Sim.log10 }, format: function (v) { return String(Math.round(Math.pow(10, v))); },
       on: function (v) { if (syncing) return; number = Math.round(Math.pow(10, v)); updatePlot(); } });
     S.button({ labelKey: "rv.reset", on: function () { onReset(); } });
 

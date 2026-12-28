@@ -104,6 +104,7 @@ Sim.create({
     S.group("ft.temp");
     var tCtl = S.slider({
       labelKey: "ft.temp", min: LOG(35), max: LOG(1520), value: LOG(temp), step: (LOG(1520) - LOG(35)) / 2000,
+      typed: { digits: 0, from: Sim.log10 },
       format: function (v) { return Math.round(Math.pow(10, v)) + " K"; },
       on: function (v) { temp = Math.round(Math.pow(10, v)); upd(); }     // logarithmic slider, 0 decimals
     });

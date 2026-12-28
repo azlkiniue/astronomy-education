@@ -417,7 +417,7 @@ Sim.create({
     var syncing = false, aside = S.canvas.closest(".sim-layout").querySelector(".sim-controls");
     function logSlider(key, lo, hi, prop) {
       return S.slider({ labelKey: key, min: Math.log(lo) / Math.LN10, max: Math.log(hi) / Math.LN10, step: 0.0005, value: Math.log(P[prop]) / Math.LN10,
-        format: function (v) { return sigRound(Math.pow(10, v), 3).s; }, typed: { sig: 3, from: log10 },
+        format: function (v) { return sigRound(Math.pow(10, v), 3).s; }, typed: { sig: 3, from: Sim.log10 },
         on: function (v) { if (syncing) return; P[prop] = sigRound(Math.pow(10, v), 3).v; setBtn.disabled = false; updateAll(); } });
     }
     function linSlider(key, lo, hi, d, prop) {
@@ -448,7 +448,7 @@ Sim.create({
     var curveCtl = S.toggle({ labelKey: "tr.showCurve", value: true, on: function (v) { showCurve = v; } });
     var measCtl = S.toggle({ labelKey: "tr.showMeas", value: false, on: function (v) { showMeas = v; noiseIn.disabled = numberIn.disabled = !v; updateLightcurve(); } });
     var noiseCtl = S.slider({ labelKey: "tr.noise", min: Math.log(1e-5) / Math.LN10, max: Math.log(0.2) / Math.LN10, step: 0.001, value: -1,
-      format: function (v) { return sigRound(Math.pow(10, v), 2).s; }, typed: { sig: 2, from: log10 },
+      format: function (v) { return sigRound(Math.pow(10, v), 2).s; }, typed: { sig: 2, from: Sim.log10 },
       on: function (v) { if (syncing) return; noise = sigRound(Math.pow(10, v), 2).v; updateLightcurve(); } });
     var noiseIn = noiseCtl.input;
     var numberCtl = S.slider({ labelKey: "tr.number", min: 5, max: 250, step: 1, value: 50, format: function (v) { return String(Math.round(v)); }, typed: { digits: 0 },
