@@ -36,5 +36,12 @@ Next.draw.halves = (pic, { light, eye, you, sunlight }) => {
   ctx.globalAlpha = 1;
   // "Sunlight" stands beside the arrows, on the side away from the eye, and glides over when that changes
   const side = pic.ease("sunlight", ex * -sy + ey * sx > 0 ? -1 : 1) * (0.45 * R + 10 * u + word(sunlight, sy, sx)), along = Math.max(start - long / 2, 0.9 * R + 6 * u + word(sunlight, sx, 0));
-  pic.label(sunlight, x + sx * along - sy * side, y + sy * along + sx * side, { colour: "result" });
+  // In a narrow picture there may be no room for it there. Then it goes above or below the body, clear of the eye, "You" and the arrows
+  const wide = word(sunlight, 1, 0), high = 10 * u, px = sx * along - sy * side, py = sy * along + sx * side, lx = Math.max(wide - x, Math.min(w - wide - x, px)), ly = Math.max(high - y, Math.min(h - high - y, py));
+  const beside = Math.max(0, Math.abs(lx) - wide), clear = R + 11 * u, away = (ly > 0 ? 1 : -1) * (high + Math.sqrt(Math.max(0, clear ** 2 - beside ** 2))), arrow = start - long / 2;
+  const others = [[ex * out, ey * out, 14 * u, 8 * u], [ex * far, ey * far, word(you, 1, 0), high], ...[-0.45 * R, 0.45 * R].map(d => [sx * arrow - sy * d, sy * arrow + sx * d, (Math.abs(sx) * long + head) / 2, (Math.abs(sy) * long + head) / 2])];
+  /** How much is under it there: the body counts for more than all the others. @type {(dy: number) => number} */
+  const covers = dy => others.filter(([ox, oy, ow, oh]) => Math.abs(ox - lx) < wide + ow && Math.abs(oy - dy) < high + oh).length + (Math.hypot(beside, Math.max(0, Math.abs(dy) - high)) < clear - u ? 9 : 0);
+  const best = lx === px && ly === py ? ly : [ly, away, -away].reduce((a, b) => covers(b) < covers(a) ? b : a);
+  pic.label(sunlight, x + lx, y + ly + pic.ease("sunlight clear", best - ly), { colour: "result" });
 };
