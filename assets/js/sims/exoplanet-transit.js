@@ -44,10 +44,12 @@ Sim.create({
   about: {
     en: "<p>When a planet crosses in front of its star, it blocks a sliver of light and the star dims slightly — a <strong>transit</strong>. The dip's depth is just the area ratio, (R<sub>planet</sub> / R<sub>star</sub>)², so a Jupiter across a Sun-like star dims it about 1%.</p>" +
         "<p>Set the planet's radius and orbit, the star's mass (which fixes its size and temperature), and the <strong>inclination</strong>. Edge-on orbits give a flat-bottomed transit; tilt it and the planet clips the star's edge (a grazing, V-shaped, shallower dip) until the transit disappears.</p>" +
-        "<p>Turn on <strong>simulated measurements</strong> with realistic noise to see how astronomers actually detect planets — and load a real-exoplanet preset to compare.</p>",
+        "<p>Turn on <strong>simulated measurements</strong> with realistic noise to see how astronomers actually detect planets — and load a real-exoplanet preset to compare.</p>" +
+        "<p><strong>How to read it.</strong> The left panel shows the star and the planet as a hugely powerful telescope would show them. No real telescope can: all that astronomers have is the graph on the right, the star's brightness as time passes, called its <strong>light curve</strong>. There 1 is the full brightness, with nothing in front of the star. Drag the red line, or the phase slider, to move the planet along its orbit. Hide the theoretical curve and leave only the measurements to see how hard the dip can be to find in real data.</p>",
     id: "<p>Ketika planet melintas di depan bintangnya, ia menghalangi sedikit cahaya dan bintang sedikit meredup — sebuah <strong>transit</strong>. Kedalaman lekukannya hanyalah rasio luas, (R<sub>planet</sub> / R<sub>bintang</sub>)², jadi Jupiter di depan bintang mirip-Matahari meredupkannya sekitar 1%.</p>" +
         "<p>Atur radius dan orbit planet, massa bintang (yang menetapkan ukuran dan suhunya), dan <strong>inklinasi</strong>. Orbit tepi-pandang memberi transit beralas datar; miringkan dan planet menyerempet tepi bintang (lekukan dangkal berbentuk V) hingga transit lenyap.</p>" +
-        "<p>Nyalakan <strong>pengukuran simulasi</strong> dengan derau realistis untuk melihat bagaimana astronom benar-benar mendeteksi planet — dan muat preset eksoplanet nyata untuk membandingkan.</p>"
+        "<p>Nyalakan <strong>pengukuran simulasi</strong> dengan derau realistis untuk melihat bagaimana astronom benar-benar mendeteksi planet — dan muat preset eksoplanet nyata untuk membandingkan.</p>" +
+        "<p><strong>Cara membacanya.</strong> Panel kiri menampilkan bintang dan planet seperti yang akan terlihat lewat teleskop yang luar biasa kuat. Tidak ada teleskop nyata yang mampu: yang dimiliki astronom hanyalah grafik di kanan, yaitu kecerlangan bintang dari waktu ke waktu, yang disebut <strong>kurva cahaya</strong>. Di sana 1 berarti kecerlangan penuh, ketika tidak ada apa pun di depan bintang. Seret garis merah, atau penggeser fase, untuk menggerakkan planet di orbitnya. Sembunyikan kurva teoretis dan sisakan pengukurannya saja untuk melihat betapa sulitnya menemukan lekukan itu dalam data nyata.</p>"
   },
   build: function (S) {
     var FONT = "Verdana, Geneva, sans-serif", ASC = 1.0059, OY = -30, TAU = 2 * Math.PI, PI = Math.PI;
@@ -55,6 +57,7 @@ Sim.create({
     function fmt(k, o) { return t(k).replace(/\{(\w+)\}/g, function (m, n) { return o[n]; }); }
     function font(ctx, size, style) { ctx.font = (style ? style + " " : "") + size + "px " + FONT; }
     function mod(v, m) { return ((v % m) + m) % m; }
+    function log10(v) { return Math.log(v) / Math.LN10; }
     function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
     function flashString(v) { return String(parseFloat(v.toPrecision(15))); }
     function flashToFixed(x, f) {
@@ -158,11 +161,10 @@ Sim.create({
         E.start = { ta: mn.ends[0], phase: phaseOfTA(mn.ends[0]) };
         E.end = { ta: mn.ends[1], phase: phaseOfTA(mn.ends[1]) };
         E.duration = { phase: mod(E.end.phase - E.start.phase, 1), ta: mod(E.end.ta - E.start.ta, TAU) };
-        var vMid = E.start.ta + E.duration.ta / 2, vs = PI / 100, c, v;
-        for (c = 0, v = vMid; ; ) { v -= vs; c++; if (!(dsep(v) < 0) || c > 50) break; }
-        var vLeft = v;
-        for (c = 0, v = vMid; ; ) { v += vs; c++; if (!(dsep(v) > 0) || c > 50) break; }
-        var dd = root(dsep, vLeft, v);
+        // the discs draw nearer at the start and part at the end, so the deepest point lies between the two.
+        // (Searching further out, as the SWF does, can end on the far side of a round orbit: the separation
+        // stops changing there too.)
+        var dd = root(dsep, E.start.ta, E.start.ta + E.duration.ta);
         E.maxDepth = { phase: phaseOfTA(mod(dd + w, TAU) - w) };
       });
       return ev;
@@ -415,12 +417,12 @@ Sim.create({
     var syncing = false, aside = S.canvas.closest(".sim-layout").querySelector(".sim-controls");
     function logSlider(key, lo, hi, prop) {
       return S.slider({ labelKey: key, min: Math.log(lo) / Math.LN10, max: Math.log(hi) / Math.LN10, step: 0.0005, value: Math.log(P[prop]) / Math.LN10,
-        format: function (v) { return sigRound(Math.pow(10, v), 3).s; },
+        format: function (v) { return sigRound(Math.pow(10, v), 3).s; }, typed: { sig: 3, from: log10 },
         on: function (v) { if (syncing) return; P[prop] = sigRound(Math.pow(10, v), 3).v; setBtn.disabled = false; updateAll(); } });
     }
     function linSlider(key, lo, hi, d, prop) {
       return S.slider({ labelKey: key, min: lo, max: hi, step: Math.pow(10, -d), value: P[prop],
-        format: function (v) { return flashToFixed(v, d); },
+        format: function (v) { return flashToFixed(v, d); }, typed: { digits: d },
         on: function (v) { if (syncing) return; P[prop] = fixRound(v, d).v; setBtn.disabled = false; updateAll(); } });
     }
     S.group("tr.presets");
@@ -446,10 +448,10 @@ Sim.create({
     var curveCtl = S.toggle({ labelKey: "tr.showCurve", value: true, on: function (v) { showCurve = v; } });
     var measCtl = S.toggle({ labelKey: "tr.showMeas", value: false, on: function (v) { showMeas = v; noiseIn.disabled = numberIn.disabled = !v; updateLightcurve(); } });
     var noiseCtl = S.slider({ labelKey: "tr.noise", min: Math.log(1e-5) / Math.LN10, max: Math.log(0.2) / Math.LN10, step: 0.001, value: -1,
-      format: function (v) { return sigRound(Math.pow(10, v), 2).s; },
+      format: function (v) { return sigRound(Math.pow(10, v), 2).s; }, typed: { sig: 2, from: log10 },
       on: function (v) { if (syncing) return; noise = sigRound(Math.pow(10, v), 2).v; updateLightcurve(); } });
     var noiseIn = noiseCtl.input;
-    var numberCtl = S.slider({ labelKey: "tr.number", min: 5, max: 250, step: 1, value: 50, format: function (v) { return String(Math.round(v)); },
+    var numberCtl = S.slider({ labelKey: "tr.number", min: 5, max: 250, step: 1, value: 50, format: function (v) { return String(Math.round(v)); }, typed: { digits: 0 },
       on: function (v) { if (syncing) return; number = Math.round(v); updateLightcurve(); } });
     var numberIn = numberCtl.input;
     S.button({ labelKey: "tr.reset", on: function () { onReset(); } });
@@ -461,7 +463,8 @@ Sim.create({
       syncing = false;
     }
     function applyPreset(pr) {
-      P.pMass = pr.pMass; P.pRadius = pr.pRadius; P.sMass = pr.sMass; P.sma = pr.sep; P.ecc = pr.ecc; P.incl = pr.inc; P.lon = pr.lon;
+      P = { pMass: sigRound(pr.pMass, 3).v, pRadius: sigRound(pr.pRadius, 3).v, sma: sigRound(pr.sep, 3).v,   // (rounded, like the sliders)
+        ecc: pr.ecc, sMass: pr.sMass, incl: pr.inc, lon: pr.lon };
       syncAll(); updateAll(); setBtn.disabled = true;
     }
     function onReset() {
