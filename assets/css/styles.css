@@ -304,6 +304,14 @@ a.chip:hover { text-decoration: none; color: var(--text); border-color: var(--ac
 .ctl label { font-size: 0.86rem; color: var(--text); display: flex; justify-content: space-between; gap: 10px; }
 .ctl label .val { color: var(--accent-warm); font-variant-numeric: tabular-nums; font-family: var(--mono); font-size: .82rem; }
 .ctl input[type="range"] { width: 100%; accent-color: var(--accent); }
+/* a slider's value as a box to type in */
+.ctl label:has(.typed) { align-items: center; }
+.ctl .typed {
+  width: 5.6em; padding: 4px 8px; text-align: center; font: inherit; color: inherit;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+}
+.ctl .typed.typing { font-style: italic; }
+.ctl .typed:disabled { opacity: 0.45; }
 /* labels under a slider, each placed along the track by its own left: calc() */
 .slider-scale { position: relative; height: 22px; margin-top: -2px; }
 .slider-scale button {
