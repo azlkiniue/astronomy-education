@@ -16,8 +16,8 @@
      S.group(labelKey)
      S.slider({labelKey,min,max,value,step,unit,format,on}) -> {value(),set(v),input}
        cyclic: true   goes round: dragged past one end, the handle comes back in at the other
-     S.toggle({labelKey,value,on})         -> {value(),set(b)}
-     S.select({labelKey,value,options,on}) -> {value(),set(v)}
+     S.toggle({labelKey,value,on})         -> {value(),set(b),input}
+     S.select({labelKey,value,options,on}) -> {value(),set(v),input}
      S.button({labelKey,primary,on})
      S.readout({labelKey})                 -> set(text)
      S.onDraw(fn)  S.requestDraw()
@@ -152,7 +152,7 @@ window.Sim = (function () {
         var span = el("span"); span.setAttribute("data-i18n", o.labelKey);
         lab.appendChild(input); lab.appendChild(span); ctl.appendChild(lab); controls.appendChild(ctl);
         input.addEventListener("change", function () { if (o.on) o.on(input.checked); S.requestDraw(); });
-        return { value: function () { return input.checked; },
+        return { input: input, value: function () { return input.checked; },
           set: function (b) { input.checked = b; if (o.on) o.on(b); S.requestDraw(); } };
       },
       select: function (o) {
@@ -168,7 +168,7 @@ window.Sim = (function () {
         sel.value = o.value;
         ctl.appendChild(name); ctl.appendChild(sel); controls.appendChild(ctl);
         sel.addEventListener("change", function () { if (o.on) o.on(sel.value); S.requestDraw(); });
-        return { value: function () { return sel.value; },
+        return { input: sel, value: function () { return sel.value; },
           set: function (v) { sel.value = v; if (o.on) o.on(v); S.requestDraw(); } };
       },
       button: function (o) {
