@@ -7,8 +7,9 @@
      old.readouts();    // { "mp.rPhase": "Full Moon · 100%", … }
      old.drawn();       // [["arc", x, y, r, …], ["drawImage", "…/07.jpg", …], ["fillText", "Sun", x, y], …], with every turn and shift worked in
 
-   The names are the rebuild's own label keys. What the page around it would do is faked just enough to be driven: the
-   sidebar has its elements, because some rebuilds look theirs up again, and the page's clock moves only in `run`. */
+   The names are the rebuild's own label keys, and "is.power 2" for the second one with the same label. What the page around
+   it would do is faked just enough to be driven: the sidebar has its elements, because some rebuilds look theirs up again,
+   and the page's clock moves only in `run`. */
 "use strict";
 const fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
 const { root, read } = require("./load.js");
@@ -112,7 +113,7 @@ function rebuild(id, lang = "en") {
     MessageChannel: function () { const port = other => ({ onmessage: null, postMessage: data => { soon.push(() => this[other].onmessage?.({ data })); } }); this.port1 = port("port2"); this.port2 = port("port1"); },
     localStorage: { getItem: () => null, setItem() {} }, navigator: { language: lang, userAgent: "node" }, location: { protocol: "https:", href: "https://x/", search: "", hash: "" },
     devicePixelRatio: 1, innerWidth: 1200, innerHeight: 800, matchMedia: () => ({ matches: false, addEventListener() {}, addListener() {} }), getComputedStyle: () => anything(),
-    addEventListener() {}, removeEventListener() {}, dispatchEvent() {}, fetch: () => new Promise(() => {}), XMLHttpRequest: function () { return anything(); }, Path2D: function () { return anything(); }, DOMMatrix: function () { return anything(); },
+    addEventListener() {}, removeEventListener() {}, dispatchEvent() {}, fetch: async file => { const bytes = fs.readFileSync(path.join(root, "sims", file)); return { ok: true, status: 200, arrayBuffer: async () => Uint8Array.from(bytes).buffer }; }, Response, Blob, DecompressionStream, TextDecoder, XMLHttpRequest: function () { return anything(); }, Path2D: function () { return anything(); }, DOMMatrix: function () { return anything(); },
     Image: function () { let src = ""; const image = anything({ complete: true, naturalWidth: 100, naturalHeight: 100, width: 100, height: 100, onload: null, get src() { return src; }, set src(x) { src = x; soon.push(() => image.onload?.()); } }); return image; },
     document: anything({ createElement: tag => { const sheet = paper([]); return element(tag, tag === "canvas" ? { getContext: () => sheet } : {}); }, body, querySelector: body.querySelector, querySelectorAll: body.querySelectorAll, readyState: "complete" }),
     I18N: { add: more => { for (const l of ["en", "id"]) Object.assign(words[l], more[l]); }, t: key => words[lang][key] ?? key, apply() {}, getLang: () => lang, setLang() {}, SUPPORTED: ["en", "id"] },
@@ -127,11 +128,13 @@ function rebuild(id, lang = "en") {
   const W = config.width ?? 760, H = config.height ?? 460;
   Object.assign(canvas, { width: W, height: H, clientWidth: W, clientHeight: H, getBoundingClientRect: () => ({ left: 0, top: 0, right: W, bottom: H, width: W, height: H, x: 0, y: 0 }) });
 
+  /** A name that isn't taken yet: a rebuild with two lamps has "is.power" and "is.power 2", in the order of its page. */
+  const own = (list, name) => { let n = 1, is = name; while (is in list) is = `${name} ${++n}`; return is; };
   /** A control and its element, which keep one value between them: a rebuild may set either. */
   const control = (kind, o, start, tidy, [tag, key, more], ...kids) => {
     let v = tidy(start);
     const put = x => { v = tidy(x); o.on?.(v); }, input = element(tag, Object.defineProperties({ ...more }, { [key]: { get: () => key === "value" ? String(v) : v, set: x => { v = tidy(x); }, enumerable: true, configurable: true } }));
-    controls[o.labelKey ?? o.label] = { kind, start, min: o.min, max: o.max, step: o.step ?? 1, options: o.options?.map(x => x.v), put, value: () => v };
+    controls[own(controls, o.labelKey ?? o.label)] = { kind, start, min: o.min, max: o.max, step: o.step ?? 1, options: o.options?.map(x => x.v), put, value: () => v };
     input.append(...kids);
     return { input, value: () => v, set: x => { v = tidy(x); o.on?.(x); } };
   };
@@ -141,7 +144,7 @@ function rebuild(id, lang = "en") {
   config.build({
     canvas, ctx, W, H, clear() {}, requestDraw() {}, refreshers, onDraw: f => { draw = f; }, group: key => sidebar.appendChild(label("div", key, "group-title")),
     slider(o) {
-      const step = o.step ?? 1, tidy = x => { const at = Math.min(+o.max, Math.max(+o.min, +x)); return step === "any" ? at : Number(Math.min(+o.max, +o.min + Math.round((at - o.min) / step) * step).toPrecision(14)); };      // 40.8, as a browser has it, and not 40.80000000000001
+      const step = o.step ?? 1, tidy = x => { const at = Math.min(+o.max, Math.max(+o.min, +x)); return step === "any" ? at : Number(Math.min(+o.max, +o.min + Math.round((at - o.min) / step) * step).toPrecision(15)); };      // 40.8, as a browser has it, and not 40.80000000000001
       const c = control("slider", o, +o.value, tidy, ["input", "value", { type: "range", min: o.min, max: o.max, step }]);
       sidebar.append(make("div", "ctl", [make("label", "", [label("span", o.labelKey), make("span", "val")]), c.input]));
       return c;
@@ -160,15 +163,15 @@ function rebuild(id, lang = "en") {
       const b = button(), last = sidebar.lastElementChild;
       if (o.labelKey) b.setAttribute("data-i18n", o.labelKey);
       if (last?.classList.contains("btn-row")) last.append(b); else row(b);
-      controls[o.labelKey ?? o.label] = { kind: "button", put: () => o.on?.(b) };
+      controls[own(controls, o.labelKey ?? o.label)] = { kind: "button", put: () => o.on?.(b) };
       return b;
     },
     readout(o) {
-      const says = make("div", "v");
+      const says = make("div", "v"), name = own(readouts, o.labelKey);
       if (!grid) sidebar.append(grid = make("div", "readouts"));
       grid.append(make("div", "readout", [label("div", o.labelKey, "k"), says]));
-      readouts[o.labelKey] = "–";
-      return text => { readouts[o.labelKey] = says.textContent = String(text); };
+      readouts[name] = "–";
+      return text => { readouts[name] = says.textContent = String(text); };
     },
     loop: step => { const loop = { playing: false, play() { loop.playing = true; }, pause() { loop.playing = false; }, toggle() { loop.playing = !loop.playing; }, step }; loops.push(loop); return loop; },
     playPause: loop => { const el = button(); row(el); controls.play = { kind: "play", put: () => loop.toggle() }; return { el, sync() {} }; }
@@ -179,6 +182,8 @@ function rebuild(id, lang = "en") {
   return {
     controls, words: words[lang], W, H,
     set: (name, value) => known(name).put(value), press: name => known(name).put(),
+    /** Waits for the data files that the rebuild reads. Only a few have any: `await old.loaded()` right after `rebuild(id)`. */
+    async loaded() { for (let i = 0; i < 500 && page.__simBusy > 0; i++) await new Promise(done => setTimeout(done, 10)); settle(); if (page.__simBusy > 0) throw Error(`${id} still waits for its data`); },
     /** Whether anything moves: a loop of the page's, or one of its own. */
     playing: () => loops.some(loop => loop.playing) || frames.size > 0,
     /** Lets the clock run, in steps of at most a twentieth of a second, as the page does. A rebuild that isn't playing stands still. */
