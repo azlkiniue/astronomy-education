@@ -151,10 +151,12 @@ Sim.create({
         { v: "abs", labelKey: "sx.abs" }],
       on: function (v) { kind = v; sync(); } });
     S.group("sx.el");
-    var elCtl = {};
+    var elCtl = {}, aside = S.canvas.closest(".sim-layout").querySelector(".sim-controls");
+    function lastRow() { return aside.lastElementChild; }          // the control just made
     FAMILIES.forEach(function (f) {
       elCtl[f.key] = S.toggle({ labelKey: f.label, value: false,
         on: function (v) { on[f.key] = v; sync(); } });
+      elCtl[f.key].row = lastRow();
     });
     var allBtn = S.button({ labelKey: "sx.all", on: function () { setAll(true); } });
     var noneBtn = S.button({ labelKey: "sx.noneBtn", on: function () { setAll(false); } });
@@ -163,6 +165,7 @@ Sim.create({
       options: [{ v: "1", labelKey: "sx.c1" }, { v: "3", labelKey: "sx.c3" },
         { v: "5", labelKey: "sx.c5" }],
       on: function (v) { lumClass = parseInt(v, 10); sync(); } });
+    var classRow = lastRow();
     var typeCtl = S.slider({ labelKey: "sx.type", min: 0, max: 69, value: 42, step: 1,
       format: function (v) { return typeName(v); },
       on: function (v) { type = v; sync(); } });
@@ -201,16 +204,16 @@ Sim.create({
     function lineWidth() { return lumClass === 1 ? 1 : lumClass === 3 ? 2 : 3; }
     /* checkState, radioState, tempState: only what the spectrum on show depends on
        can be set                                                               */
-    function enable(input, yes) {
-      input.disabled = !yes;
-      input.closest(".ctl").style.opacity = yes ? "" : 0.45;
+    function enable(row, yes) {
+      (row.querySelector("input") || row.querySelector("select")).disabled = !yes;
+      row.style.opacity = yes ? "" : 0.45;
     }
     function sync() {
       var star = kind === "abs", gas = kind !== "cont";
-      FAMILIES.forEach(function (f) { enable(elCtl[f.key].input, gas); });
+      FAMILIES.forEach(function (f) { enable(elCtl[f.key].row, gas); });
       allBtn.disabled = noneBtn.disabled = !gas;
       allBtn.style.opacity = noneBtn.style.opacity = gas ? "" : 0.45;
-      enable(classCtl.input, star);
+      enable(classRow, star);
       typeCtl.input.closest(".ctl").style.display = star ? "" : "none";
       outType(star ? starName() : "—");
       outTemp(star ? starTemp() : "—");
