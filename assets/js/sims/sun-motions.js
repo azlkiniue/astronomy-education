@@ -14,14 +14,16 @@
    series) and getSiderealTime(day), with `day` the day of the year plus the
    fraction of a day (146.5 = 27 May at noon, the opening screen). Dragging the
    Sun changes the time of day or, if chosen in the settings, the day of the year
-   (along the analemma); dragging elsewhere on the sphere turns it.            */
+   (along the analemma); dragging elsewhere on the sphere turns it. Beside the
+   sphere stand the SWF's 24-hour clock, whose hands can be dragged through any
+   number of days, and its world map with the observer's latitude as a line to drag. */
 Sim.create({
   id: "sun-motions",
-  width: 440, height: 450,
+  width: 700, height: 450,
   strings: {
     en: {
       "sm.timeLoc": "Time and Location", "sm.day": "day of year", "sm.time": "time of day", "sm.lat": "observer's latitude",
-      "sm.anim": "Animation Controls", "sm.start": "start animation", "sm.pause": "pause animation", "sm.speed": "animation speed",
+      "sm.anim": "Animation Controls", "sm.start": "start animation", "sm.pause": "pause animation", "sm.reset": "Reset", "sm.speed": "animation speed",
       "sm.mode": "animation mode", "sm.modeCont": "continuous", "sm.modeStep": "step by day", "sm.loopday": "loop day",
       "sm.settings": "General Settings", "sm.decl": "show the sun's declination circle", "sm.ecl": "show the ecliptic",
       "sm.month": "show month labels", "sm.under": "show underside of celestial sphere",
@@ -29,17 +31,21 @@ Sim.create({
       "sm.drag": "dragging the sun's disk changes the …", "sm.dragTime": "time of day", "sm.dragDay": "day of year",
       "sm.alt": "sun's altitude", "sm.az": "sun's azimuth", "sm.dec": "sun's declination", "sm.ra": "sun's right ascension",
       "sm.ha": "sun's hour angle", "sm.lst": "sidereal time", "sm.eot": "equation of time", "sm.info": "Information",
-      "sm.hrs": "hrs/sec", "sm.days": "days/sec",
+      "sm.min1": "min/sec", "sm.mins": "mins/sec", "sm.hr1": "hr/sec", "sm.hrs": "hrs/sec", "sm.day1": "day/sec", "sm.days": "days/sec",
+      "sm.sentence": "This is the sky for an observer at latitude {lat} on {day} at {time} ({time12}).",
+      "sm.use": "Drag the clock's hands or the line on the map, or click N or S beside the latitude to change hemisphere. In the boxes you can type a day (27 or 27 May), a time (14:30) and a latitude (a minus sign means south).",
+      "sm.12am": "12 am", "sm.6am": "6 am", "sm.12pm": "12 pm", "sm.6pm": "6 pm",
       "b.ce1": "celestial", "b.ce2": "equator", "b.zh1": "prime hour circle", "b.zh2": "(0h right ascension)",
       "b.dec1": "sun's declination", "b.dec2": "(its daily path)", "b.ecl1": "the ecliptic", "b.ecl2": "(sun's annual path)",
       "b.ana": "the analemma",
       "dir.N": "N", "dir.S": "S", "dir.E": "E", "dir.W": "W",
       "m0": "Jan", "m1": "Feb", "m2": "Mar", "m3": "Apr", "m4": "May", "m5": "Jun",
-      "m6": "Jul", "m7": "Aug", "m8": "Sep", "m9": "Oct", "m10": "Nov", "m11": "Dec"
+      "m6": "Jul", "m7": "Aug", "m8": "Sep", "m9": "Oct", "m10": "Nov", "m11": "Dec",
+      "sm.months": "January February March April May June July August September October November December"
     },
     id: {
       "sm.timeLoc": "Waktu dan Lokasi", "sm.day": "hari ke-", "sm.time": "waktu hari", "sm.lat": "lintang pengamat",
-      "sm.anim": "Kendali Animasi", "sm.start": "mulai animasi", "sm.pause": "jeda animasi", "sm.speed": "kecepatan animasi",
+      "sm.anim": "Kendali Animasi", "sm.start": "mulai animasi", "sm.pause": "jeda animasi", "sm.reset": "Reset", "sm.speed": "kecepatan animasi",
       "sm.mode": "mode animasi", "sm.modeCont": "kontinu", "sm.modeStep": "langkah per hari", "sm.loopday": "ulang satu hari",
       "sm.settings": "Pengaturan Umum", "sm.decl": "tampilkan lingkaran deklinasi Matahari", "sm.ecl": "tampilkan ekliptika",
       "sm.month": "tampilkan label bulan", "sm.under": "tampilkan bagian bawah bola langit",
@@ -47,13 +53,17 @@ Sim.create({
       "sm.drag": "menyeret cakram Matahari mengubah …", "sm.dragTime": "waktu hari", "sm.dragDay": "hari dalam tahun",
       "sm.alt": "ketinggian Matahari", "sm.az": "azimut Matahari", "sm.dec": "deklinasi Matahari", "sm.ra": "asensiorekta Matahari",
       "sm.ha": "sudut jam Matahari", "sm.lst": "waktu sideris", "sm.eot": "perata waktu", "sm.info": "Informasi",
-      "sm.hrs": "jam/detik", "sm.days": "hari/detik",
+      "sm.min1": "menit/detik", "sm.mins": "menit/detik", "sm.hr1": "jam/detik", "sm.hrs": "jam/detik", "sm.day1": "hari/detik", "sm.days": "hari/detik",
+      "sm.sentence": "Inilah langit bagi pengamat di lintang {lat} pada {day} pukul {time} ({time12}).",
+      "sm.use": "Seret jarum jam atau garis pada peta, atau klik U atau S di samping lintang untuk berganti belahan Bumi. Di kotak isian Anda dapat mengetik tanggal (27 atau 27 Mei), waktu (14:30), dan lintang (tanda minus berarti selatan).",
+      "sm.12am": "12 malam", "sm.6am": "6 pagi", "sm.12pm": "12 siang", "sm.6pm": "6 sore",
       "b.ce1": "ekuator", "b.ce2": "langit", "b.zh1": "lingkaran jam utama", "b.zh2": "(asensiorekta 0j)",
       "b.dec1": "deklinasi Matahari", "b.dec2": "(lintasan hariannya)", "b.ecl1": "ekliptika", "b.ecl2": "(lintasan tahunan Matahari)",
       "b.ana": "analema",
       "dir.N": "U", "dir.S": "S", "dir.E": "T", "dir.W": "B",
       "m0": "Jan", "m1": "Feb", "m2": "Mar", "m3": "Apr", "m4": "Mei", "m5": "Jun",
-      "m6": "Jul", "m7": "Agu", "m8": "Sep", "m9": "Okt", "m10": "Nov", "m11": "Des"
+      "m6": "Jul", "m7": "Agu", "m8": "Sep", "m9": "Okt", "m10": "Nov", "m11": "Des",
+      "sm.months": "Januari Februari Maret April Mei Juni Juli Agustus September Oktober November Desember"
     }
   },
   about: {
@@ -302,6 +312,13 @@ Sim.create({
     }
     function pauseAnimation() { if (loop.playing) { loop.pause(); syncSidebar(); } }
     function resumeAnimation() { if (animationState && !loop.playing) { animateDay = M.day; loop.play(); } }
+    /* a control took the day or the time elsewhere: the animation goes on from there */
+    function byHand(set) { return function (v) { if (syncing) return; set(v); animateDay = M.day; }; }
+    /* …and it waits while a slider, a clock hand or the map's line is held */
+    function holds(ctl) { ctl.input.addEventListener("pointerdown", hold); }
+    function hold() { pauseAnimation(); held = true; }
+    function release() { if (held) { held = false; resumeAnimation(); } }
+    ["pointerup", "pointercancel"].forEach(function (e) { window.addEventListener(e, release); });
     function setAnimationMode(mode) {
       if (mode === "continuous") {
         if (stepByDay) { loopDay = oldLoopDay; animateDay = Math.floor(animateDay) + M.tod; stepByDay = false; }
@@ -312,18 +329,47 @@ Sim.create({
     /* ---- the sidebar (the SWF's Time and Location, Animation, Settings and Information panels) ---- */
     var syncing = false;
     S.group("sm.timeLoc");
+    note().setAttribute("data-i18n", "sm.use");
     var dayCtl = S.slider({ labelKey: "sm.day", min: 0, max: 364, step: 1, value: 146,
-      format: function (v) { var m = 0; while (m < 11 && !(v < MONTH_PTS[m + 1])) m++; return (v - MONTH_PTS[m] + 1) + " " + I18N.t("m" + m); },
-      on: function (v) { if (!syncing) setDayOfYear(v); } });
-    var timeCtl = S.slider({ labelKey: "sm.time", min: 0, max: 0.999, step: 1 / 1440, value: 0.5,
-      format: function (v) { return clock(v); }, on: function (v) { if (!syncing) setTimeOfDay(v); } });
+      typed: { text: dayText, read: readDay }, format: dayText, on: byHand(setDayOfYear) });
+    var timeCtl = S.slider({ labelKey: "sm.time", min: 0, max: 1439 / 1440, step: 1 / 1440, value: 0.5,
+      typed: { text: function () { return clock(M.tod); }, read: readTime }, format: clock, on: byHand(setTimeOfDay) });
     var latCtl = S.slider({ labelKey: "sm.lat", min: -90, max: 90, step: 0.1, value: 40.8,
-      format: function (v) { return Math.abs(v).toFixed(1) + " ° " + I18N.t(v < 0 ? "dir.S" : "dir.N"); },
-      on: function (v) { if (!syncing) setLatitude(v); } });
+      typed: { from: function (n) { return n < 0 || M.latitude < 0 ? -Math.abs(n) : n; } },   // (unsigned, it stays in its hemisphere)
+      format: latText, on: byHand(setLatitude) });
+    [dayCtl, timeCtl, latCtl].forEach(holds);
+    function note() {
+      var p = document.createElement("p");
+      p.className = "sim-note";
+      S.canvas.parentNode.parentNode.querySelector(".sim-controls").appendChild(p);
+      return p;
+    }
+    function latText(v) { return Math.abs(v).toFixed(1) + "° " + I18N.t(v < 0 ? "dir.S" : "dir.N"); }
+    function monthOf(day) { var m = 0; while (m < 11 && !(day < MONTH_PTS[m + 1])) m++; return m; }
+    function dayText(v, full) {
+      var m = monthOf(v);
+      return (v - MONTH_PTS[m] + 1) + " " + (full === true ? I18N.t("sm.months").split(" ")[m] : I18N.t("m" + m));
+    }
+    function readDay(text) {                        // "27", in the month that shows, or "27 May"
+      var p = /^(\d+)\s*([a-z]*)\.?$/i.exec(text), m = monthOf(M.doy);
+      if (!p) return NaN;
+      if (p[2]) {
+        m = -1;
+        I18N.t("sm.months").split(" ").forEach(function (name, i) {
+          if (p[2].length > 2 && [name, I18N.t("m" + i)].some(function (w) { return w.toLowerCase().indexOf(p[2].toLowerCase()) === 0; })) m = i;
+        });
+      }
+      return m >= 0 && +p[1] >= 1 && +p[1] <= MONTH_PTS[m + 1] - MONTH_PTS[m] ? MONTH_PTS[m] + +p[1] - 1 : NaN;
+    }
+    function readTime(text) {                       // "14:30", or "14" for 14:00
+      var p = /^(\d{1,2})(?:[:.](\d{1,2}))?$/.exec(text);
+      return p && +p[1] < 24 && +(p[2] || 0) < 60 ? (+p[1] + (p[2] || 0) / 60) / 24 : NaN;
+    }
     S.group("sm.anim");
     var playBtn = S.button({ label: "", primary: true, on: function () { setAnimationState(!animationState); } });
     function syncPlay() { playBtn.textContent = I18N.t(animationState ? "sm.pause" : "sm.start"); }
     S.refreshers.push(syncPlay);
+    S.button({ labelKey: "sm.reset", on: reset });
     var modeCtl = S.select({ labelKey: "sm.mode", value: "continuous",
       options: [{ v: "continuous", labelKey: "sm.modeCont" }, { v: "stepday", labelKey: "sm.modeStep" }],
       on: function (v) { if (!syncing) setAnimationMode(v); } });
@@ -331,12 +377,22 @@ Sim.create({
     var loopInput = document.querySelector('[data-i18n="sm.loopday"]').parentNode.querySelector("input");
     // the AnimationSpeedSlider is logarithmic: continuous 1/96000 … 0.00075 day/ms, by day 0.005 … 0.122 day/ms
     var speedCtl = S.slider({ labelKey: "sm.speed", min: 0, max: 1, step: 0.001, value: 0,
-      format: function () { var s = (stepByDay ? discreteSpeed : continuousSpeed) * 1000; return stepByDay ? s.toFixed(1) + " " + I18N.t("sm.days") : (24 * s).toFixed(1) + " " + I18N.t("sm.hrs"); },
+      format: function (v) { return speedText(speedAt(v)); },
       on: function (v) {
         if (syncing) return;
-        var lo = stepByDay ? 0.005 : 1.0416666666666666e-05, hi = stepByDay ? 0.122 : 0.00075, s = lo * Math.pow(hi / lo, v);
-        if (stepByDay) discreteSpeed = s; else continuousSpeed = s;
+        if (stepByDay) discreteSpeed = speedAt(v); else continuousSpeed = speedAt(v);
       } });
+    function speedAt(v) {
+      var lo = stepByDay ? 0.005 : 1.0416666666666666e-05, hi = stepByDay ? 0.122 : 0.00075;
+      return lo * Math.pow(hi / lo, v);
+    }
+    function speedText(s) {                         // the slider's "regimes": the unit and its decimals go with the speed
+      var r = [[6.944444444444445e-07, 0, "sm.min1", "sm.mins", 8.333333333333333e-05], [4.1666666666666665e-05, 1, "sm.hr1", "sm.hrs", 0.00025],
+        [4.1666666666666665e-05, 0, "sm.hr1", "sm.hrs", 0.001], [0.001, 1, "sm.day1", "sm.days", 0.01], [0.001, 0, "sm.day1", "sm.days", 1]]
+        .filter(function (k) { return !(s > k[4] - 1e-12); })[0];
+      var n = r[1] ? (s / r[0]).toFixed(r[1]) : String(Math.max(1, Math.round(s / r[0])));
+      return n + " " + I18N.t(+n === 1 ? r[2] : r[3]);
+    }
     S.group("sm.settings");
     var optDec = S.toggle({ labelKey: "sm.decl", value: true, on: function (b) { sph.decCircle.visible = b; S.requestDraw(); } });
     var optEcl = S.toggle({ labelKey: "sm.ecl", value: true, on: function (b) { sph.eclipticCircle.visible = b; S.requestDraw(); } });
@@ -348,6 +404,8 @@ Sim.create({
       options: [{ v: "timeOfDay", labelKey: "sm.dragTime" }, { v: "dayOfYear", labelKey: "sm.dragDay" }],
       on: function (v) { sunDragMode = v; } });
     S.group("sm.info");
+    var sentence = note();
+    sentence.style.fontSize = ".86rem";
     var optAna = S.toggle({ labelKey: "sm.analemma", value: false, on: function (b) { analemma.visible = b; S.requestDraw(); } });
     var oHA = S.readout({ labelKey: "sm.ha" }), oLST = S.readout({ labelKey: "sm.lst" });
     var oEoT = S.readout({ labelKey: "sm.eot" }), oAlt = S.readout({ labelKey: "sm.alt" });
@@ -356,6 +414,10 @@ Sim.create({
     function clock(t) {
       var mins = Math.round(t * 1440) % 1440, h = Math.floor(mins / 60), m = mins % 60;
       return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m;
+    }
+    function clock12(t) {
+      var c = clock(t), h = parseInt(c, 10);
+      return (h === 0 || h === 12 ? "12" : h > 12 ? String(h - 12) : c.slice(0, 2)) + c.slice(2) + (h < 12 ? " AM" : " PM");
     }
     function hm(x) { var h = Math.floor(x); return h + "h " + Math.floor(60 * (x - h)) + "m"; }
     var shownCtl = {}, lastSync = 0;
@@ -375,9 +437,163 @@ Sim.create({
       var ha = M.ha > 12 ? "-" + hm(Math.abs(M.ha - 24)) : hm(M.ha);
       var e = Math.abs(M.eqn), em = Math.floor(e), es = Math.floor(60 * (e - em));
       oHA(ha); oLST(hm(M.sid)); oEoT((M.eqn < 0 ? "-" : "") + em + ":" + (es < 10 ? "0" : "") + es);
+      sentence.textContent = I18N.t("sm.sentence").replace("{lat}", latText(M.latitude)).replace("{day}", dayText(M.doy, true))
+        .replace("{time}", clock(M.tod)).replace("{time12}", clock12(M.tod));
       oAlt(M.alt.toFixed(1) + "°"); oAz(M.az.toFixed(1) + "°"); oRA(hm(M.ra)); oDec(M.dec.toFixed(1) + "°");
     }
     S.refreshers.push(syncSidebar);
+    function reset() {                              // SimulationMaster.reset
+      setAnimationState(false);
+      discreteSpeed = 0.015; continuousSpeed = 0.000125;
+      setAnimationMode("continuous"); loopDay = false;
+      optAna.set(false); optDec.set(true); optEcl.set(true); optMonth.set(false); optUnder.set(true); optStick.set(true);
+      dragCtl.set("timeOfDay");
+      sph.viewerAzimuth = 215; sph.viewerAltitude = 35;
+      setLatitude(40.8); setDay(146.5);
+      syncSidebar(); S.requestDraw();
+    }
+
+    /* ---- beside the sphere: the Time Of Day Clock and the Latitude Selector ---- */
+    var SIDE = { x: 440, y: PANEL.y, w: 253, h: PANEL.h, cx: 566.5 };
+    var DIAL = { y: 154, k: 0.88 }, MAP = { y: 304, w: 210, h: 105 };   // (the SWF's clock face is 250 px across, here k times that)
+    var HANDS = {
+      hour: { reach: 106, tail: 14, half: 10, colour: "#000000", turn: function () { return M.tod; } },
+      minute: { reach: 209, tail: 14.5, half: 5.5, colour: "#666666", turn: function () { return 24 * M.tod % 1; } }
+    };
+    var hotPart = null, sideBox = null;
+    function mapY(lat) { return MAP.y + MAP.h * (90 - lat) / 180; }
+    function panelPart(p) {                         // what is there to take hold of at p
+      if (p.x < SIDE.x) return null;
+      var x = (p.x - SIDE.cx) / DIAL.k, y = (p.y - DIAL.y) / DIAL.k;
+      if (x * x + y * y < 16) return null;          // (the pivot)
+      var hand = ["minute", "hour"].filter(function (name) {
+        var h = HANDS[name], a = TAU * h.turn(), u = x * Math.cos(a) + y * Math.sin(a), v = x * Math.sin(a) - y * Math.cos(a);
+        return Math.abs(u) <= Math.max(7, h.half / 2 + 1) && v <= h.reach / 2 + 1 && v >= -h.tail / 2 - 1;
+      })[0];
+      if (hand) return hand;
+      var dx = Math.abs(p.x - SIDE.cx), dy = Math.abs(p.y - mapY(M.latitude));
+      if (dx <= MAP.w / 2 && dy <= 4 || dx >= MAP.w / 2 && dx <= MAP.w / 2 + 17 && dy <= 9) return "line";
+      if (dx <= MAP.w / 2 && p.y >= MAP.y && p.y <= MAP.y + MAP.h) return "map";
+      if (sideBox && p.x >= sideBox[0] && p.x <= sideBox[1] && p.y >= sideBox[2] && p.y <= sideBox[3]) return "side";
+      return null;
+    }
+    function grabPart(part, p) {
+      if (part === "side") { setLatitude(-M.latitude); return null; }
+      if (part === "line") {
+        var off = p.y - mapY(M.latitude);
+        return { move: function (q) { setLatitude(90 - 180 * (q.y - off - MAP.y) / MAP.h); } };
+      }
+      if (part === "map") return nudge(p);
+      var turn = HANDS[part].turn() - Math.atan2(p.y - DIAL.y, p.x - SIDE.cx) / TAU;
+      return { move: function (q) {
+        var f = turn + Math.atan2(q.y - DIAL.y, q.x - SIDE.cx) / TAU;
+        (part === "hour" ? hourTo : minuteTo)(((f % 1) + 1) % 1);
+      } };
+    }
+    function nudge(p) {                             // a press on the map: a tenth of a degree its way, held on 5° a second
+      var y = p.y, last = performance.now(), wait = last + 750;
+      function by(step) { var d = mapY(M.latitude) - y; if (d) setLatitude(M.latitude + (d > 0 ? step : -step)); }
+      by(0.1);
+      var timer = setInterval(function () {
+        var now = performance.now();
+        if (now <= wait) return;
+        if (Math.abs(mapY(M.latitude) - y) > 1) by(0.005 * Math.min(now - last, 60));
+        last = now;
+      }, 16);
+      return { move: function (q) { y = q.y; }, end: function () { clearInterval(timer); } };
+    }
+    /* the hands carry over midnight: the day goes with them */
+    function hourTo(f) {
+      var hour = Math.floor(24 * M.tod);
+      if (24 * f < 6 && hour >= 18) setDay(M.doy + f + 1);
+      else if (24 * f >= 18 && hour < 6) setDay(M.doy + f - 1);
+      else setTimeOfDay(f);
+    }
+    function minuteTo(f) {
+      var hour = Math.floor(24 * M.tod), minute = 60 * (24 * M.tod - hour);
+      if (minute > 45 && f < 0.25) { if (hour === 23) setDay(M.doy + f / 24 + 1); else setTimeOfDay((hour + f + 1) / 24); }
+      else if (minute < 15 && f > 0.75) { if (hour === 0) setDay(M.doy + (23 + f) / 24 - 1); else setTimeOfDay((hour + f - 1) / 24); }
+      else setTimeOfDay((hour + f) / 24);
+    }
+    function drawPanel(ctx) {
+      ctx.fillStyle = "#fafafa"; ctx.fillRect(SIDE.x, SIDE.y, SIDE.w, SIDE.h);
+      labelled(ctx, I18N.t("sm.time"), clock(M.tod), 28);
+      var box = labelled(ctx, I18N.t("sm.lat"), latText(M.latitude), 292, hotPart === "side");
+      sideBox = [box.x + box.w - 20, box.x + box.w, 276, 298];
+      ctx.save(); ctx.translate(SIDE.cx, DIAL.y); ctx.scale(DIAL.k, DIAL.k);
+      drawDial(ctx);
+      ctx.restore();
+      drawMap(ctx);
+    }
+    function labelled(ctx, name, value, y, hot) {   // "name: [value]", the pair centred; hot: its last letter underlined
+      ctx.font = "12px " + FONT; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+      var a = ctx.measureText(name + ":").width, b = ctx.measureText(value).width, w = b + 14, x = SIDE.cx - (a + 8 + w) / 2;
+      ctx.fillStyle = "#000000"; ctx.fillText(name + ":", x, y);
+      x += a + 8;
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(x, y - 15, w, 21);
+      ctx.strokeStyle = "#333333"; ctx.lineWidth = 1; ctx.strokeRect(x, y - 15, w, 21);
+      ctx.fillStyle = "#000000"; ctx.fillText(value, x + 7, y);
+      if (hot) { var u = ctx.measureText(value.slice(-1)).width; ctx.fillRect(x + 7 + b - u, y + 2, u, 1); }
+      return { x: x, w: w };
+    }
+    function drawDial(ctx) {
+      function ring(r, w) { ctx.lineWidth = w; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.stroke(); }
+      ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#000000";
+      ctx.beginPath(); ctx.arc(0, 0, 125, 0, TAU); ctx.fill();
+      ring(125, 0.6); ring(120, 1);
+      ctx.fillStyle = "#000000"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      for (var h = 0; h < 24; h++) {                // 24 hours round, midnight at the top
+        var a = h * TAU / 24, s = Math.sin(a), c = -Math.cos(a), big = h % 3 === 0;
+        ctx.lineWidth = big ? 4 : 1;
+        ctx.beginPath(); ctx.moveTo((big ? 116 : 120) * s, (big ? 116 : 120) * c); ctx.lineTo(125 * s, 125 * c); ctx.stroke();
+        ctx.font = (big ? "bold 14px " : "12px ") + FONT;
+        ctx.fillText(String(h), 104 * s, 104 * c + 1);
+      }
+      ctx.font = "bold 12px " + FONT;
+      [["sm.12am", 0, -76], ["sm.6am", 64, 1], ["sm.12pm", 0, 69], ["sm.6pm", -64, 1]].forEach(function (l) { ctx.fillText(I18N.t(l[0]), l[1], l[2]); });
+      if (loop.playing && !stepByDay) minuteTrail(ctx); else trailFrom = null;
+      ["hour", "minute"].forEach(function (name) {
+        var h = HANDS[name];
+        ctx.save(); ctx.rotate(TAU * h.turn()); ctx.scale(0.5, 0.5);
+        ctx.fillStyle = ctx.strokeStyle = h.colour;
+        ctx.beginPath(); ctx.roundRect(-h.half, -h.reach, 2 * h.half, h.reach + h.tail, [h.half, h.half, h.half * 0.7, h.half * 0.7]); ctx.fill();
+        if (hotPart === name) { ctx.lineWidth = 4; ctx.stroke(); }
+        ctx.restore();
+      });
+      ctx.fillStyle = "#896601"; ctx.beginPath(); ctx.arc(0, 0, 4, 0, TAU); ctx.fill();
+    }
+    var trailFrom = null;
+    function minuteTrail(ctx) {                     // the fast minute hand smears over the way it came since the last picture
+      var now = 24 * M.day, was = trailFrom;
+      trailFrom = now;
+      if (was === null || !(now > was)) return;
+      var sweep = Math.min(1, now - was), n = Math.max(10, Math.min(30, Math.ceil(100 * sweep))), a0 = TAU * (now - 0.25);
+      for (var i = 0; i < n; i++) {
+        ctx.fillStyle = "rgba(128,128,128," + (0.55 * (n - i - 1) / n).toFixed(3) + ")";
+        ctx.beginPath(); ctx.moveTo(0, 0);
+        ctx.arc(0, 0, 104.5, a0 - TAU * sweep * (i + 1) / n, a0 - TAU * sweep * i / n);
+        ctx.fill();
+      }
+    }
+    function drawMap(ctx) {
+      var x = SIDE.cx - MAP.w / 2, y = mapY(M.latitude);
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(x, MAP.y, MAP.w, MAP.h);
+      ctx.save();
+      ctx.beginPath(); ctx.rect(x, MAP.y, MAP.w, MAP.h); ctx.clip();
+      ctx.beginPath(); EARTH.mapPath(ctx, x, MAP.y, MAP.w, MAP.h);
+      ctx.fillStyle = "#808080"; ctx.fill();
+      ctx.beginPath(); EARTH.mapPath(ctx, x, MAP.y, MAP.w, MAP.h, "inner");
+      ctx.fillStyle = "#ffffff"; ctx.fill();
+      ctx.restore();
+      ctx.strokeStyle = ctx.fillStyle = "#333333"; ctx.lineWidth = 2;
+      ctx.strokeRect(x - 1, MAP.y - 1, MAP.w + 2, MAP.h + 2);
+      ctx.lineWidth = hotPart === "line" ? 3 : 2;
+      ctx.beginPath(); ctx.moveTo(x - 4, y); ctx.lineTo(x + MAP.w + 4, y); ctx.stroke();
+      [-1, 1].forEach(function (s) {
+        var e = SIDE.cx + s * (MAP.w / 2 + 3);
+        ctx.beginPath(); ctx.moveTo(e, y); ctx.lineTo(e + 8 * s, y - 5.5); ctx.lineTo(e + 8 * s, y + 5.5); ctx.closePath(); ctx.fill();
+      });
+    }
 
     /* ---- pointer: the Sun Disk, the circles' balloons, the sphere ---- */
     var drag = null, balloon = null;
@@ -403,7 +619,12 @@ Sim.create({
       return { w: w, h: b.box[1], wh: [w + 1, b.box[1] + 1], en: false };
     }
     function hover(p) {                             // roll-over / roll-out, as Flash sends them
-      var hot = !!p && overSun(p), b = p && !hot ? circleAt(p) : null;
+      var part = p ? panelPart(p) : null, hot = !!p && !part && overSun(p), b = p && !part && !hot ? circleAt(p) : null;
+      if (part !== hotPart) {
+        hotPart = part;
+        S.canvas.style.cursor = { hour: "grab", minute: "grab", line: "ns-resize", map: "pointer", side: "pointer" }[part] || "";
+        S.requestDraw();
+      }
       if (hot !== sunHot) { sunHot = hot; S.requestDraw(); }
       if (b === balloon) return;
       if (balloon) balloon.c.setStyle(2);
@@ -417,8 +638,10 @@ Sim.create({
     }
     S.canvas.addEventListener("pointerdown", function (ev) {
       var p = at(ev), dx = p.x - sph.x, dy = p.y - sph.y;
-      if (Math.sqrt(dx * dx + dy * dy) < sph.r) { pauseAnimation(); held = true; }   // the master's onMouseDown
-      if (overSun(p)) {                             // Sun Disk.onPress — from the near side only
+      if (Math.sqrt(dx * dx + dy * dy) < sph.r) hold();   // the master's onMouseDown
+      var part = panelPart(p);
+      if (part) { drag = grabPart(part, p); if (drag) hold(); }
+      else if (overSun(p)) {                        // Sun Disk.onPress — from the near side only
         if (sph.sunDisk.screen.z > 0)
           drag = sunDragMode === "timeOfDay" ? { kind: "sun", off: sph.screenToCelestial(p.x, p.y).ra - M.ra } : { kind: "sunDay" };
         else drag = { kind: "none" };
@@ -433,13 +656,15 @@ Sim.create({
         var r = sph.screenToCelestial(p.x, p.y).ra;
         setTimeOfDay((sph.siderealTime - r + drag.off + 12) / 24 - 0.0006944444444444445 * M.eqn);
       } else if (drag.kind === "sunDay") setClosestDay(p);   // analemmaOnMouseMoveFunc
+      else if (drag.move) drag.move(p);             // a clock hand, the map or its line
       else if (drag.kind === "sphere") { sph.dragTo(p.x, p.y); updateSky(); S.requestDraw(); }
     });
     ["pointerup", "pointercancel"].forEach(function (e) {
       S.canvas.addEventListener(e, function (ev) {
         var was = drag;
+        if (was && was.end) was.end();
         drag = null; sph.endDrag();
-        if (held) { held = false; resumeAnimation(); }
+        release();
         if (was) hover(at(ev));                     // onRelease / onReleaseOutside
       });
     });
@@ -450,6 +675,7 @@ Sim.create({
       var ctx = S.ctx;
       FlashText.begin(ctx);
       ctx.fillStyle = "#cccccc"; ctx.fillRect(0, 0, S.W, S.H);
+      drawPanel(ctx);
       ctx.fillStyle = "#000000"; ctx.fillRect(PANEL.x, PANEL.y, PANEL.w, PANEL.h);
       sph.draw(ctx);
       if (balloon) drawBalloon(ctx, balloon);
@@ -467,7 +693,6 @@ Sim.create({
       ctx.restore();
     }
 
-    void optDec; void optEcl; void optMonth; void optUnder; void optStick; void dragCtl; void optAna;
     setLatitude(40.8);
     M.day = -1; setDay(146.5);
     syncPlay();
