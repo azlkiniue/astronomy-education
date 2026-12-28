@@ -9,7 +9,10 @@
 
    Sliders set the observed Hα wavelength (Doppler → v_R), the proper motion μ,
    and the distance d. A distance line shows Earth, the star, and the velocity
-   vectors. Defaults (μ=10, d=10, λ=656.5) → v_T=474, v_R=91.4, v_S=482.7 km/s.  */
+   vectors. Defaults (μ=10, d=10, λ=656.5) → v_T=474, v_R=91.4, v_S=482.7 km/s.
+   As in the Original, v_T and v_R are rounded to 0.01 before v_S is worked out from
+   them, v_R turns blue when it is negative (a blueshift), and the two arrows have a
+   scale each: v_T is 140 px at 474 km/s, v_R is 80 px at 914 km/s (moveArrows).    */
 Sim.create({
   id: "stellarvel",
   width: 760, height: 430,
@@ -35,19 +38,22 @@ Sim.create({
   },
   build: function (S) {
     var C_KMS = 3.0e5, LAM0 = 656.3, K_TAN = 4.74;   // c rounded to 3×10⁵ km/s, as the original prints
-    var COL = { T: "#6ee7a8", R: "#ff6b6b", Sp: "#9fd0ff", mu: "#6ee7a8", d: "#ffd23f", lam: "#ffa64d", txt: "#e8ecf5", dim: "#9fb0d0" };
+    var COL = { T: "#6ee7a8", R: "#ff6b6b", Rb: "#4aa3ff", Sp: "#c3cad9", mu: "#6ee7a8", d: "#ffd23f", lam: "#ffa64d", txt: "#e8ecf5", dim: "#9fb0d0" };
     var P = { lam: 656.50, mu: 10.0, d: 10.0 };
 
-    function vR() { return C_KMS * (P.lam - LAM0) / LAM0; }
-    function vT() { return K_TAN * P.mu * P.d; }
-    function vS() { return Math.hypot(vT(), vR()); }
+    function cent(v) { return Math.round(100 * v) / 100; }
+    function vR() { return cent(C_KMS * (P.lam - LAM0) / LAM0); }
+    function vT() { return cent(K_TAN * P.mu * P.d); }
+    function vS() { return cent(Math.hypot(vT(), vR())); }
+    function num(v) { return String(v).replace("-", "−"); }     // no trailing zeros
+    function colR() { return vR() < 0 ? COL.Rb : COL.R; }
 
     /* ---------- controls ---------- */
     var lamC = S.slider({ labelKey: "sv.lam", min: 655.0, max: 657.0, step: 0.01, value: P.lam,
       format: function (v) { return v.toFixed(2) + " nm"; }, on: function (v) { P.lam = v; upd(); } });
-    var muC = S.slider({ labelKey: "sv.mu", min: 0, max: 10, step: 0.1, value: P.mu,
+    var muC = S.slider({ labelKey: "sv.mu", min: 0, max: 10, step: 0.01, value: P.mu,
       format: function (v) { return v.toFixed(2) + '"/yr'; }, on: function (v) { P.mu = v; upd(); } });
-    var dC = S.slider({ labelKey: "sv.d", min: 1, max: 10, step: 0.1, value: P.d,
+    var dC = S.slider({ labelKey: "sv.d", min: 1, max: 10, step: 0.01, value: P.d,
       format: function (v) { return v.toFixed(2) + " pc"; }, on: function (v) { P.d = v; upd(); } });
 
     var oT = S.readout({ labelKey: "sv.rT" });
@@ -56,9 +62,9 @@ Sim.create({
     var oDir = S.readout({ labelKey: "sv.rdir" });
 
     function upd() {
-      oT(vT().toFixed(2) + " km/s");
-      oR(vR().toFixed(2) + " km/s");
-      oS(vS().toFixed(2) + " km/s");
+      oT(num(vT()) + " km/s");
+      oR(num(vR()) + " km/s");
+      oS(num(vS()) + " km/s");
       var r = vR();
       oDir(Math.abs(r) < 0.5 ? "transverse" : r > 0 ? "redshift — receding" : "blueshift — approaching");
       S.requestDraw();
@@ -106,17 +112,18 @@ Sim.create({
       x = txt(ctx, x + 8, y, "μ", COL.mu, 24, true);
       x = txt(ctx, x + 6, y, "d", COL.d, 24, true);
       x = txt(ctx, x + 10, y, "=", COL.txt, 24);
-      txt(ctx, x + 10, y, vT().toFixed(2), COL.T, 24, true);
+      txt(ctx, x + 10, y, num(vT()), COL.T, 24, true);
 
-      // v_R = c (λ − λ_Hα)/λ_Hα = 91.42
+      // v_R = c Δλ/λ = c (λ − λ_Hα)/λ_Hα = 91.42
       y = 116; x = 48;
-      x = vsym(ctx, x, y, "R", COL.R, 26);
+      x = vsym(ctx, x, y, "R", colR(), 26);
       x = txt(ctx, x + 6, y, "= c", COL.txt, 24);
-      x = frac(ctx, x + 10, y, "λ − " + LAM0, "" + LAM0, COL.txt, 16) + 8;
-      ctx.fillStyle = COL.lam; ctx.font = "12px system-ui"; ctx.textAlign = "left";
-      ctx.fillText("λ = " + P.lam.toFixed(2) + " nm", 92, y + 34);
+      x = frac(ctx, x + 10, y, "Δλ", "λ", COL.txt, 16) + 8;
+      x = txt(ctx, x, y, "= c", COL.txt, 24);
+      x = frac(ctx, x + 10, y, "λ − λ(Hα)", "λ(Hα)", COL.txt, 16) + 8;
+      txt(ctx, 48, y + 34, "λ = " + P.lam.toFixed(2) + " nm", COL.lam, 12);
       x = txt(ctx, x, y, "=", COL.txt, 24);
-      txt(ctx, x + 10, y, vR().toFixed(2), COL.R, 24, true);
+      txt(ctx, x + 10, y, num(vR()), colR(), 24, true);
 
       // v_S = √(v_T² + v_R²) = 482.74
       y = 188; x = 48;
@@ -124,21 +131,37 @@ Sim.create({
       x = txt(ctx, x + 6, y, "=", COL.txt, 24) + 8;
       // radical
       ctx.strokeStyle = COL.txt; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.moveTo(x, y - 4); ctx.lineTo(x + 6, y + 6); ctx.lineTo(x + 12, y - 22); ctx.lineTo(x + 150, y - 22); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x, y - 4); ctx.lineTo(x + 6, y + 6); ctx.lineTo(x + 12, y - 22); ctx.lineTo(x + 102, y - 22); ctx.stroke();
       x += 18;
       x = vsym(ctx, x, y, "T", COL.T, 22); txt(ctx, x - 2, y - 12, "2", COL.T, 13); x += 6;
       x = txt(ctx, x, y, "+", COL.txt, 22) + 4;
-      x = vsym(ctx, x, y, "R", COL.R, 22); txt(ctx, x - 2, y - 12, "2", COL.R, 13); x += 8;
+      x = vsym(ctx, x, y, "R", colR(), 22); txt(ctx, x - 2, y - 12, "2", colR(), 13); x += 8;
       x = txt(ctx, x + 6, y, "=", COL.txt, 24);
-      txt(ctx, x + 10, y, vS().toFixed(2), COL.Sp, 24, true);
+      txt(ctx, x + 10, y, num(vS()), COL.Sp, 24, true);
 
       // units note
-      txt(ctx, 48, 224, "all velocities in km/s   ·   λ(Hα) rest = 656.3 nm   ·   c = 3×10⁵ km/s", COL.dim, 12);
+      txt(ctx, 48, 404, "all velocities in km/s   ·   λ(Hα) rest = 656.3 nm   ·   c = 3×10⁵ km/s", COL.dim, 12);
     }
 
     // distance line with Earth, star, and velocity vectors
-    var LINE = { x0: 96, x1: 560, y: 320 };
-    function starX() { return LINE.x0 + (P.d - 1) / 9 * (LINE.x1 - LINE.x0); }
+    var LINE = { x0: 70, x1: 640, y: 330 };        // the Earth at 0 pc, the line's end at 10
+    function starX() { return LINE.x0 + P.d / 10 * (LINE.x1 - LINE.x0); }
+
+    /* the star can be dragged to set the distance */
+    var dragging = false;
+    function at(e) { var b = S.canvas.getBoundingClientRect(); return { x: (e.clientX - b.left) * S.W / b.width, y: (e.clientY - b.top) * S.H / b.height }; }
+    function onStar(p) { return Math.hypot(p.x - starX(), p.y - LINE.y) < 18; }
+    S.canvas.addEventListener("pointerdown", function (e) {
+      if (!onStar(at(e))) return;
+      dragging = true; S.canvas.setPointerCapture(e.pointerId); e.preventDefault();
+    });
+    S.canvas.addEventListener("pointermove", function (e) {
+      var p = at(e);
+      if (!dragging) { S.canvas.style.cursor = onStar(p) ? "grab" : ""; return; }
+      dC.set(cent(Math.max(1, Math.min(10, 10 * (p.x - LINE.x0) / (LINE.x1 - LINE.x0)))));
+    });
+    ["pointerup", "pointercancel"].forEach(function (k) { S.canvas.addEventListener(k, function () { dragging = false; }); });
+
     function distanceLine(ctx) {
       // Earth
       var g = ctx.createRadialGradient(LINE.x0 - 4, LINE.y - 4, 2, LINE.x0, LINE.y, 11);
@@ -146,35 +169,32 @@ Sim.create({
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(LINE.x0, LINE.y, 11, 0, 2 * Math.PI); ctx.fill();
       ctx.fillStyle = COL.dim; ctx.font = "12px system-ui"; ctx.textAlign = "center"; ctx.fillText("Earth", LINE.x0, LINE.y + 30);
       // axis + ticks
-      ctx.strokeStyle = "#3a4a72"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(LINE.x0 + 13, LINE.y); ctx.lineTo(LINE.x1 + 30, LINE.y); ctx.stroke();
+      ctx.strokeStyle = "#3a4a72"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(LINE.x0 + 13, LINE.y); ctx.lineTo(LINE.x1, LINE.y); ctx.stroke();
       ctx.font = "12px system-ui";
       for (var pc = 1; pc <= 10; pc++) {
-        var tx = LINE.x0 + (pc - 1) / 9 * (LINE.x1 - LINE.x0);
+        var tx = LINE.x0 + pc / 10 * (LINE.x1 - LINE.x0);
         ctx.strokeStyle = "#3a4a72"; ctx.beginPath(); ctx.moveTo(tx, LINE.y - 6); ctx.lineTo(tx, LINE.y + 6); ctx.stroke();
         if (pc === 5 || pc === 10) { ctx.fillStyle = COL.dim; ctx.textAlign = "center"; ctx.fillText(pc + " pc", tx, LINE.y + 24); }
       }
       // star
       var sx = starX(), sy = LINE.y;
-      // velocity vectors (scale km/s -> px)
-      var scale = 0.14;
-      var vt = vT() * scale, vr = vR() * scale;     // vt up (tangential), vr along line (+ = away/right)
-      var tipX = sx + vr, tipY = sy - vt;
-      // components (dashed)
+      // the two parts, one after the other, and the space velocity from the star to where they end
+      var tipX = sx + vR() * 80 / (320 + 594.24), tipY = sy - vT() * 140 / 474;
       ctx.setLineDash([4, 3]); ctx.lineWidth = 1.5;
       ctx.strokeStyle = COL.T; arrow(ctx, sx, sy, sx, tipY, 6);          // tangential (vertical)
-      ctx.strokeStyle = COL.R; arrow(ctx, sx, sy, tipX, sy, 6);          // radial (horizontal)
+      ctx.strokeStyle = colR(); arrow(ctx, sx, tipY, tipX, tipY, 6);     // radial (+ = away, to the right)
       ctx.setLineDash([]);
-      // resultant space velocity
       ctx.strokeStyle = COL.Sp; ctx.lineWidth = 3; arrow(ctx, sx, sy, tipX, tipY, 9);
       // labels (drawn with proper subscripts)
-      vsym(ctx, sx - 32, (sy + tipY) / 2 + 4, "T", COL.T, 13);
-      vsym(ctx, tipX + 6, sy - 5, "R", COL.R, 13);
-      vsym(ctx, tipX + 6, tipY + 2, "S", COL.Sp, 13);
+      var side = vR() < 0 ? 1 : -1;                                      // (T on the side away from the other two)
+      vsym(ctx, sx + (side < 0 ? -26 : 10), (sy + tipY) / 2 + 4, "T", COL.T, 13);
+      vsym(ctx, (sx + tipX) / 2 - 7, tipY - 10, "R", colR(), 13);
+      vsym(ctx, (sx + tipX) / 2 - side * 10 - (side > 0 ? 18 : 0), (sy + tipY) / 2 + 4, "S", COL.Sp, 13);
       // star disk last (on top of vector origins)
       var sg = ctx.createRadialGradient(sx, sy, 1, sx, sy, 9);
       sg.addColorStop(0, "#fff"); sg.addColorStop(0.5, "#ffe9a8"); sg.addColorStop(1, "#caa23a");
       ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx, sy, 7, 0, 2 * Math.PI); ctx.fill();
-      ctx.fillStyle = COL.dim; ctx.font = "12px system-ui"; ctx.textAlign = "center"; ctx.fillText("star", sx, sy + 30);
+      ctx.fillStyle = COL.dim; ctx.font = "12px system-ui"; ctx.textAlign = "center"; ctx.fillText("star", sx, sy + 42);
     }
     function arrow(ctx, x0, y0, x1, y1, head) {
       ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
