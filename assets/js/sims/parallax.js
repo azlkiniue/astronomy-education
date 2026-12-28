@@ -15,9 +15,9 @@
        strip (the SWF's hills, sky gradient and trees) slides by 429.72 px per
        radian of the sight line's direction, the boat 85–95 px down and 100–130 %
        large from the far to the near side of the lake.
-     • presets: A — the boat visible, error adjustable (0); B — the boat hidden,
-       error fixed at 3°; C — the boat hidden, error 5°, the observer limited to
-       two marked spots A and B.                                                  */
+     • presets: A — the boat visible, error adjustable (0); B — the boat off
+       the map (the observer still sees it), error fixed at 3°; C — the same, error
+       5°, the observer limited to two marked spots A and B.                                                  */
 Sim.create({
   id: "parallax",
   width: 800, height: 575,
@@ -38,10 +38,10 @@ Sim.create({
   about: {
     en: "<p><strong>Parallax</strong> is how we measure distance by triangulation: a nearby object shifts against a far background when viewed from two ends of a known <strong>baseline</strong>. Here the baseline is a road, the object is a boat, and the background is the distant hills.</p>" +
         "<p>Drag the observer (the red ×) along the road and <strong>take a measurement</strong> from at least two spots. The sight lines cross at the boat; turn on the ruler and drag it to read off where they cross (20 m a ruler unit). A longer baseline gives a sharper crossing and a better distance.</p>" +
-        "<p>With <strong>measurement error</strong> each sight line becomes a wedge and the crossing smears out — Presets B and C hide the boat, so the measurements are all you have. This is exactly why measuring a star's distance is hard: astronomers use Earth's orbit (a baseline of 2 AU) as the road and the faraway stars as the hills.</p>",
+        "<p>With <strong>measurement error</strong> each sight line becomes a wedge and the crossing smears out — Presets B and C take the boat off the map, so where it lies has to come from the measurements. This is exactly why measuring a star's distance is hard: astronomers use Earth's orbit (a baseline of 2 AU) as the road and the faraway stars as the hills.</p>",
     id: "<p><strong>Paralaks</strong> adalah cara mengukur jarak dengan triangulasi: objek dekat bergeser terhadap latar jauh bila dilihat dari dua ujung <strong>garis dasar</strong> yang diketahui. Di sini garis dasarnya jalan, objeknya perahu, latarnya bukit jauh.</p>" +
         "<p>Seret pengamat (× merah) sepanjang jalan dan <strong>ambil pengukuran</strong> dari sedikitnya dua titik. Garis pandang berpotongan di perahu; nyalakan penggaris dan seret untuk membaca letak perpotongannya (20 m per satuan penggaris). Garis dasar yang lebih panjang memberi perpotongan lebih tajam dan jarak lebih baik.</p>" +
-        "<p>Dengan <strong>galat pengukuran</strong> setiap garis pandang menjadi irisan dan perpotongannya mengabur — Preset B dan C menyembunyikan perahu, jadi hanya pengukuran yang Anda punya. Inilah sebabnya mengukur jarak bintang itu sulit: astronom memakai orbit Bumi (garis dasar 2 SA) sebagai jalan dan bintang jauh sebagai bukit.</p>"
+        "<p>Dengan <strong>galat pengukuran</strong> setiap garis pandang menjadi irisan dan perpotongannya mengabur — Preset B dan C menghapus perahu dari peta, jadi letaknya harus dicari dari pengukuran. Inilah sebabnya mengukur jarak bintang itu sulit: astronom memakai orbit Bumi (garis dasar 2 SA) sebagai jalan dan bintang jauh sebagai bukit.</p>"
   },
   build: function (S) {
     var FONT = "Verdana, Geneva, sans-serif", ASC = 1.0059, OY = -30;
@@ -171,10 +171,8 @@ Sim.create({
       SwfShape.draw(ctx, ART[197]);
       TREES.forEach(function (tr) { ctx.save(); ctx.translate(tr[0], tr[1]); ctx.scale(0.199997, 0.199997); SwfShape.draw(ctx, ART[198]); ctx.restore(); });
       ctx.restore();
-      if (showBoat) {
-        var sc = 1 + z * 0.3;
-        ctx.save(); ctx.translate(-0.75, 85 + z * 10); ctx.scale(sc, sc); SwfShape.draw(ctx, ART[201]); ctx.restore();
-      }
+      var sc = 1 + z * 0.3;                          // (the observer sees the boat even where the map leaves it out)
+      ctx.save(); ctx.translate(-0.75, 85 + z * 10); ctx.scale(sc, sc); SwfShape.draw(ctx, ART[201]); ctx.restore();
       ctx.restore();
       SwfShape.draw(ctx, ART[188]);
       ctx.restore();
@@ -250,7 +248,7 @@ Sim.create({
     var presetCtl = S.select({ labelKey: "px.preset", value: "0", options: PRESETS.map(function (p, i) { return { v: String(i), label: p.name }; }),
       on: function (v) { applyPreset(PRESETS[+v]); } });
     var errCtl = S.slider({ labelKey: "px.error", min: 0, max: 10, step: 0.1, value: 0,
-      format: function (v) { return flashToFixed(v, 1) + "°"; },
+      format: function (v) { return flashToFixed(v, 1) + "°"; }, typed: { digits: 1 },
       on: function (v) { if (!syncing) error = Math.round(v * 10) / 10; } });
     var errIn = errCtl.input;
     S.button({ labelKey: "px.take", primary: true, on: function () { takeMeasurement(); S.requestDraw(); } });
