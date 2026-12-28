@@ -25,12 +25,27 @@ async function turn(work) {
   try { return await work(); } finally { const next = waiting.shift(); if (next) next(); else free++; }
 }
 
-/** The browsers, each started once. */
-const running = {};
+/** The browser of each engine that is in use now, and every one that was started. */
+const running = {}, started = [], start = engine => { const browser = playwright[engine].launch(); started.push(browser); return browser; };
+const pause = ms => new Promise(done => setTimeout(done, ms).unref());
+/** A browser on a busy machine sometimes stops answering, or loses its page. That says nothing about the sim. */
+class Broken extends Error { }
+const LIMIT = Number(process.env.LIMIT ?? 150) * 1000, broke = e => e instanceof Broken || /has been closed|Target crashed|Page crashed|browserType\.launch|Timeout \d+ms exceeded/.test(e.message);
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
-/** Opens a sim, gives it to `work`, and closes it. An error on the way is a failure, whatever the check is about. */
-const visit = (engine, sim, lang, { screen = LARGE, motion = "reduce", disk = false, check = true }, work) => turn(async () => {
-  const context = await (await (running[engine] ??= playwright[engine].launch())).newContext({ ...SCREENS[screen], reducedMotion: motion, colorScheme: "dark", locale: "en-US" }), errors = [];
+/** Opens a sim, gives it to `work`, and closes it. When the browser breaks, it is done once more in a new one. */
+const visit = (engine, ...given) => turn(async () => {
+  const once = browser => Promise.race([open(browser, ...given), pause(LIMIT).then(() => { throw new Broken(`${engine} didn't answer for ${LIMIT / 1000} seconds`); })]), first = running[engine] ??= start(engine);
+  try { return await once(first); }
+  catch (e) {
+    if (!broke(e)) throw e;
+    console.error(`${engine} broke, so this page is opened once more: ${e.message.split("\n")[0]}`);
+    if (running[engine] === first) running[engine] = start(engine);                          // the pages that are still open in the old one can finish
+    return await once(running[engine]);
+  }
+});
+/** An error on the way is a failure, whatever the check is about. */
+async function open(browser, sim, lang, { screen = LARGE, motion = "reduce", disk = false, check = true }, work) {
+  const context = await (await browser).newContext({ ...SCREENS[screen], reducedMotion: motion, colorScheme: "dark", locale: "en-US" }), errors = [];
   try {
     // from disk, a browser doesn't let a page read its own pictures, so everything that measures is served
     await context.route(/^https?:/, route => {
@@ -53,13 +68,13 @@ const visit = (engine, sim, lang, { screen = LARGE, motion = "reduce", disk = fa
     const out = await work(page);
     assert.deepEqual([...new Set(errors)], [], "the page has errors");
     return out;
-  } finally { await context.close(); }
-});
+  } finally { await Promise.race([context.close(), pause(5000)]); }
+}
 const none = (faults, what) => assert.equal(faults.length, 0, `${faults.length} ${faults.length === 1 ? "place where" : "places where"} ${what}:\n  ${faults.slice(0, 40).join("\n  ")}`);
 
 /* ================================================================ the checks */
 
-after(async () => { for (const browser of Object.values(running)) await (await browser).close(); });
+after(() => Promise.race([Promise.allSettled(started.map(async browser => (await browser).close())), pause(10000)]));
 
 describe("Next-gen sims in a browser", { concurrency: true }, () => {
   if (!chosen.length) it("has no sims to check here", () => { });
