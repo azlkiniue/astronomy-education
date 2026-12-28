@@ -323,7 +323,7 @@ body:not(.small) .tabs { display: none; }
   .ok { border-color: var(--right); } .no { border-color: var(--you); } .off { opacity: .6; }
   .ok em { color: var(--right); } .no em { color: var(--you); }
   .drawn { position: relative; min-height: 0; padding: .4rem; }
-  .drawn em { position: absolute; z-index: 1; left: .4rem; top: .3rem; margin: 0; font-size: 1.1rem; }
+  .drawn em { position: absolute; z-index: 1; left: .2rem; top: .2rem; margin: 0; padding: .1rem .2rem; border-radius: .375rem; background: var(--cell); font-size: 1.1rem; }
   .pic { width: 100%; max-width: 7rem; aspect-ratio: 1; pointer-events: none; }
 }
 .verdict .ok { color: var(--right); } .verdict .no { color: var(--you); }
