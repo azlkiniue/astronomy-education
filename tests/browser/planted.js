@@ -8,8 +8,10 @@ const root = path.join(__dirname, "../.."), NEXT = "assets/js/next/", MOON = "as
 /** The names of the checks, as in sims.test.js. */
 const DISK = "opens from disk", STILL = "opens still", REACH = "still reaches every value", NUMBERS = "writes and reads numbers", TEXT = "contrast in every text", LINE = "contrast in every line", SIDEWAYS = "never scrolls sideways", TOUCH = "touch areas", SIZE = "no text smaller";
 const style = rule => [[CSS, null, rule]];
-/** What is planted, the check that has to find it, what that check has to say, and where: a text and what replaces it, or null to add it at the end.
- *  @type {[string, string, RegExp, [string, string | null, string][], string?][]} */
+/** A link over two lines, whose middle is the text between them. Where a text wraps by itself differs from machine to machine. */
+const WRAPPED = [[MOON + "strings.js", ">Moon Inclination</a>", ">Moon<br>Inclination</a>"], [MOON + "strings.js", ">Inklinasi Bulan</a>", ">Inklinasi<br>Bulan</a>"]];
+/** What is planted, the check that has to find it, what that check has to say (null: it isn't a mistake, so the check has to pass), and where: a text and what replaces it, or null to add it at the end.
+ *  @type {[string, string, RegExp | null, [string, string | null, string][], string?][]} */
 const mistakes = [
   ["a file is read in a way that only works on a server", DISK, /inventory|fetch|Not allowed|access control|CORS/i, [[VIEW, null, '\nfetch(new URL("../favicon.svg", location.href)).then(r => r.text());']]],
   ["something comes from another site", DISK, /asks for https:\/\/fonts/, style('@import url("https://fonts.example/x.css");\n').map(([f]) => [f, "", '@import url("https://fonts.example/x.css");\n'])],
@@ -45,6 +47,8 @@ const mistakes = [
 
   ["a button is too low (S40)", TOUCH, /× 3\d px: reset/, style(".reset { min-height: 2.2rem; height: 2.2rem; }")],
   ["a link in a paragraph is too low (S40)", TOUCH, /"UNL"/, [[MOON + "strings.js", 'about: "<p>Half of', 'about: "<p><a href=\\"https://astro.unl.edu\\">UNL</a> Half of'], [CSS, ".aboutbody a { position: relative; padding-block: .75rem; }", ""]]],
+  ["a link that wraps is too low (S40)", TOUCH, /× [12]\d px: aboutbody "MoonInclination"/, [...WRAPPED, [CSS, ".aboutbody a { position: relative; padding-block: .75rem; }", ""]]],
+  ["a link that wraps, which is fine (S40)", TOUCH, null, WRAPPED],
   ["a thing in the picture is hard to hit (S40)", TOUCH, /"moon" in the picture/, [[NEXT + "picture.js", "const TOUCH = 44;", "const TOUCH = 30;"]]],
   ["a button lies under something (S40)", TOUCH, /is covered/, style(".sidefoot { position: relative; } .sidefoot::after { content: ''; position: absolute; inset: 0; }")],
 
@@ -74,10 +78,11 @@ async function plant([name, check, says, changes, sim = "moonphases"]) {
       fs.writeFileSync(path.join(at, file), old === null ? was + "\n" + now : old === "" ? now + was : was.replace(old, () => now));
     }
     const missed = await Promise.all(["chromium", "webkit"].map(engine => new Promise(done => {
-      const run = spawn(process.execPath, ["--test", "--test-reporter=tap", `--test-name-pattern=${check}`, "tests/browser/sims.test.js"], { cwd: at, env: { ...process.env, SIMS: sim, ENGINES: engine } });
+      const run = spawn(process.execPath, ["--test", "--test-force-exit", "--test-reporter=tap", `--test-name-pattern=${check}`, "tests/browser/sims.test.js"], { cwd: at, env: { ...process.env, SIMS: sim, ENGINES: engine } });
       let out = "";
       for (const from of [run.stdout, run.stderr]) from.on("data", x => { out += x; });
-      run.on("close", code => done(!new RegExp(`not ok \\d+ - .*${check}`).test(out) ? `${engine} didn't find it (exit ${code})` : says.test(out) ? "" : `${engine} failed for another reason:\n${out.split("\n").filter(l => /error:|^ +\S.*:1 |  \(|has errors|\bpx\b/.test(l)).slice(0, 6).join("\n")}`));
+      if (!says) return void run.on("close", code => done(code === 0 && new RegExp(`[^t] ok \\d+ - .*${check}`).test(out) ? "" : `${engine} took it for a mistake:\n${out.split("\n").filter(l => /is covered|px: /.test(l)).slice(0, 6).join("\n")}`));
+      run.on("close", code => done(!new RegExp(`not ok \\d+ - .*${check}`).test(out) ? `${engine} didn't find it (exit ${code})` : says.test(out) ? "" : `${engine} failed for another reason:\n${out.split("\n").filter(l => /^ +(aboutbody|\d|[+-] |the page has|\S+ didn't|http|file:|Error|TypeError|page\.)|broke|is covered/.test(l)).slice(0, 14).join("\n")}`));
     })));
     return missed.filter(Boolean).join("\n    ") || Date.now() - start;
   } finally { fs.rmSync(at, { recursive: true, force: true }); }
@@ -90,9 +95,9 @@ async function plant([name, check, says, changes, sim = "moonphases"]) {
     while (next < todo.length) {
       const one = todo[next++], out = await plant(one);
       if (typeof out === "string") missed++;
-      console.log(typeof out === "string" ? `✖ ${one[0]}\n    ${out}` : `✔ ${one[0]}, found by "${one[1]}" (${(out / 1000).toFixed()} s)`);
+      console.log(typeof out === "string" ? `✖ ${one[0]}\n    ${out}` : `✔ ${one[0]}, ${one[2] ? "found" : "passed"} by "${one[1]}" (${(out / 1000).toFixed()} s)`);
     }
   }));
-  console.log(`\n${todo.length - missed} of ${todo.length} planted mistakes were found in both engines`);
+  console.log(`\n${todo.length - missed} of ${todo.length} went as they should in both engines`);
   process.exitCode = missed ? 1 : 0;
 })();

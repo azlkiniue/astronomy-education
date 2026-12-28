@@ -199,19 +199,22 @@
   /** The touch areas of everything in HTML (S40): how far a finger can be from the middle and still press it. What stays in
    *  view covers other things after a scroll, so the best of five places counts. */
   function presses(fault) {
-    const middle = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, own = (x, y, e) => { const on = whose(x, y); return on === e || e.contains(on); };
+    const own = (x, y, e) => { const on = whose(x, y); return on === e || e.contains(on); };
     for (const e of all(PRESS)) {
       if (!seen(e) || e.disabled || e.closest("[aria-hidden=true]") || getComputedStyle(e).pointerEvents === "none" || document.querySelector(".pop") && !e.closest(".pop")) continue;
       let w = 0, h = 0, free = false;
       for (const block of ["nearest", "center", "end", "start", "up"]) {
         if (!e.closest(".pop")) { e.scrollIntoView({ block: block === "up" ? "end" : block, behavior: "instant" }); if (block === "up") scrollBy({ top: 16, behavior: "instant" }); }
-        const [x, y] = middle(e);
-        if (!own(x, y, e)) continue;
-        free = true;
-        // whole px: WebKit rounds half ones to the neighbour
-        const run = (dx, dy) => { let n = 0; while (n < 60 && own(Math.floor(x) + (dx < 0 ? -1 - n : dx * n), Math.floor(y) + (dy < 0 ? -1 - n : dy * n), e)) n++; return n; };
-        const wide = run(-1, 0) + run(1, 0), high = run(0, -1) + run(0, 1);
-        if (Math.min(wide, high) > Math.min(w, h)) { w = wide; h = high; }
+        // a link that wraps has a box for each line, and the middle of them all can be the text between them: its best line counts
+        for (const { left, top, width, height } of e.getClientRects()) {
+          const x = left + width / 2, y = top + height / 2;
+          if (!width || !height || !own(x, y, e)) continue;
+          free = true;
+          // whole px: WebKit rounds half ones to the neighbour
+          const run = (dx, dy) => { let n = 0; while (n < 60 && own(Math.floor(x) + (dx < 0 ? -1 - n : dx * n), Math.floor(y) + (dy < 0 ? -1 - n : dy * n), e)) n++; return n; };
+          const wide = run(-1, 0) + run(1, 0), high = run(0, -1) + run(0, 1);
+          if (Math.min(wide, high) > Math.min(w, h)) { w = wide; h = high; }
+        }
         if (Math.min(w, h) >= 44) break;
       }
       if (!free) fault("S40", `${called(e)} is covered`); else if (Math.min(w, h) < 44) fault("S40", `${w} × ${h} px: ${called(e)}`);
