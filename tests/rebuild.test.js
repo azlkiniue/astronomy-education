@@ -63,3 +63,19 @@ test("variableStarPhotometryAnalyzer: its frames are made as soon as it is loade
   const drawn = rebuild("variableStarPhotometryAnalyzer").drawn();
   assert.ok(drawn.some(x => x[0] === "drawImage"), "the field of stars isn't there");
 });
+
+test("flux-inverse-square: two lamps have the same labels, and each has its own controls", () => {
+  const old = rebuild("flux-inverse-square"), { controls } = old, was = old.readouts();
+  assert.deepEqual(["is.power", "is.dist", "is.power 2", "is.dist 2"].filter(name => !(name in controls)), []);
+  old.set("is.power", 200);
+  assert.deepEqual([controls["is.power"].value(), controls["is.power 2"].value()], [200, controls["is.power 2"].start]);
+  assert.notDeepEqual(old.readouts(), was);
+});
+
+test("habitable-zone: its table of stars is read from its file", async () => {
+  const old = rebuild("habitable-zone"), words = () => old.drawn().filter(x => x[0] === "fillText").map(x => x[1]).join("");
+  assert.match(words(), /loading/);
+  await old.loaded();
+  assert.doesNotMatch(words(), /loading/);
+  assert.match(words(), /MercuryVenus|MVE/);
+});
