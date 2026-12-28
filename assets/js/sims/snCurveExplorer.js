@@ -12,23 +12,23 @@ Sim.create({
   width: 650, height: 480,
   strings: {
     en: {
-      "sc.fit": "Fit a supernova", "sc.sn": "Supernova", "sc.none": "none chosen",
-      "sc.bar": "measuring bar", "sc.answer": "show the accepted value", "sc.reset": "Reset the fit",
-      "sc.xaxis": "days", "sc.yaxisL": "Absolute Magnitude (M_B)", "sc.yaxisR": "Apparent Magnitude (m_B)",
+      "sc.fit": "Fit a supernova", "sc.sn": "Supernova", "sc.none": "none chosen", "sc.pick": "select a supernova…",
+      "sc.bar": "measuring bar", "sc.answer": "show the accepted value", "sc.reset": "Reset",
+      "sc.xaxis": "Days From Peak", "sc.yaxisL": "Absolute Magnitude (M_B)", "sc.yaxisR": "Apparent Magnitude (m_B)",
       "sc.rMu": "distance modulus", "sc.rDist": "distance", "sc.rShift": "time shift",
       "sc.rHost": "host galaxy", "sc.rAccepted": "accepted modulus", "sc.days": " days",
-      "sc.hint": "Drag the measurements onto the red template curve: up and down for brightness, sideways for the date of peak.",
+      "sc.hint": "Drag the measurements onto the red template curve: up and down for brightness, sideways for the date of peak. Drag the measuring bar by its line or by its numbers.",
       "sc.template": "type Ia template",
       "sc.calc": "Distance modulus calculator", "sc.app": "apparent magnitude m", "sc.abs": "absolute magnitude M",
       "sc.take": "Take the values from the fit", "sc.rMod": "m − M", "sc.rCdist": "distance"
     },
     id: {
-      "sc.fit": "Cocokkan supernova", "sc.sn": "Supernova", "sc.none": "belum dipilih",
+      "sc.fit": "Cocokkan supernova", "sc.sn": "Supernova", "sc.none": "belum dipilih", "sc.pick": "pilih supernova…",
       "sc.bar": "batang ukur", "sc.answer": "tampilkan nilai baku", "sc.reset": "Atur ulang",
-      "sc.xaxis": "hari", "sc.yaxisL": "Magnitudo Mutlak (M_B)", "sc.yaxisR": "Magnitudo Semu (m_B)",
+      "sc.xaxis": "Hari Sejak Puncak", "sc.yaxisL": "Magnitudo Mutlak (M_B)", "sc.yaxisR": "Magnitudo Semu (m_B)",
       "sc.rMu": "modulus jarak", "sc.rDist": "jarak", "sc.rShift": "geseran waktu",
       "sc.rHost": "galaksi induk", "sc.rAccepted": "modulus baku", "sc.days": " hari",
-      "sc.hint": "Seret data pengamatan ke kurva acuan merah: naik-turun untuk kecerlangan, ke samping untuk tanggal puncak.",
+      "sc.hint": "Seret data pengamatan ke kurva acuan merah: naik-turun untuk kecerlangan, ke samping untuk tanggal puncak. Seret batang ukur pada garisnya atau pada angkanya.",
       "sc.template": "acuan tipe Ia",
       "sc.calc": "Kalkulator modulus jarak", "sc.app": "magnitudo semu m", "sc.abs": "magnitudo mutlak M",
       "sc.take": "Ambil nilai dari kecocokan", "sc.rMod": "m − M", "sc.rCdist": "jarak"
@@ -48,6 +48,7 @@ Sim.create({
     var PX = 94.8, PY = 450.9 + OY, PW = 460, PH = 325;     // plot area, origin bottom-left
     var T_LEFT = -50, T_RANGE = 450, M_TOP = -22, M_BOT = -10;
     var PEAK_ABS = -19.5;
+    var RED = "#d03030", BLUE = "#1d5ef3", VALUE_W = 38, VALUE_H = 18;    // VALUE: the boxes with the bar's numbers
     var T_MAJ = [-50, 0, 50, 100, 150, 200, 250, 300, 350, 400];
     var T_MIN_T = [-25, 25, 75, 125, 175, 225, 275, 325, 375];
     // the SWF's own template: start point then eight quadratic segments, in its own units
@@ -76,7 +77,9 @@ Sim.create({
       { name: "1993J", host: "NGC 3031", type: "IIb", mu: 25.0, obs: [[0,10.8],[17.97,11.55],[20.9,11.55],[24.96,12.08],[24.96,12.07],[80.88,13.95],[199.08,15.65],[199.08,15.63],[223.94,16.25],[232.05,16.35],[257.1,16.31],[291.96,17.07],[317.89,17.36],[317.89,17.33],[346,17.73],[347,17.78]] }
     ];
 
-    var sel = -1, mu = 30, shift = 0, drag = null, showBar = false, showAnswer = false, barM = -19.5;
+    /* the SWF opens with both scales alike (modulus 0), no shift and the bar half-way up */
+    var BAR_START = (M_TOP + M_BOT) / 2, SHIFT_MAX = 200 * T_RANGE / PW;
+    var sel = -1, mu = 0, shift = 0, drag = null, showBar = false, showAnswer = false, barM = BAR_START;
 
     S.group("sc.fit");
     var hint = document.createElement("p");
@@ -84,16 +87,24 @@ Sim.create({
     S.canvas.parentNode.parentNode.querySelector(".sim-controls").appendChild(hint);
     var selCtl = S.select({
       labelKey: "sc.sn", value: "-1",
-      options: [{ v: "-1", label: "—" }].concat(SNE.map(function (s, i) {
+      options: [{ v: "-1", labelKey: "sc.pick" }].concat(SNE.map(function (s, i) {
         return { v: String(i), label: s.name + " (" + s.type + ")" };
-      })),
-      on: function (v) { sel = parseInt(v, 10); shift = 0; if (sel >= 0) mu = defaultMu(SNE[sel]); upd(); }
+      }).reverse()),                                        // (the SWF lists its own data backwards)
+      on: function (v) { sel = parseInt(v, 10); mu = clampMu(mu); upd(); }    // the shift made so far stays
     });
-    S.toggle({ labelKey: "sc.bar", value: false, on: function (v) { showBar = v; S.requestDraw(); } });
-    S.toggle({ labelKey: "sc.answer", value: false, on: function (v) { showAnswer = v; upd(); } });
-    S.button({ labelKey: "sc.reset", on: function () { shift = 0; if (sel >= 0) mu = defaultMu(SNE[sel]); upd(); } });
+    var barCtl = S.toggle({ labelKey: "sc.bar", value: false, on: function (v) { showBar = v; S.requestDraw(); } });
+    var answerCtl = S.toggle({ labelKey: "sc.answer", value: false, on: function (v) { showAnswer = v; upd(); } });
+    S.button({ labelKey: "sc.reset", on: function () {      // onReset
+      barCtl.set(false); answerCtl.set(false);
+      barM = BAR_START; shift = 0;
+      selCtl.set("-1");
+      mu = 0; upd();
+      appIn.value = absIn.value = ""; calc();
+    } });
     /* ---- the SWF's Distance Modulus Calculator: type m and M, read off the distance ---- */
     S.group("sc.calc");
+    equation("<i>m</i> − <i>M</i>", "<i>d</i>");
+    var worked = equation("…", "…");
     var appIn = numberField("sc.app"), absIn = numberField("sc.abs");
     S.button({
       labelKey: "sc.take",
@@ -112,6 +123,15 @@ Sim.create({
     var outMod = S.readout({ labelKey: "sc.rMod" });
     var outCdist = S.readout({ labelKey: "sc.rCdist" });
 
+    /* a line reading "… = −5 + 5 log₁₀ …", under the calculator's title */
+    function equation(modulus, distance) {
+      var p = document.createElement("div");
+      p.style.cssText = "font-size:.95rem;text-align:center";
+      function show(a, b) { p.innerHTML = a + " = −5 + 5 log<sub>10</sub> " + b; }
+      show(modulus, distance);
+      S.canvas.parentNode.parentNode.querySelector(".sim-controls").appendChild(p);
+      return show;
+    }
     function numberField(key) {
       var wrap = document.createElement("div");
       wrap.className = "ctl";
@@ -126,13 +146,17 @@ Sim.create({
     }
     function calc() {
       var m = parseFloat(appIn.value), M = parseFloat(absIn.value);
-      if (isNaN(m) || isNaN(M)) { outMod("…"); outCdist("…"); return; }
-      var dm = m - M, d = Math.pow(10, (dm + 5) / 5);
-      outMod(isFinite(dm) ? dm.toFixed(2) : "…");
-      if (!isFinite(d)) outCdist("…");
-      else if (d === 0) outCdist("0 pc");
-      else if (d > 100000) outCdist((d / 1e6).toFixed(1) + " Mpc");
-      else outCdist(sig(d, 3) + " pc");
+      var dm = m - M, d = Math.pow(10, (dm + 5) / 5), modulus = "…", distance = "…";
+      if (isFinite(dm)) modulus = String(parseFloat(dm.toPrecision(15))).replace("-", "−");
+      if (isFinite(d)) {
+        distance = d === 0 ? "0 pc" : d > 100000 ? (d / 1e6).toFixed(1) + " Mpc" : sig(d, 3) + " pc";
+      }
+      outMod(modulus); outCdist(distance); worked(modulus, distance);
+    }
+    function sig(v, digits) {                                // formatNumber: so many significant digits
+      var e = Math.floor(Math.log(v) / Math.LN10) - (digits - 1);
+      if (e < 0) return v.toFixed(Math.min(-e, 20));
+      return String(Math.pow(10, e) * Math.round(v / Math.pow(10, e)));
     }
 
     function range(sn) {                                    // the SWF's drag limits, in magnitudes
@@ -140,7 +164,6 @@ Sim.create({
       sn.obs.forEach(function (p) { lo = Math.min(lo, p[1]); hi = Math.max(hi, p[1]); });
       return { min: lo + 1 - M_BOT, max: hi - 1 - M_TOP };
     }
-    function defaultMu(sn) { return range(sn).min; }        // the SWF starts from a clamped zero
     function clampMu(v) {
       if (sel < 0) return v;
       var r = range(SNE[sel]);
@@ -171,24 +194,27 @@ Sim.create({
       var r = S.canvas.getBoundingClientRect();
       return { x: (ev.clientX - r.left) * S.W / r.width, y: (ev.clientY - r.top) * S.H / r.height };
     }
+    function hit(p) {                                       // the bar with its two numbers, or the plot
+      if (showBar && Math.abs(p.y - yOf(barM)) <= VALUE_H / 2 && p.x > PX - 4 - VALUE_W && p.x < PX + PW + 4 + VALUE_W) return "bar";
+      return p.x >= PX && p.x <= PX + PW && p.y >= PY - PH && p.y <= PY ? "plot" : null;
+    }
     S.canvas.addEventListener("pointerdown", function (ev) {
-      var p = at(ev);
-      if (p.x < PX || p.x > PX + PW || p.y < PY - PH || p.y > PY) return;
-      if (showBar && Math.abs(p.y - yOf(barM)) < 8) { drag = { bar: true }; }
-      else if (sel < 0) return;
-      else drag = { x: p.x, y: p.y, shift: shift, mu: mu };
+      var p = at(ev), what = hit(p);
+      if (!what) return;
+      drag = what === "bar" ? { bar: true, off: yOf(barM) - p.y } : { x: p.x, y: p.y, shift: shift, mu: mu };
+      S.canvas.style.cursor = what === "bar" ? "ns-resize" : "grabbing";
       S.canvas.setPointerCapture(ev.pointerId);
     });
     S.canvas.addEventListener("pointermove", function (ev) {
-      if (!drag) return;
       var p = at(ev);
-      if (drag.bar) { barM = Math.max(M_TOP, Math.min(M_BOT, magOf(p.y))); S.requestDraw(); return; }
-      shift = Math.max(0, Math.min(195, drag.shift + (p.x - drag.x) * T_RANGE / PW));
+      if (!drag) { S.canvas.style.cursor = { bar: "ns-resize", plot: "grab" }[hit(p)] || ""; return; }
+      if (drag.bar) { barM = Math.max(M_TOP, Math.min(M_BOT, magOf(p.y + drag.off))); S.requestDraw(); return; }
+      shift = Math.max(0, Math.min(SHIFT_MAX, drag.shift + (p.x - drag.x) * T_RANGE / PW));
       mu = clampMu(drag.mu - (p.y - drag.y) * (M_BOT - M_TOP) / PH);   // up = brighter = larger modulus
       upd();
     });
     ["pointerup", "pointercancel"].forEach(function (e) {
-      S.canvas.addEventListener(e, function () { drag = null; });
+      S.canvas.addEventListener(e, function () { drag = null; S.canvas.style.cursor = ""; });
     });
 
     /* ================================= drawing ================================= */
@@ -205,7 +231,7 @@ Sim.create({
 
       ctx.save();
       ctx.beginPath(); ctx.rect(PX, PY - PH, PW, PH); ctx.clip();
-      ctx.strokeStyle = "#d03030"; ctx.lineWidth = 1;        // the type Ia template
+      ctx.strokeStyle = RED; ctx.lineWidth = 1;               // the type Ia template
       ctx.beginPath();
       ctx.moveTo(xOf(C_XS * C_START.x), yOf(PEAK_ABS + C_YS * (C_START.y - C_Y0)));
       C_PTS.forEach(function (p) {
@@ -214,7 +240,7 @@ Sim.create({
       });
       ctx.stroke();
       if (sel >= 0) {                                        // the observations, shifted by the fit
-        ctx.fillStyle = "#1d6173";
+        ctx.fillStyle = BLUE;
         SNE[sel].obs.forEach(function (p) {                 // day 0 starts at the axis's left edge
           var x = xOf(T_LEFT + p[0] + shift), y = yOf(p[1] - mu);
           ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fill();
@@ -224,24 +250,42 @@ Sim.create({
 
       if (showBar) {
         var by = yOf(barM);
-        ctx.strokeStyle = "#0066cc"; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(PX, by); ctx.lineTo(PX + PW, by); ctx.stroke();
-        ctx.fillStyle = "#0066cc"; ctx.font = "11px " + FONT;
-        ctx.textAlign = "right"; ctx.textBaseline = "bottom";
-        ctx.fillText(barM.toFixed(1), PX - 4, by - 2);
-        ctx.textAlign = "left";
-        ctx.fillText((barM + mu).toFixed(1), PX + PW + 4, by - 2);
+        ctx.strokeStyle = drag && drag.bar ? "#404040" : "#606060"; ctx.lineWidth = drag && drag.bar ? 3 : 2;
+        ctx.beginPath(); ctx.moveTo(PX - 3, by); ctx.lineTo(PX + PW + 3, by); ctx.stroke();
+        barValue(ctx, barM, PX - 4 - VALUE_W, by, RED);
+        barValue(ctx, barM + mu, PX + PW + 4, by, BLUE);
       }
 
-      ctx.fillStyle = "#d03030"; ctx.font = "11px " + FONT;
+      ctx.fillStyle = RED; ctx.font = "11px " + FONT;
       ctx.textAlign = "left"; ctx.textBaseline = "top";
       ctx.fillText(t("sc.template"), PX + 8, PY - PH + 6);
       if (sel >= 0) {
-        ctx.fillStyle = "#1d6173"; ctx.textAlign = "right";
+        ctx.fillStyle = BLUE; ctx.textAlign = "right";
         ctx.fillText("SN " + SNE[sel].name + " · " + SNE[sel].host, PX + PW - 8, PY - PH + 6);
       }
     });
 
+    function barValue(ctx, v, x, y, colour) {               // the bar's reading on one of the scales, in a box
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(x, y - VALUE_H / 2, VALUE_W, VALUE_H);
+      ctx.strokeStyle = "#808080"; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y - VALUE_H / 2 + 0.5, VALUE_W - 1, VALUE_H - 1);
+      ctx.fillStyle = colour; ctx.font = "11px " + FONT;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(v.toFixed(1), x + VALUE_W / 2, y + 0.5);
+    }
+    /* a scale's title, turned to run along it, with the B of "_B" small and low */
+    function scaleTitle(ctx, text, x, angle) {
+      var parts = text.split("_B"), big = "bold 12px " + FONT, small = "bold 9px " + FONT;
+      ctx.save();
+      ctx.translate(x, PY - PH / 2); ctx.rotate(angle);
+      ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.font = big;
+      var a = ctx.measureText(parts[0]).width, c = ctx.measureText(parts[1]).width;
+      ctx.font = small;
+      var b = ctx.measureText("B").width, x0 = -(a + b + c) / 2;
+      ctx.fillText("B", x0 + a, 3);
+      ctx.font = big;
+      ctx.fillText(parts[0], x0, 0); ctx.fillText(parts[1], x0 + a + b, 0);
+      ctx.restore();
+    }
     function axes(ctx, t) {
       ctx.strokeStyle = "#000000"; ctx.lineWidth = 1;
       ctx.fillStyle = "#000000"; ctx.font = "11px " + FONT;
@@ -259,28 +303,22 @@ Sim.create({
       ctx.fillText(t("sc.xaxis"), PX + PW / 2, PY + 26);
       ctx.font = "11px " + FONT;
       ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      ctx.strokeStyle = ctx.fillStyle = RED;                  // (red as the template, blue as the measurements)
       for (var m = M_TOP; m <= M_BOT; m += 1) {               // absolute magnitude, left
         var y = yOf(m);
         ctx.beginPath(); ctx.moveTo(PX, y); ctx.lineTo(PX - (m % 2 ? 3 : 6), y); ctx.stroke();
         if (m % 2 === 0) ctx.fillText(String(m), PX - 9, y);
       }
+      scaleTitle(ctx, t("sc.yaxisL"), PX - 54, -Math.PI / 2);
       ctx.textAlign = "left";
+      ctx.strokeStyle = ctx.fillStyle = BLUE;
       var mLo = Math.ceil(M_TOP + mu), mHi = Math.floor(M_BOT + mu);
       for (var a = mLo; a <= mHi; a += 1) {                   // apparent magnitude, right
         var ya = yOf(a - mu);
         ctx.beginPath(); ctx.moveTo(PX + PW, ya); ctx.lineTo(PX + PW + (a % 2 ? 3 : 6), ya); ctx.stroke();
         if (a % 2 === 0) ctx.fillText(String(a), PX + PW + 9, ya);
       }
-      ctx.save();
-      ctx.font = "bold 12px " + FONT; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.translate(PX - 40, PY - PH / 2); ctx.rotate(-Math.PI / 2);
-      ctx.fillText(t("sc.yaxisL").replace("_B", "\u1D2E"), 0, 0);
-      ctx.restore();
-      ctx.save();
-      ctx.font = "bold 12px " + FONT; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.translate(PX + PW + 42, PY - PH / 2); ctx.rotate(Math.PI / 2);
-      ctx.fillText(t("sc.yaxisR").replace("_B", "\u1D2E"), 0, 0);
-      ctx.restore();
+      scaleTitle(ctx, t("sc.yaxisR"), PX + PW + 54, Math.PI / 2);
     }
 
     upd();
