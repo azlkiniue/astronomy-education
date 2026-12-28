@@ -12,22 +12,22 @@ Sim.create({
   width: 640, height: 400,
   strings: {
     en: {
-      "ss.date": "Date", "ss.month": "month", "ss.day": "day", "ss.animate": "Animate", "ss.stop": "Stop",
+      "ss.date": "Date", "ss.month": "month", "ss.day": "day", "ss.animate": "Animate", "ss.stop": "Stop", "ss.reset": "Reset",
       "ss.view": "View", "ss.inside": "from inside the sphere", "ss.outside": "from outside the sphere",
       "ss.dec": "Declination", "ss.ra": "Right Ascension",
       "ss.rDec": "declination", "ss.rRa": "right ascension", "ss.rSeason": "in the north",
       "ss.spring": "spring", "ss.summer": "summer", "ss.autumn": "autumn", "ss.winter": "winter",
-      "ss.hint": "Step through the year with the date controls, or press Animate to run it.",
+      "ss.hint": "Step through the year with the date controls, or press Animate to run it. Reset goes back to the date in the lists.",
       "m1": "January", "m2": "February", "m3": "March", "m4": "April", "m5": "May", "m6": "June",
       "m7": "July", "m8": "August", "m9": "September", "m10": "October", "m11": "November", "m12": "December"
     },
     id: {
-      "ss.date": "Tanggal", "ss.month": "bulan", "ss.day": "hari", "ss.animate": "Animasikan", "ss.stop": "Berhenti",
+      "ss.date": "Tanggal", "ss.month": "bulan", "ss.day": "hari", "ss.animate": "Animasikan", "ss.stop": "Berhenti", "ss.reset": "Reset",
       "ss.view": "Tampilan", "ss.inside": "dari dalam bola langit", "ss.outside": "dari luar bola langit",
       "ss.dec": "Deklinasi", "ss.ra": "Asensiorekta",
       "ss.rDec": "deklinasi", "ss.rRa": "asensiorekta", "ss.rSeason": "di belahan utara",
       "ss.spring": "semi", "ss.summer": "panas", "ss.autumn": "gugur", "ss.winter": "dingin",
-      "ss.hint": "Telusuri tahun dengan kontrol tanggal, atau tekan Animasikan untuk menjalankannya.",
+      "ss.hint": "Telusuri tahun dengan kontrol tanggal, atau tekan Animasikan untuk menjalankannya. Reset kembali ke tanggal pada daftar.",
       "m1": "Januari", "m2": "Februari", "m3": "Maret", "m4": "April", "m5": "Mei", "m6": "Juni",
       "m7": "Juli", "m8": "Agustus", "m9": "September", "m10": "Oktober", "m11": "November", "m12": "Desember"
     }
@@ -48,7 +48,8 @@ Sim.create({
     var MONTH_START = [286, 317, 345, 11, 41, 72, 102, 133, 164, 194, 225, 255];   // findDayFrom
     var MONTH_LEN = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
-    var month = 1, date = 1, outside = false, day = 287;
+    var month = 1, date = 1, outside = false, day = 287;          // month, date: what the two lists show
+    var shown = { m: 1, d: 1 };                                   // the date under the Sun, which the animation moves on
     var animating = false;
 
     function findDay(m, d) { var v = (MONTH_START[m - 1] + d) % DAYS; return v === 0 ? DAYS : v; }
@@ -77,11 +78,11 @@ Sim.create({
     var monthCtl = S.select({
       labelKey: "ss.month", value: "1",
       options: MONTH_LEN.map(function (_, i) { return { v: String(i + 1), labelKey: "m" + (i + 1) }; }),
-      on: function (v) { month = parseInt(v, 10); date = Math.min(date, MONTH_LEN[month - 1]); rebuildDates(); setDay(findDay(month, date)); }
+      on: function (v) { month = parseInt(v, 10); date = 1; rebuildDates(); toListedDate(); }   // (a new month starts on its 1st)
     });
     var dayCtl = S.select({
       labelKey: "ss.day", value: "1",
-      options: [], on: function (v) { date = parseInt(v, 10); setDay(findDay(month, date)); }
+      options: [], on: function (v) { date = parseInt(v, 10); toListedDate(); }
     });
     function rebuildDates() {
       var sel = dayCtl.el || null;
@@ -96,9 +97,16 @@ Sim.create({
     }
     var playBtn = S.button({
       labelKey: "ss.animate",
-      on: function () { animating = !animating; if (animating) loop.play(); else loop.pause(); syncBtn(); }
+      on: function () { animate(!animating); }
     });
+    var resetBtn = S.button({ labelKey: "ss.reset", on: toListedDate });
+    function animate(b) { animating = b; if (b) loop.play(); else loop.pause(); syncBtn(); }
+    function toListedDate() {                                     // the lists' date is the starting date: stop there
+      animate(false);
+      setDay(findDay(month, date));
+    }
     function syncBtn() {
+      resetBtn.disabled = !animating && day === findDay(month, date);
       playBtn.removeAttribute("data-i18n");
       playBtn.textContent = I18N.t(animating ? "ss.stop" : "ss.animate");
     }
@@ -118,9 +126,8 @@ Sim.create({
 
     function setDay(d) {
       day = ((d - 1) % DAYS + DAYS) % DAYS + 1;
-      var md = findMonthDate(day);
-      month = md.m; date = md.d;
-      upd();
+      shown = findMonthDate(day);
+      syncBtn(); upd();
     }
     function upd() {
       var dec = decOf(day), ra = raOf(day);
@@ -194,7 +201,7 @@ Sim.create({
 
       ctx.fillStyle = "#ffff66"; ctx.font = "20px " + FONT;
       ctx.textAlign = "right"; ctx.textBaseline = "middle";
-      ctx.fillText(t("m" + month) + " " + date, 620, outside ? 145 : 240);
+      ctx.fillText(t("m" + shown.m) + " " + shown.d, 620, outside ? 145 : 240);
     });
 
     rebuildDates();
