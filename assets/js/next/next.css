@@ -110,6 +110,7 @@ h1 { min-width: 0; margin-right: auto; font-size: 1.5rem; font-weight: 650; line
 }
 .aboutbody { max-width: 42rem; padding-bottom: 1.25rem; }
 .aboutbody p { margin: .4rem 0 .8rem; }
+.aboutbody a { position: relative; padding-block: .75rem; }    /* a finger's height, over the lines beside it, without moving them apart */
 .foot { padding-bottom: 1rem; color: var(--quiet); font-size: .875rem; }
 
 .bench { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: .875rem 1.25rem; align-items: start; }

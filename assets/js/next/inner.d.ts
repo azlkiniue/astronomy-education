@@ -127,8 +127,14 @@ declare namespace Next {
     /** 1, or more in full screen. */
     unit(): number;
     calm(): boolean;
-    /** A picture file by its path from the site's root, once it has loaded. It is drawn again when it has. */
+    /** A picture file by its path from the site's root, or a picture that came in a script ("data:…"), once it has loaded. It is
+     *  drawn again when it has. */
     photo(path: string): HTMLImageElement | null;
     Picture(view: AnyView, host: Host, cls?: string): Picture;
+    /** drawings/moon-map.js: the whole Moon as one picture. */
+    moonMap: string;
   };
 }
+
+/** The coastlines in assets/js/sims/_earth.js, as unit vectors. `place` says where a point is drawn, and what is in front (z > 0). */
+declare const EARTH: { landPath(ctx: CanvasRenderingContext2D, place: (x: number, y: number, z: number) => { x: number; y: number; z: number }, r: number, x: number, y: number): void };

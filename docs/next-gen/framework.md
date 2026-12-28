@@ -4,7 +4,7 @@ How to write a Next-gen sim on the shared framework: what the sim says, and what
 
 The full contract is the type file, [`assets/js/next/next.d.ts`](../../assets/js/next/next.d.ts). It explains every field, and every sim is checked against it. Where this page and that file differ, the file holds.
 
-Decided on 2026-12-26 in [What does the Next-gen framework give every sim?](https://github.com/azlkiniue/astronomy-education/issues/15), after a rough version was tried with three sims and on a phone. The real one was then written in [Build the Next-gen framework](https://github.com/azlkiniue/astronomy-education/issues/20). The shared drawings aren't there yet: the [pilot](https://github.com/azlkiniue/astronomy-education/issues/12) makes the first ones. Until then, the test sims in `tests/sims/` draw with stand-ins.
+Decided on 2026-12-26 in [What does the Next-gen framework give every sim?](https://github.com/azlkiniue/astronomy-education/issues/15), after a rough version was tried with three sims and on a phone. The real one was then written in [Build the Next-gen framework](https://github.com/azlkiniue/astronomy-education/issues/20). The [pilot](https://github.com/azlkiniue/astronomy-education/issues/12) made the first shared drawings, in `assets/js/next/drawings/`. The test sims in `tests/sims/` still draw with stand-ins.
 
 ## A sim says what it is
 
@@ -72,6 +72,7 @@ Each variable is declared once. Its kind decides its control.
 - Two variables that are a place in the picture share one control: `{ of: ["eyeX", "eyeY"], named: "place" }`.
 - `step` is what the slider and the box go by. A drag, a Challenge and the clock may set any number in between.
 - A variable that changes only what is shown goes in `settings` in `view.js`, not in the model. What an Original did only while Shift was held (V5) is a switch there, and `drag` reads it.
+- Where such a setting hides a view, `hidden` of that view reads it, and so does everything that would tell what the view showed (S47): its `numbers` say "?", and `asks` of the Why view asks something neutral.
 - Its colour goes in `looks`, by what it means (`first`, `distance`), never as a colour code.
 
 ## The model
@@ -145,7 +146,8 @@ Two kinds cover what the standard asks. The framework keeps the question, the co
 <script src="../assets/js/next/picture.js?v=…"></script>
 <script src="../assets/js/next/page.js?v=…"></script>
 
-<script src="../assets/js/next/drawings/moon.js?v=…"></script>   <!-- only the shared drawings this sim uses -->
+<script src="../assets/js/sims/_earth.js?v=…"></script>          <!-- the coastlines, for earth.js -->
+<script src="../assets/js/next/drawings/earth.js?v=…"></script>  <!-- only the shared drawings this sim uses, and halves.js after eye.js -->
 
 <script src="../assets/js/next-sims/moonphases/model.js?v=…"></script>
 <script src="../assets/js/next-sims/moonphases/strings.js?v=…"></script>
@@ -190,7 +192,7 @@ To see how good this is, 32 mistakes were planted one at a time, such as a text 
 
 None of this sees that something from the Original was left out. The first version showed the Moon's near side from everywhere, and every check passed. Compare each view with the Original in every option it has, not only the opening one.
 
-`tests/sims/` has three sims that only test the framework: the pilot, `gravalgebra` and `eclipsing-binary`. They aren't finished Next-gen sims, nothing links to them, and each one goes once its real sim is there.
+`tests/sims/` has two sims that only test the framework: `gravalgebra` and `eclipsing-binary`. They aren't finished Next-gen sims, nothing links to them, and each one goes once its real sim is there.
 
 ## When the framework can't do it
 

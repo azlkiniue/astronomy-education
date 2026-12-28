@@ -69,6 +69,15 @@ for (const home of sims) test(home.id, async t => {
     for (const lang of LANGS) assert.equal(strings[lang].title, entry.title[lang]);
   });
 
+  await t.test("a link to another sim opens its Next-gen sim if there is one, and names it as the catalog does", () => {
+    for (const lang of LANGS) for (const [where, text] of texts(strings[lang])) for (const [, to, name] of text.matchAll(/<a href="([^"]*)">([^<]*)/g)) {
+      const id = to.match(/^\.\.\/(?:next-)?sims\/([\w-]+)\.html$/)?.[1];
+      if (!id) { assert.match(to, /^https:/, where); continue; }
+      assert.equal(to, `../${fs.existsSync(path.join(root, "next-sims", id + ".html")) ? "next-sims" : "sims"}/${id}.html`, where);
+      assert.equal(name, catalog.find(e => e.ready === id)?.title[lang], where);
+    }
+  });
+
   await t.test("its page loads the framework, then the shared drawings, then the sim", () => {
     const page = read(home.page), files = [...page.matchAll(/<script\b([^>]*)>([^<]*)/g)].map(([, how, inside]) => {
       assert.equal(inside.trim(), "", "the page has a script of its own");
@@ -77,6 +86,12 @@ for (const home of sims) test(home.id, async t => {
     for (const file of files) assert.ok(fs.existsSync(path.join(root, file)), `${file} is not there`);
     assert.deepEqual(files.slice(0, 3), ["core", "picture", "page"].map(f => `assets/js/next/${f}.js`));
     assert.deepEqual(files.slice(-3), ["model", "strings", "view"].map(f => `${home.code}/${f}.js`));
+    // whatever a drawing or the sim uses is on the page, and nothing that is not used
+    const has = files.filter(f => f.startsWith("assets/js/next/drawings/")), all = fs.readdirSync(path.join(root, "assets/js/next/drawings")).map(f => `assets/js/next/drawings/${f}`);
+    const makes = new Map([...all, "assets/js/sims/_earth.js"].flatMap(f => [...read(f).matchAll(/^\s*(Next\.draw\.\w+|Next\._\.\w+|window\.EARTH) = /gm)].map(m => [m[1].replace("window.", ""), f]))), needs = new Set();
+    for (const from = [`${home.code}/view.js`]; from.length;) { const code = read(from.pop()); for (const [name, file] of makes) if (code.includes(name) && !needs.has(file)) { needs.add(file); from.push(file); } }
+    for (const file of needs) assert.ok(files.includes(file), `the page doesn't load ${file}`);
+    for (const file of has) assert.ok(needs.has(file), `the page loads ${file}, which nothing uses`);
     assert.match(page, /<meta name="viewport" content="width=device-width/);
     assert.match(page, /assets\/js\/next\/next\.css/);
   });

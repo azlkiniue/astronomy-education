@@ -2,12 +2,12 @@
 
 What every Next-gen sim must have on top of its Inventory. This is the universal part, and it holds for all 104 Sims. A Family pattern completes it for one Family, in a file of its own beside this one. The first is [Orbit views](orbit-views.md). The terms are defined in [`GLOSSARY.md`](../../GLOSSARY.md).
 
-Decided on 2026-12-24 in [What is the next-gen standard?](https://github.com/azlkiniue/astronomy-education/issues/8). The evidence behind it is in the research note [What makes an interactive science sim teach?](https://github.com/azlkiniue/astronomy-education/blob/research/what-makes-a-sim-teach/docs/research/what-makes-a-sim-teach.md) The [pilot](https://github.com/azlkiniue/astronomy-education/issues/12) tests this standard, and what it shows may change it before the batches start.
+Decided on 2026-12-24 in [What is the next-gen standard?](https://github.com/azlkiniue/astronomy-education/issues/8). The evidence behind it is in the research note [What makes an interactive science sim teach?](https://github.com/azlkiniue/astronomy-education/blob/research/what-makes-a-sim-teach/docs/research/what-makes-a-sim-teach.md) The [pilot](https://github.com/azlkiniue/astronomy-education/issues/12) tested it on 2026-12-28. What that showed is written in: two more parts in S2, links in S40, and S47.
 
 ## How to read it
 
 - Every requirement has a number, such as S12, for a Brief or a review to cite. A number is never reused. A new requirement takes the next free one.
-- Each one ends with how it is checked. **Machine**: a script can decide it in CI. **Eye**: the second checker decides it, the same one who signs off the Inventory check and did not build the sim. None of the scripts exists yet. Until one does, its requirement is checked by eye.
+- Each one ends with how it is checked. **Machine**: a script can decide it in CI. **Eye**: the second checker decides it, the same one who signs off the Inventory check and did not build the sim. `npm run check` does this for S2, S8 and S32, S8 in each sim's own model run. The other scripts aren't in the repo yet. Until one is, its requirement is checked by eye.
 - A Family pattern may add requirements. It never waives one.
 - One sim may be let off a requirement only when its Brief gives the reason and the second checker accepts it.
 - `gravalgebra`, `keplers_third`, `synodic-period`, `snellslaw` and `balloon` meet all of it, like every other sim. Their pass is lighter only because much of each sim already exists.
@@ -22,6 +22,8 @@ Decided on 2026-12-24 in [What is the next-gen standard?](https://github.com/azl
   - **First action.** The one thing the opening screen leads the learner to do.
   - **Challenges.** What they are, or that the sim has none.
   - **Model extensions.** Every one, or none.
+  - **Added to what the Original shows.** Names, numbers and lines the Original doesn't have, or none. They don't change the model.
+  - **Corrections.** Where the Original is wrong and the sim isn't, with how we know, or none. The [Inventory check](../inventory/README.md#the-model-run) takes them into account.
   - **Exemptions.** Every requirement the sim is let off, with the reason, or none.
 - **S3.** Every Wrong idea in the Brief is answered somewhere in the sim: by a Challenge, by something the learner can try, or at least by a sentence in the help or the About. *Eye.*
 
@@ -41,6 +43,7 @@ Decided on 2026-12-24 in [What is the next-gen standard?](https://github.com/azl
 - **S10.** The views are linked. A quantity has the same colour in all of them, and they all update in the same frame. *Eye.*
 - **S11.** The views the first learning goal compares are on screen together without scrolling, on a phone too. *Eye.*
 - **S12.** A Why view is added only where it fits: a learning goal has a "why" that a picture can show, and no view of the Original shows it. The Family pattern says which kind. *Eye.*
+- **S47.** When the learner hides a view, nothing else on the page tells what it showed: no number, label or question. A number that belongs to it shows "?". *Eye.*
 
 ## The opening screen
 
@@ -90,7 +93,7 @@ A Challenge is optional. S21 to S25 hold for a sim that has one.
 ## Phone, touch and keyboard
 
 - **S39.** The sim works on a screen 360 CSS px wide in portrait, with no sideways scrolling, and in landscape. *Machine: no sideways scrolling. Eye: the rest.*
-- **S40.** At that width, every hit area is at least 44 × 44 CSS px after scaling. The mark drawn inside it may be smaller. *Machine.*
+- **S40.** At that width, every hit area is at least 44 × 44 CSS px after scaling. The mark drawn inside it may be smaller. A link inside a paragraph counts too. *Machine.*
 - **S41.** At that width, no text is smaller than 12 CSS px, text on the canvas included. *Machine.*
 - **S42.** Every drag has a tap alternative, and dragging in the scene never scrolls the page. *Eye.*
 - **S43.** Nothing depends on hover. *Eye.*

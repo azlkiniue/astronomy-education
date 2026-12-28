@@ -1,8 +1,9 @@
 /* ===========================================================================
    tools/build-thumbs.js  —  DEV TOOL (run with Node, output is committed)
    ---------------------------------------------------------------------------
-   Makes the home page's card pictures: a still of every rebuilt simulation,
-   taken from its own canvas, saved as assets/img/thumbs/<id>.webp.
+   Makes the home page's card pictures: a still of the version that each card
+   opens, which is the Next-gen sim if there is one and the rebuild otherwise,
+   saved as assets/img/thumbs/<id>.webp.
 
    Only a browser can draw a sim, so this serves the site together with a
    capture page (tools/thumbs.html) and writes the pictures that page posts

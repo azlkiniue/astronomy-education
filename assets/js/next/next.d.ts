@@ -274,14 +274,15 @@ declare namespace Next {
     /** From above the north pole. `light` is the direction the light comes from, in radians. */
     earth(pic: Pic, x: number, y: number, r: number, how: { light: number; spin?: number }): void;
     moon(pic: Pic, x: number, y: number, r: number, how: { light: number }): void;
-    /** A disc as it looks from somewhere. `angle` is between the Sun and the learner, seen from the body: 0 is full.
-     *  `moon` gives it the Moon's surface: "near" is the photograph of the face Earth sees, for a view from Earth. For a view from
-     *  anywhere else it is how far the Moon is turned: how far the middle of the view lies to the west of that face, in radians.
-     *  Without `moon` it is a plain ball. */
-    lit(pic: Pic, x: number, y: number, r: number, how: { angle: number; moon?: "near" | number; dark?: number }): void;
-    /** The learner's eye. */
-    eye(pic: Pic, x: number, y: number): void;
+    /** A ball as it looks from somewhere. `angle` is between the Sun and the learner, seen from the ball: 0 is full.
+     *  `moon` gives it the Moon's surface, and says how far the middle of the view lies to the west of the face that Earth sees, in
+     *  radians: 0 is the view from Earth. Without it, it is a plain ball. `dark` is how dark the part without light is, up to 1. */
+    lit(pic: Pic, x: number, y: number, r: number, how: { angle: number; moon?: number; dark?: number }): void;
+    /** The learner's eye: a pink badge, or with `plain` only the eye. */
+    eye(pic: Pic, x: number, y: number, plain?: boolean): void;
     /** The pink arrow from who looks to what they look at, stopping `gap` px short. */
     gaze(pic: Pic, x1: number, y1: number, x2: number, y2: number, gap: number, from?: number): void;
+    /** The Why view "Two halves": the body enlarged, from above. `light` and `eye` are the directions to the Sun and to the learner. */
+    halves(pic: Pic, how: { light: number; eye: number; you: string; sunlight: string }): void;
   };
 }

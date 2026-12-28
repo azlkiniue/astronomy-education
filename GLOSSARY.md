@@ -51,7 +51,7 @@ The view someone who knows an Original would recognise it by: its central scene 
 _Avoid_: main view, hero, stage
 
 **Brief**:
-The short page written before a Next-gen sim is designed: its learning goals, the Wrong ideas it targets, its Main picture, its first action, its Challenges if it has any, and any Model extension or exemption from the standard it needs.
+The short page written before a Next-gen sim is designed: its learning goals, the Wrong ideas it targets, its Main picture, its first action, its Challenges if it has any, what it adds to or corrects in what the Original shows, and any Model extension or exemption from the standard it needs.
 _Avoid_: spec, design doc, teaching plan
 
 **Wrong idea**:

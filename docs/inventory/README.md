@@ -1,0 +1,45 @@
+# Inventories
+
+One file per Sim, `<id>.md`: everything its Original conveys, written from the Original before its Next-gen sim is designed. Why it works this way is in [ADR 0002](../adr/0002-inventory-from-the-original-model-run-against-the-frozen-rebuild.md).
+
+## The parts of a file
+
+1. **Signed off.** Who checked it, when, and what. It is filled in twice, before the build and after it.
+2. **Model, Controls, Readouts, Text and Views.** One table each. A row has:
+   - an id: M, C, R, T or P (for picture) and a number
+   - what the Original has
+   - where that comes from: a function in its code, or "seen" for what only the running Original shows
+   - what the Next-gen sim keeps it as, or "left out:" and why. Before the build this is "–".
+3. **The starting list.** Everything the tools pulled out of the Original, each with the rows it went to, or "left out" and why.
+
+## What "kept as" says
+
+It names the part of the sim in backticks, so that a test can look it up. More words may follow.
+
+| Table | The name is | Example |
+|---|---|---|
+| Model | a variable, a result of `compute`, or `tick` | `earthSpin` |
+| Controls | a variable that has a control, a thing in the picture that can be dragged, or `time.play`, `time.pause`, `time.back` | `speed` |
+| Readouts | a row in `numbers`, or a view | `lit` |
+| Text | the path to the words in `strings.js`, or `own.` and the word in the framework | `second.name` |
+| Views | `main`, `second`, `third` or `why` | `main` |
+
+[`tests/inventory.test.js`](../../tests/inventory.test.js) checks that every row has one that exists, that the starting list is exactly what the tool finds, that every line of it went somewhere, and that the Brief has all its parts. It also checks that a row says "Corrected" only if the Brief lists a correction, and the other way round.
+
+## The model run
+
+The Next-gen model runs side by side with the Original rebuild in `tests/<id>.run.test.js`. The harness that runs the rebuild is in `tests/rebuild.js`. [`tests/moonphases.run.test.js`](../../tests/moonphases.run.test.js) is an example.
+
+1. **First compare the rebuild with its Original**, even if it is listed as matching. Make the running Original print its own numbers in many states, and fix the rebuild where it differs. The pilot's rebuild had eight differences, and only five were known.
+2. **Compare what is drawn, not only the numbers shown**: where things stand, how far they are turned, and which side is lit. The pilot's last difference showed only there.
+3. **Take corrections off.** Where the Original is wrong and the sim isn't, the two must differ. Add the Original's mistake back before comparing, or compare only the cases it doesn't touch. A comment says which, and points to "Corrections" in the Brief. The rebuild keeps the mistake.
+4. **A control without a number has no step to keep.** "The same or a finer step" is for values the learner can read. Where the Original shows none, such as a slider from slow to fast, its two ends and its start are kept, and its steps are small enough that nobody misses the values in between.
+5. **Compare the harness with the rebuild's real page**, once per sim, in a browser.
+
+## Starting one
+
+```bash
+python3 tools/starting-list.py originals/<the Original's file>.swf
+```
+
+It works for Originals in ActionScript 2. The 13 in ActionScript 3 still need `tools/swf-abc.py`.

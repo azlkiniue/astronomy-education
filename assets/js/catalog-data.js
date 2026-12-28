@@ -540,6 +540,7 @@ window.ANIM = {
    "slug": "moonphases",
    "topic": "moon",
    "ready": "moonphases",
+   "next": true,
    "title": {
     "en": "Three Views Simulator",
     "id": "Simulator Tiga Pandangan"
@@ -1972,6 +1973,7 @@ window.ANIM = {
        },
        "desc": "Shows how the phase of the moon depends on the viewing geometry by allowing the moon to be viewed from the earth, the sun, and an arbitrary point in space.",
        "ready": "moonphases",
+       "next": true,
        "topic": "moon"
       },
       {

@@ -35,7 +35,8 @@
     /* Sims that open on an empty stage (nothing added or started yet) are posed first, much as
        the originals' preview pictures were. Each step works the page's own controls, found by
        their English text: click a button, check a box, pick an option (by its first words) in a
-       labelled list, or run the sim's animation frames for up to so many seconds. */
+       labelled list, or run the sim's animation frames for up to so many seconds. On a Next-gen
+       page, move its time bar: once something has been moved, the cue is gone. */
     var POSE = {
       fusion01: [["click", "start animation"], ["run", 10]],
       fusion02: [["click", "start animation"], ["run", 15]],
@@ -43,7 +44,8 @@
       gasRetentionPlot: [["check", "hydrogen"], ["check", "oxygen"], ["check", "gas giants"],
         ["check", "terrestrial planets"], ["check", "icy bodies and moons"]],
       gasRetentionSimulator: [["pick", "add a gas", "carbon dioxide"], ["pick", "add a gas", "methane"]],
-      blinkcomparatorsimulator: [["click", "Queue every tenth"]]
+      blinkcomparatorsimulator: [["click", "Queue every tenth"]],
+      moonphases: [["time", 24]]
     };
 
     /* A card shows only the middle of its picture. In these tall sims the part that matters sits
@@ -55,6 +57,9 @@
 
     var only = new URLSearchParams(location.search).get("only");
     var ids = ANIM.sims.map(function (s) { return s.ready; }).filter(Boolean);
+    // a card opens the sim's Next-gen page if there is one, so its picture comes from there
+    var next = {};
+    ANIM.sims.forEach(function (s) { if (s.next) next[s.ready] = true; });
     if (only) ids = ids.filter(function (id) { return only.split(",").indexOf(id) !== -1; });
     var state = window.__thumbs = { total: ids.length, done: 0, failed: [], log: [], finished: false };
     var statusEl = document.getElementById("status"), grid = document.getElementById("grid");
@@ -99,13 +104,14 @@
     function sleep(ms) { return until(function () { return false; }, ms); }
 
     async function open(id) {
-      var url = new URL("../sims/" + id + ".html", location.href).href;
+      var url = new URL((next[id] ? "../next-sims/" : "../sims/") + id + ".html", location.href).href;
       var html = await (await fetch(url, { cache: "no-store" })).text();
       html = html.replace(/<head[^>]*>/i, function (m) {
         return m + '<base href="' + url + '"><script>(' + shim + ")(" + DPR + ");<\/script>";
       });
       var frame = document.createElement("iframe"), loaded = false;
       frame.onload = function () { loaded = true; };
+      if (next[id]) frame.style.width = "640px";      // the phone layout, where the picture has a card's shape
       frame.srcdoc = html;
       document.body.appendChild(frame);
       await until(function () { return loaded; }, 20000);
@@ -149,6 +155,11 @@
           if (!opt) throw new Error('pose: no option "' + s[2] + '" in "' + s[1] + '"');
           list.value = opt.value;
           list.dispatchEvent(new w.Event("change", { bubbles: true }));
+        } else if (s[0] === "time") {
+          var bar = find(".timebar input", function () { return true; }, "time bar");
+          bar.value = s[1];
+          bar.dispatchEvent(new w.Event("input", { bubbles: true }));
+          bar.dispatchEvent(new w.Event("change", { bubbles: true }));
         } else if (s[0] === "run") {
           for (var i = 0; i < s[1] * 60; i++) if (!w.__frame(16)) break;
         } else {
@@ -186,6 +197,55 @@
         g.fillText(el.value, (x - box.left) * k, (r.top + r.height / 2 - box.top) * k);
         g.restore();
       });
+      return c;
+    }
+
+    // a Next-gen page's picture card: its canvases, the box round the second view, and the words
+    // and icons, which are HTML there
+    async function stillNext(frame) {
+      var d = frame.contentDocument, w = frame.contentWindow, box = d.querySelector(".views");
+      if (!box) throw new Error("no picture card");
+      var at = box.getBoundingClientRect(), c = document.createElement("canvas"), g = c.getContext("2d");
+      c.width = at.width * DPR; c.height = at.height * DPR;
+      g.scale(DPR, DPR);
+      g.fillStyle = w.eval("Next._.colour.ground"); g.fillRect(0, 0, at.width, at.height);
+      function place(el) { var r = el.getBoundingClientRect(); return { x: r.left - at.left, y: r.top - at.top, w: r.width, h: r.height }; }
+      function shown(el) { return el.getClientRects().length && w.getComputedStyle(el).visibility === "visible"; }
+      box.querySelectorAll(".view2").forEach(function (el) {
+        var r = place(el), cs = w.getComputedStyle(el);
+        g.beginPath(); g.roundRect(r.x + 0.5, r.y + 0.5, r.w - 1, r.h - 1, parseFloat(cs.borderTopLeftRadius));
+        g.fillStyle = cs.backgroundColor; g.fill(); g.strokeStyle = cs.borderTopColor; g.stroke();
+      });
+      box.querySelectorAll("canvas").forEach(function (el) { var r = place(el); if (r.w) g.drawImage(el, r.x, r.y, r.w, r.h); });
+      for (var svg of box.querySelectorAll("svg")) {
+        if (!shown(svg)) continue;
+        var r = place(svg), copy = svg.cloneNode(true), im = new Image();
+        copy.setAttribute("xmlns", "http://www.w3.org/2000/svg"); copy.setAttribute("width", r.w); copy.setAttribute("height", r.h);
+        copy.setAttribute("style", "color:" + w.getComputedStyle(svg).color);
+        ["fill", "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin"].forEach(function (k) { copy.style.setProperty(k, w.getComputedStyle(svg).getPropertyValue(k)); });
+        im.src = "data:image/svg+xml," + encodeURIComponent(new XMLSerializer().serializeToString(copy));
+        await im.decode();
+        g.drawImage(im, r.x, r.y, r.w, r.h);
+      }
+      // the words, one line at a time
+      var walk = d.createTreeWalker(box, NodeFilter.SHOW_TEXT), fonts = [];
+      w.document.fonts.forEach(function (f) { fonts.push(f); document.fonts.add(f); });
+      g.textBaseline = "alphabetic";
+      while (walk.nextNode()) {
+        var node = walk.currentNode, el = node.parentElement;
+        if (!node.data.trim() || !shown(el)) continue;
+        var cs = w.getComputedStyle(el), range = d.createRange(), line = "", top = null, left = 0, low = 0;
+        g.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily; g.fillStyle = cs.color;
+        var up = g.measureText("Mg"), put = function () { if (line.trim()) g.fillText(line, left - at.left, (top + low) / 2 - at.top + (up.fontBoundingBoxAscent - up.fontBoundingBoxDescent) / 2); };
+        for (var i = 0; i < node.length; i++) {
+          range.setStart(node, i); range.setEnd(node, i + 1);
+          var b = range.getClientRects()[0];
+          if (!b) continue;
+          if (top === null || b.top > top + 2) { put(); line = ""; top = b.top; low = b.bottom; left = b.left; }
+          line += node.data[i];
+        }
+        put();
+      }
       return c;
     }
 
@@ -246,7 +306,7 @@
             pose(frame, POSE[item.id]);
             await settle(frame.contentWindow);
           }
-          var pic = shrink(still(frame, MIDDLE[item.id])), blob = await webp(pic);
+          var pic = shrink(next[item.id] ? await stillNext(frame) : still(frame, MIDDLE[item.id])), blob = await webp(pic);
           item.errors = frame.contentWindow.__errors.slice();
           item.kb = blob.size / 1024;
           await save(item.id, blob);

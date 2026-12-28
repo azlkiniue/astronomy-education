@@ -80,6 +80,28 @@ window.UI = (function () {
     return f;
   }
 
+  // What a link to a sim as a whole opens: its Next-gen sim if there is one, otherwise its
+  // Original rebuild (docs/adr/0001-…). `sim` is an entry or a sim from catalog-data.js.
+  function simPage(sim) { return root() + (sim.next ? "next-sims/" : "sims/") + sim.ready + ".html"; }
+
+  // The switch between the versions of one sim. `here` is the one on this page: "rebuild" or
+  // "original". A Next-gen page draws its own (assets/js/next/page.js), with the same labels.
+  function versions(sim, here) {
+    var nav = document.createElement("nav");
+    nav.className = "versions";
+    nav.setAttribute("data-i18n-attr", "aria-label:version.label");
+    function add(name, href) {
+      var a = document.createElement("a");
+      a.setAttribute("data-i18n", "version." + name);
+      if (name === here) a.setAttribute("aria-current", "page"); else a.href = root() + href;
+      nav.appendChild(a);
+    }
+    if (sim.next) add("next", "next-sims/" + sim.ready + ".html");
+    if (sim.ready) add("rebuild", "sims/" + sim.ready + ".html");
+    add("original", "play.html?s=" + encodeURIComponent(sim.swf));
+    return nav;
+  }
+
   // Re-style the language switch buttons when language changes.
   window.addEventListener("langchange", function () {
     document.querySelectorAll(".lang-switch button").forEach(function (b) {
@@ -87,5 +109,5 @@ window.UI = (function () {
     });
   });
 
-  return { header: header, footer: footer, langSwitch: langSwitch, root: root };
+  return { header: header, footer: footer, langSwitch: langSwitch, root: root, simPage: simPage, versions: versions };
 })();

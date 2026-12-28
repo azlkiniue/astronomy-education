@@ -50,7 +50,10 @@ window.Sim = (function () {
     head.className = "sim-head";
     var h1 = document.createElement("h1");
     var lead = document.createElement("p");
-    head.appendChild(h1);
+    var top = el("div", "sim-top");
+    top.appendChild(h1);
+    if (entry) top.appendChild(UI.versions(entry, "rebuild"));
+    head.appendChild(top);
     head.appendChild(lead);
     main.appendChild(head);
     refreshers.push(function () {

@@ -41,12 +41,51 @@ test("the same places on the Moon are lit, wherever you look from", () => {
   }
 });
 
-test("the view shows the photograph from Earth only, and elsewhere a Moon that turns as the days pass", () => {
+test("the view shows one face from Earth, and elsewhere a Moon that turns as the days pass", () => {
   const shows = (from, day) => {
     const at = Next._.visit(sim, "en", Next.random(1)), { pic, log } = pen(Next, sim.second, 190, 190);
     at.set({ from, day }); sim.second.draw(pic, at.now);
     return log.find(x => x[0] === "lit").at(-1);
   };
-  for (const day of [0, 5, 12]) assert.equal(shows("earth", day), "near");
+  for (const day of [0, 5, 12]) assert.equal(shows("earth", day), 0);
   for (const from of ["sun", "space"]) assert.equal(new Set([0, 5, 12].map(day => shows(from, day).toFixed(3))).size, 3, from);
+});
+
+test("with the view hidden, nothing else on the page says how the Moon looks (S47)", () => {
+  const at = Next._.visit(sim, "en", Next.random(1)), says = () => [sim.why.asks(at.now), ...Object.values(sim.numbers).map(f => f(at.now))].join(" ");
+  at.set({ shown: false });
+  assert.deepEqual([sim.numbers.phase(at.now), sim.numbers.lit(at.now)], ["?", "?"]);
+  const now = says(); at.set({ day: 14 });
+  assert.equal(says().replace(/\d+(\.\d)?/g, "#"), now.replace(/\d+(\.\d)?/g, "#"));
+});
+
+test("Earth has the same side to the Sun at the same time on every day", () => {
+  // where the Sun stands over the turning Earth: once round in a day, wherever Earth is on its orbit
+  const over = day => { const { earthLight, earthSpin } = model.compute(on(day)); return -earthLight - earthSpin; };
+  for (const day of [1, 9, 200, 364]) assert.ok(apart(over(day), over(1)) < 1e-6, `day ${day}`);
+  assert.ok(apart(over(1.25), over(1) - Math.PI / 2) < 1e-6);
+});
+
+test("in \"Put it there\" the Moon goes by the eight phases, and otherwise anywhere", () => {
+  const at = Next._.visit(sim, "en", Next.random(5)), { moon: thing } = sim.main.things, drag = () => { const { earth, moon } = at.now.r; at.set(thing.drag(earth.x + (moon.x - earth.x) * 2 + 7, earth.y + (moon.y - earth.y) * 2 - 20, at.now)); return at.v.day / 3.5; };
+  at.set({ day: 4.4 });
+  assert.notEqual(drag() % 1, 0);
+  at.pose("put"); at.set({ day: 4.4 });
+  assert.equal(drag() % 1, 0);
+});
+
+test("\"What will you see?\" asks about all three places, and its wrong answers fit the case", () => {
+  const random = Next.random(3), seen = { earth: new Set(), sun: new Set(), space: new Set() }, deg = x => Math.round(Next.mod(x * DEG, 360));
+  for (let i = 0; i < 600; i++) {
+    const { set, answers } = sim.challenges.see.pose(random), v = on(set.day, { from: set.from, eyeX: set.eyeX, eyeY: set.eyeY }), r = model.compute(v), fromEarth = model.compute(on(set.day)).angle;
+    assert.equal(answers.length, 4);
+    for (const { is, right, idea } of answers) {
+      seen[set.from].add(idea);
+      if (right) assert.ok(apart(is, r.angle) < 1e-9);
+      if (idea === "earth") { assert.ok(apart(is, fromEarth) < 1e-9); assert.notEqual(set.from, "earth"); }
+      if (idea === "shadow") { assert.equal(r.phase, 4); assert.equal(deg(is), 180); }
+    }
+  }
+  assert.deepEqual([...seen.earth].map(String).sort(), ["above", "dark", "mirror", "shadow", "undefined"]);
+  assert.ok(seen.sun.has("earth") && seen.space.has("earth") && seen.space.has("mirror"));
 });

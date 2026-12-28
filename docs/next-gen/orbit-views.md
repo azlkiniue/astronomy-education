@@ -7,7 +7,7 @@ Decided on 2026-12-26 in [What is the Family pattern for the pilot's family?](ht
 ## How to read it
 
 - The requirements are numbered V1, V2 and so on, for a Brief or a review to cite. A number is never reused.
-- They add to the standard's S1 to S46 and waive none of them. A sim is let off one the same way, through its Brief.
+- They add to the standard's S1 to S47 and waive none of them. A sim is let off one the same way, through its Brief.
 - The second checker checks all of them by eye.
 - The [last table](#the-19-sims) says what each sim gets.
 
@@ -45,7 +45,7 @@ This is the first Family pattern. The other eight can use the same headings: wor
   - The Sun is where it is drawn. The planet sims do this.
 
   The pilot's Original does both: the first from Earth, the second from space.
-- **V16.** Every sim that shows the Moon as it looks from Earth shows the same photograph: the face we really see, with north up. Pictures of the Moon from other places are turned to match it.
+- **V16.** Every sim that shows the Moon as it looks from Earth shows the same face: the one we really see, with north up. It is drawn from one map of the whole Moon, and from other places that map is turned.
   - The pilot's Original breaks this. Its photograph from Earth shows a face we never see straight on, and its pictures from the Sun and from space are turned to go with that one. From space they also turn the wrong way: on day 0 the eye sees the far side where the near side should be. The pilot's Brief records both corrections.
   - From anywhere but Earth the surface turns, because the Moon always keeps the same face to Earth. The model works out how far, and the drawing takes that number (`moon` of `Next.draw.lit` in [`next.d.ts`](../../assets/js/next/next.d.ts)).
 - **V17.** In those sims the help says that the Moon can look tilted or lying on its side, as it often does from Indonesia.
@@ -59,7 +59,7 @@ This is the first Family pattern. The other eight can use the same headings: wor
 - **V20.** Seven of the eight sims that show a phase get this Why view. Moon Bisector Demo goes without, because its Original already shows the same thing. The other 11 sims get no Why view from this pattern.
 - **V21.** It shows the body enlarged, from above. One half is lit by the Sun, a pink edge marks the half that faces the learner, and the half turned away is faded. So the only bright part is what the learner sees.
 - **V22.** Its light comes from the direction that was used for the disc beside it (V15), so the bright part and the disc always agree.
-- **V23.** Its question names what is on show: "Why a crescent?", "Why half?", "Why full?"
+- **V23.** Its question names what is on show: "Why a crescent?", "Why half?", "Why full?" While the learner has hidden the view, it doesn't (S47): "How can you work it out?"
 
 If three signs at once turn out to be too much, the dashed line across the body is the first to go.
 
@@ -69,7 +69,7 @@ Challenges stay optional.
 
 - **V24.** Two kinds suit the 11 sims with a view from somewhere:
   - **What will you see?** The view is hidden, and the learner picks it from four pictures.
-  - **Put it there.** The learner moves a body until the view is the one asked for, such as "Move the Moon so that Earth sees a first quarter."
+  - **Put it there.** The learner moves a body until the view is the one asked for, such as "Move the Moon so that Earth sees a first quarter." The body then goes in steps that a finger on a phone can hit. In the pilot the Moon stops at the eight phases, because the 12 hours on each side in which a phase is named are too narrow.
 - **V25.** The wrong pictures come from Wrong ideas (S24). Two that fit the phase sims are the mirror image, and the body half lit, as it is drawn from above.
 - **V26.** The other eight sims have a Challenge only if their Brief finds a good one.
 
@@ -102,7 +102,7 @@ The pilot has both kinds, so that S21 to S25 are tested on a sim other than `gra
 
 [What is the batch roster and order?](https://github.com/azlkiniue/astronomy-education/issues/13) decides which sim comes first.
 
-The two photographs that show the right face of the Moon, in Lunar Phase Simulator and Lunar Phase Quizzer, are only 228 px wide. That is too small for a laptop's screen. The pilot looks for a larger one that may be shipped with the site. The 59 pictures of the turned Moon, from the pilot's Original, are smaller still: 150 px. A map of the whole Moon would replace them, and the Moon would then turn smoothly.
+The two photographs that show the right face of the Moon, in Lunar Phase Simulator and Lunar Phase Quizzer, are only 228 px wide. That is too small for a laptop's screen. They aren't used. The 59 pictures of the turned Moon, from the pilot's Original, are smaller still: 150 px. So the pilot replaced them all with one map of the whole Moon, from NASA's Scientific Visualization Studio. `lit.js` wraps it round a ball, so the Moon turns smoothly. The map is 1536 px wide in `moon-map.js` (138 KB), written into a script because a page opened from disk can't read the points of an image file.
 
 ## The 19 sims
 

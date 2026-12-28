@@ -64,7 +64,7 @@
       }).join("") + '</ul><div class="merges-grid">';
     ids.forEach(function (id) {
       var list = groups[id].slice().sort(function (a, b) { return (a.it.dup ? 1 : 0) - (b.it.dup ? 1 : 0); });
-      html += '<div class="merge"><a class="merge-sim" href="sims/' + id + '.html">' + esc(sims[id].title[lang()]) + "</a><ul>" +
+      html += '<div class="merge"><a class="merge-sim" href="' + UI.simPage(sims[id]) + '">' + esc(sims[id].title[lang()]) + "</a><ul>" +
         list.map(function (e) {
           var swf = e.it.swf.replace(/^originals\//, "");
           return "<li><span>" + esc(e.it.title[lang()]) + (e.it.dup ? " " + dupTag(e.it.dup) : "") + "</span>" +
@@ -169,8 +169,8 @@
   function card(sim) {
     var el = document.createElement("a");
     el.className = "card";
-    el.href = "sims/" + sim.ready + ".html";
-    // a still of the rebuilt sim itself (made by tools/build-thumbs.js); the topic sketch
+    el.href = UI.simPage(sim);
+    // a still of the version it opens (made by tools/build-thumbs.js); the topic sketch
     // underneath shows if it is missing
     var thumb = '<div class="thumb">' + thumbFor(sim.topic) +
       '<img src="assets/img/thumbs/' + esc(sim.ready) + '.webp" loading="lazy" alt="" onerror="this.remove()">' +

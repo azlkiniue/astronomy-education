@@ -9,6 +9,7 @@
      • a deduplicated, topic-grouped list for the home page
      • Indonesian title translations + topic/module names (descriptions stay EN)
      • the mapping from original animations to our rebuilt simulations
+     • which of those have a Next-gen sim too: the ones with a next-sims/<id>.html
 
    Run:  node tools/build-catalog.js
    =========================================================================== */
@@ -281,6 +282,8 @@ const READY_HREF = {
 };
 
 /* ---- 4. assemble entries ---- */
+// true, or left out of the data altogether
+function hasNext(id) { return id && fs.existsSync(path.join(ROOT, "next-sims", id + ".html")) ? true : undefined; }
 function slugOf(href) { return path.basename(href, ".html"); }
 function topicFor(moduleTitle, slug, title) {
   if (SLUG_TOPIC[slug.toLowerCase()]) return SLUG_TOPIC[slug.toLowerCase()];
@@ -303,11 +306,12 @@ const outSections = sections.map(function (sec) {
           const slug = slugOf(it.href);
           copyAssets(it.href);
           const a = assetsFor(it.href);
+          const ready = READY_HREF[it.href] || READY[slug.toLowerCase()] || null;
           return {
             srcId: it.id, slug: slug, href: it.href, preview: a.preview, swf: a.swf,
             title: { en: data.title, id: TITLE_ID[data.title] || data.title },
             desc: data.desc,
-            ready: READY_HREF[it.href] || READY[slug.toLowerCase()] || null,
+            ready: ready, next: hasNext(ready),
             topic: topicFor(mod.title, slug, data.title)
           };
         })
@@ -376,7 +380,7 @@ const data = {
     return { id: t[0], title: { en: t[1], id: t[2] }, desc: { en: t[3], id: t[4] } };
   }),
   sims: sims.map(function (s) {
-    return { slug: s.slug, topic: s.topic, ready: s.ready, title: s.title, desc: s.desc,
+    return { slug: s.slug, topic: s.topic, ready: s.ready, next: hasNext(s.ready), title: s.title, desc: s.desc,
       preview: s.preview, swf: s.swf, href: s.href };
   }),
   sections: outSections
@@ -391,7 +395,7 @@ fs.writeFileSync(OUT, banner + "window.ANIM = " + JSON.stringify(data, null, 1) 
 const total = outSections.reduce((a, s) => a + s.modules.reduce((b, m) => b + m.items.length, 0), 0);
 const ready = sims.filter((s) => s.ready).length;
 console.log("entries (faithful):", total);
-console.log("unique sims (topic browse):", sims.length, "| ready:", ready);
+console.log("unique sims (topic browse):", sims.length, "| ready:", ready, "| Next-gen:", sims.filter((s) => hasNext(s.ready)).length);
 const dups = { file: 0, copy: 0, build: 0 };
 sims.forEach((s) => s.entries.forEach((it) => { if (it.dup) dups[it.dup]++; }));
 console.log("repeated entries:", dups.file + dups.copy + dups.build, "in", sims.filter((s) => s.count > 1).length,

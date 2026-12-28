@@ -5,8 +5,7 @@
    =========================================================================== */
 I18N.add({
   en: {
-    "play.note": "This is the original Flash animation, running in your browser through the Ruffle emulator — no plugin needed. A modern rebuild may follow.",
-    "play.rebuilt": "Open the rebuilt interactive →",
+    "play.note": "This is the original Flash animation, running in your browser through the Ruffle emulator — no plugin needed.",
     "play.loading": "Loading the original animation…",
     "play.failed": "Couldn't start the Ruffle player. It needs an internet connection the first time it loads.",
     "play.original": "Original Flash animation",
@@ -14,11 +13,10 @@ I18N.add({
     "play.paused": "Paused while you're away \u2014 it picks up again when you come back"
   },
   id: {
-    "play.note": "Ini animasi Flash asli, berjalan di peramban Anda melalui emulator Ruffle — tanpa plugin. Versi modern mungkin menyusul.",
-    "play.rebuilt": "Buka interaktif yang dibangun ulang →",
-    "play.loading": "Memuat animasi asli…",
+    "play.note": "Ini animasi Flash versi awal, berjalan di peramban Anda melalui emulator Ruffle — tanpa plugin.",
+    "play.loading": "Memuat animasi versi awal…",
     "play.failed": "Tidak dapat memulai pemutar Ruffle. Diperlukan koneksi internet saat pertama kali dimuat.",
-    "play.original": "Animasi Flash asli",
+    "play.original": "Animasi Flash versi awal",
     "play.notfound": "Animasi tidak ditemukan.",
     "play.paused": "Dijeda selama Anda di tempat lain \u2014 berlanjut saat Anda kembali"
   }
@@ -66,7 +64,11 @@ I18N.add({
 
     var h1 = document.createElement("h1");
     var lead = document.createElement("p");
-    head.appendChild(h1); head.appendChild(lead);
+    var top = document.createElement("div");
+    top.className = "sim-top";
+    top.appendChild(h1);
+    top.appendChild(UI.versions(item, "original"));
+    head.appendChild(top); head.appendChild(lead);
     var refresh = function () {
       h1.textContent = item.title[I18N.getLang()];
       document.title = h1.textContent + " \u2014 " + I18N.t("play.original") + " \u2014 " + I18N.t("site.title");
@@ -74,19 +76,6 @@ I18N.add({
     lead.textContent = item.desc || "";
     refresh();
     window.addEventListener("langchange", refresh);
-
-    // actions
-    var actions = document.createElement("div");
-    actions.className = "btn-row";
-    actions.style.margin = "4px 0 16px";
-    if (item.ready) {
-      var a = document.createElement("a");
-      a.className = "btn primary";
-      a.href = "sims/" + item.ready + ".html";
-      a.setAttribute("data-i18n", "play.rebuilt");
-      actions.appendChild(a);
-    }
-    main.appendChild(actions);
 
     var note = document.createElement("p");
     note.className = "category-desc";

@@ -35,7 +35,7 @@
     if (!image) {
       photos.set(path, image = new Image());
       image.onload = () => redraws.forEach(f => f());
-      image.src = root + path;
+      image.src = path.startsWith("data:") ? path : root + path;
     }
     return image.complete && image.naturalWidth ? image : null;
   }
@@ -59,7 +59,7 @@
 
     /** Where the sim's own units are in px. @type {ReturnType<typeof fit>} */
     let area = null;
-    let held = "", drawn = 0, time = 0;
+    let held = "", drawn = 0, time = 0, holding = { id: -1, letGo() {} };
     /** @type {Map<string, Placed>} */ let placed = new Map();
 
     /* ---------- the HTML over the canvas: made once, then moved ---------- */
@@ -305,7 +305,9 @@
       over.style.cursor = !n ? "" : n.is.drag ? "grab" : "pointer";
     });
     over.addEventListener("pointerdown", e => {
-      if (held || e.button || onButton(e)) return;
+      if (e.button || onButton(e)) return;
+      if (held && e.pointerId === holding.id) holding.letGo();        // the same finger is down again, so its "up" got lost
+      if (held) return;
       const n = nearest(...here(e));
       if (!n) return;
       e.preventDefault();
@@ -321,20 +323,23 @@
       };
       /** @param {PointerEvent} e */
       const move = e => { if (e.pointerId === id) drag(e); };
+      const ends = /** @type {const} */ (["pointerup", "pointercancel", "lostpointercapture"]);
+      const letGo = () => {
+        over.removeEventListener("pointermove", move);
+        for (const k of ends) over.removeEventListener(k, end);
+        held = ""; over.style.cursor = "";
+        if (is.drag) host.held(false);
+      };
       /** @param {PointerEvent} e */
       const end = e => {
         if (e.pointerId !== id) return;
-        over.removeEventListener("pointermove", move);
-        over.removeEventListener("pointerup", end);
-        over.removeEventListener("pointercancel", end);
-        held = ""; over.style.cursor = "";
-        if (is.drag) host.held(false);
+        letGo();
         if (!moved && is.opens && e.type === "pointerup") host.open(is.opens, areas.get(name) ?? over);
       };
       const id = e.pointerId;
       over.addEventListener("pointermove", move);
-      over.addEventListener("pointerup", end);
-      over.addEventListener("pointercancel", end);
+      for (const k of ends) over.addEventListener(k, end);
+      holding = { id, letGo };
       if (is.drag) { held = name; over.style.cursor = "grabbing"; host.held(true); }
       if (n.jump) drag(e);
     });

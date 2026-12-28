@@ -15,6 +15,7 @@ Decided in [How do we prove nothing from the Original was lost?](https://github.
 ## Consequences
 
 - A rebuild that differs from its Original on an Inventory item is fixed before its Next-gen sim is checked. That is the one change ADR 0001 allows.
+- Where the Original itself is wrong, the rebuild keeps the mistake and the Next-gen sim corrects it. The Brief lists the correction, and the run takes it off before comparing. Added on 2026-12-28, after the [pilot](https://github.com/azlkiniue/astronomy-education/issues/12).
 - A test hook goes into a rebuild only for a value that is only drawn, or for a data table.
 - Every Next-gen model must be callable by a test without its page. The run stays in CI for good, so a later edit can't drift from the Original.
 - The method was tried before it was chosen: a throwaway harness in Node built and drew 95 of the 104 rebuilds unchanged on the first try. The other 9 failed on gaps in the fake page, not in the rebuilds.
