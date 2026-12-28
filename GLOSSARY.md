@@ -46,6 +46,10 @@ _Avoid_: guidelines, style guide, playbook
 The part of the Next-gen standard that holds for one Family. It adds to the universal part and never waives any of it.
 _Avoid_: template, family standard
 
+**Batch**:
+A group of 4 to 10 Sims, nearly always from one Family, whose Next-gen sims are built together and go live together. It is complete only when all of them are.
+_Avoid_: wave, milestone, sprint
+
 **Main picture**:
 The view someone who knows an Original would recognise it by: its central scene or, for a bare calculator, its equation with the numbers written in.
 _Avoid_: main view, hero, stage

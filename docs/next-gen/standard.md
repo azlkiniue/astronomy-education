@@ -117,10 +117,11 @@ This part says what every sim has. A Family pattern says which and how, for its 
 | Family | Pattern |
 |---|---|
 | Orbit views | [`orbit-views.md`](orbit-views.md), from [What is the Family pattern for the pilot's family?](https://github.com/azlkiniue/astronomy-education/issues/14) |
-| the other eight | not written yet |
+| the other eight | not written yet; [the batches](batches.md) say when each is needed, and link to its ticket |
 
 ## Settled elsewhere
 
+- Which sims are built together, and in what order: [`batches.md`](batches.md), from [What is the batch roster and order?](https://github.com/azlkiniue/astronomy-education/issues/13)
 - What a sim must keep from its Original, and how that is proved: the Inventory check, in [ADR 0002](../adr/0002-inventory-from-the-original-model-run-against-the-frozen-rebuild.md).
 - Where a Next-gen sim lives and how it sits beside the other versions: [ADR 0001](../adr/0001-next-gen-sims-beside-frozen-original-rebuilds.md).
 - The shared look, the palette and the page layout: [`look.md`](look.md), from [What does a Next-gen sim page look like?](https://github.com/azlkiniue/astronomy-education/issues/10)

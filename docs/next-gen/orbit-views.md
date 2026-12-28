@@ -100,7 +100,7 @@ The pilot has both kinds, so that S21 to S25 are tested on a sim other than `gra
 | A strip of sky with the zodiac | the first sim that needs it | `configurationssimulator`, `ptolemaic` |
 | The path behind a body | the first sim that needs it | `ca_extrasolarplanets_starwobble`, `marsorbit`, `pathtracer`, `ptolemaic` |
 
-[What is the batch roster and order?](https://github.com/azlkiniue/astronomy-education/issues/13) decides which sim comes first.
+Which sim makes each one, and in which batch, is in [the batches](batches.md): `ptolemaic` makes the planet, the strip and the path, and `basketball` the sunlight arrows.
 
 The two photographs that show the right face of the Moon, in Lunar Phase Simulator and Lunar Phase Quizzer, are only 228 px wide. That is too small for a laptop's screen. They aren't used. The 59 pictures of the turned Moon, from the pilot's Original, are smaller still: 150 px. So the pilot replaced them all with one map of the whole Moon, from NASA's Scientific Visualization Studio. `lit.js` wraps it round a ball, so the Moon turns smoothly. The map is 1536 px wide in `moon-map.js` (138 KB), written into a script because a page opened from disk can't read the points of an image file.
 
