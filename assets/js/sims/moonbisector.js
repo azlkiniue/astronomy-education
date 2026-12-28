@@ -20,6 +20,7 @@ Sim.create({
   strings: {
     en: {
       "mb.steps": "Phase determination steps",
+      "mb.shadow": "Shadow creation", "mb.determine": "Phase determination",
       "mb.s1": "Step 1 — show Sun direction", "mb.s2": "Step 2 — show Sun bisectors",
       "mb.s3": "Step 3 — show shadows", "mb.s4": "Step 4 — show Earth–Moon line",
       "mb.s5": "Step 5 — show Earth–Moon bisectors", "mb.s6": "Step 6 — determine Moon's phase",
@@ -37,6 +38,7 @@ Sim.create({
     },
     id: {
       "mb.steps": "Langkah penentuan fase",
+      "mb.shadow": "Pembentukan bayangan", "mb.determine": "Penentuan fase",
       "mb.s1": "Langkah 1 — tampilkan arah Matahari", "mb.s2": "Langkah 2 — tampilkan bidang bagi Matahari",
       "mb.s3": "Langkah 3 — tampilkan bayangan", "mb.s4": "Langkah 4 — tampilkan garis Bumi–Bulan",
       "mb.s5": "Langkah 5 — tampilkan bidang bagi Bumi–Bulan", "mb.s6": "Langkah 6 — tentukan fase Bulan",
@@ -162,6 +164,9 @@ Sim.create({
       var angles = [0, Math.PI / 2, Math.PI, 3 * Math.PI / 2];
       if (phi !== 0) angles.push(split, mod(split + Math.PI, TAU));
       angles.sort(function (p, q) { return p - q; });
+      angles = angles.filter(function (a, i) {   // (a crossing right on a quadrant would leave an empty piece,
+        return a < TAU - 1e-6 && (i === 0 || a - angles[i - 1] > 1e-6);   // which reads as a whole circle)
+      });
 
       /* in-plane (px, pz) -> screen, and the square's half-width */
       var a0 = T[0] * ca - T[1] * sa, a2 = T[2];
@@ -187,7 +192,7 @@ Sim.create({
           var a = u + arc * j / n;
           path.push(toScreen(g.r * Math.cos(a), g.r * Math.sin(a)));
         }
-        var pv = edge(v), pu = edge(u);
+        var pv = edge(v), pu = edge(u), onArc = path.length;
         path.push(toScreen(pv[0], pv[1]));
         var kv = Math.floor((v + Math.PI / 4) / (Math.PI / 2)) % 4;
         var ku = Math.floor((u + Math.PI / 4) / (Math.PI / 2)) % 4;
@@ -198,16 +203,18 @@ Sim.create({
         }
         path.push(toScreen(pu[0], pu[1]));
         out.push({ z: g.sz + g.r * (a6 * Math.cos(mid) + a8 * Math.sin(mid)),
-          draw: fillPath(path, colour, fillA, lineA) });
+          draw: fillPath(path, onArc, colour, fillA, lineA) });
       }
     }
-    function fillPath(path, colour, fillA, lineA) {
+    function fillPath(path, onArc, colour, fillA, lineA) {
+      function run(ctx, from, to) {
+        ctx.moveTo(path[from][0], path[from][1]);
+        for (var i = from + 1; i < to; i++) ctx.lineTo(path[i][0], path[i][1]);
+      }
       return function (ctx) {
-        ctx.beginPath();
-        ctx.moveTo(path[0][0], path[0][1]);
-        for (var i = 1; i < path.length; i++) ctx.lineTo(path[i][0], path[i][1]);
-        ctx.closePath();
+        ctx.beginPath(); run(ctx, 0, path.length); ctx.closePath();
         ctx.globalAlpha = fillA; ctx.fillStyle = colour; ctx.fill();
+        ctx.beginPath(); run(ctx, 0, onArc); run(ctx, onArc, path.length);   // (no line along the cuts between the pieces)
         ctx.globalAlpha = lineA; ctx.strokeStyle = colour; ctx.lineWidth = 1; ctx.stroke();
         ctx.globalAlpha = 1;
       };
@@ -263,17 +270,18 @@ Sim.create({
         }
         ctx.globalAlpha = alpha;
       }
-      if (step[2]) nightCap(ctx, R);
+      if (step[2]) nightCap(ctx, R, mirror);
       ctx.restore();
     }
 
     /* Globe.updateShading: the night side, bounded by the terminator ellipse the
-       Sun-perpendicular great circle projects to.                              */
-    function nightCap(ctx, R) {
+       Sun-perpendicular great circle projects to. The far side, seen from behind,
+       has the Sun at the same place on the screen but at the opposite depth.   */
+    function nightCap(ctx, R, mirror) {
       var su = pr(Math.cos(sunAngle * RAD), Math.sin(sunAngle * RAD), 0);
       var len = Math.sqrt(su.x * su.x + su.y * su.y + su.z * su.z);
       if (!len) return;
-      var ux = su.x / len, uy = su.y / len, uz = su.z / len;
+      var ux = su.x / len, uy = su.y / len, uz = (mirror ? -1 : 1) * su.z / len;
       var h = Math.sqrt(ux * ux + uy * uy);
       var prev = ctx.globalAlpha;
       ctx.globalAlpha = prev * contrast;
@@ -295,8 +303,8 @@ Sim.create({
       }
       for (i = 0; i <= N; i++) {                 // home along the terminator ellipse
         a = Math.PI * i / N;
-        X = nx * Math.cos(a) + dx * uz * Math.sin(a);
-        Y = ny * Math.cos(a) + dy * uz * Math.sin(a);
+        X = nx * Math.cos(a) - dx * uz * Math.sin(a);
+        Y = ny * Math.cos(a) - dy * uz * Math.sin(a);
         ctx.lineTo(R * X, R * Y);
       }
       ctx.closePath();
@@ -305,45 +313,34 @@ Sim.create({
     }
 
     /* ------------------------------------------------- the flat orbital plane */
-    /* MBDOrbitalPlane, drawn straight in world z = 0: the orbit, the Earth–Moon
-       line at 0.41 .. 1.99 radii, and a "sun" arrow off each body.            */
+    /* MBDOrbitalPlane, a flat drawing lying in world z = 0: the orbit, open round the
+       Moon with an arrowhead just behind it, the Earth–Moon line at 0.41 .. 1.99, and
+       a "sun" arrow off each body. PlaneRotator turns and squashes the drawing as a
+       whole, line widths too, so seen edge-on it is gone.                         */
+    function layFlat(ctx) {                      // then (100 y, 100 x) in the world is (x, y) here
+      var cth = Math.cos(theta * RAD), sth = Math.sin(theta * RAD);
+      var sph = Math.sin(Math.max(-90, Math.min(90, phi)) * RAD);
+      ctx.transform(cth, sph * sth, -sth, sph * cth, C.x, C.y);
+    }
     function drawOrbitPlane(ctx, b) {
       var m = moonAngle * RAD, s = sunAngle * RAD;
       var cm = Math.cos(m), sm = Math.sin(m), csu = Math.cos(s), ssu = Math.sin(s);
       ctx.save();
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = "rgba(255,255,255,0.55)";
-      ctx.beginPath();
-      for (var i = 0; i <= 180; i++) {
-        var a = TAU * i / 180, p = pr(MOON_DIST * Math.cos(a), MOON_DIST * Math.sin(a), 0);
-        if (i === 0) ctx.moveTo(C.x + p.x, C.y + p.y); else ctx.lineTo(C.x + p.x, C.y + p.y);
-      }
-      ctx.stroke();
-      arrowhead(ctx, moonAngle - 40);            // the direction-of-travel tick
+      layFlat(ctx);
       if (step[3]) {
         ctx.strokeStyle = "rgba(0,160,255,0.6)"; ctx.lineWidth = 2;
-        var p1 = pr(0.41 * cm, 0.41 * sm, 0), p2 = pr(1.99 * cm, 1.99 * sm, 0);
-        ctx.beginPath();
-        ctx.moveTo(C.x + p1.x, C.y + p1.y); ctx.lineTo(C.x + p2.x, C.y + p2.y);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(41 * sm, 41 * cm); ctx.lineTo(199 * sm, 199 * cm); ctx.stroke();
       }
+      ctx.rotate((83 - moonAngle) * RAD);        // orbit.rotation
+      ctx.strokeStyle = ctx.fillStyle = "#cccccc"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(0, 0, SCALE * MOON_DIST, 29 * RAD, -14.7 * RAD); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(194.85, 111.75); ctx.lineTo(195.9, 101.85);
+      ctx.lineTo(188.25, 108.15); ctx.lineTo(192.8, 107.45); ctx.closePath(); ctx.fill();
+      ctx.restore();
       if (step[0]) {
         sunArrow(ctx, 0.64 * csu, 0.64 * ssu, csu, ssu);
         sunArrow(ctx, MOON_DIST * cm + 0.32 * csu, MOON_DIST * sm + 0.32 * ssu, csu, ssu);
       }
-      ctx.restore();
-    }
-    function arrowhead(ctx, deg) {
-      var a = deg * RAD, back = a - 6 * RAD;
-      var tip = pr(MOON_DIST * Math.cos(a), MOON_DIST * Math.sin(a), 0);
-      var tl = pr(MOON_DIST * 1.05 * Math.cos(back), MOON_DIST * 1.05 * Math.sin(back), 0);
-      var tr = pr(MOON_DIST * 0.95 * Math.cos(back), MOON_DIST * 0.95 * Math.sin(back), 0);
-      ctx.beginPath();
-      ctx.moveTo(C.x + tip.x, C.y + tip.y);
-      ctx.lineTo(C.x + tl.x, C.y + tl.y);
-      ctx.moveTo(C.x + tip.x, C.y + tip.y);
-      ctx.lineTo(C.x + tr.x, C.y + tr.y);
-      ctx.stroke();
     }
     /* a flat arrow lying in the orbital plane, so it squashes with the plane */
     function sunArrow(ctx, wx, wy, ux, uy) {
@@ -360,10 +357,8 @@ Sim.create({
       /* the label rides the plane clip, so it turns with the view and flattens to
          nothing as the plane goes edge-on — PlaneRotator's rotation + scaleY */
       var lx = wx + ux * L * 0.55 + vx * 0.26, lyw = wy + uy * L * 0.55 + vy * 0.26;
-      var cth = Math.cos(theta * RAD), sth = Math.sin(theta * RAD);
-      var sph = Math.sin(Math.max(-90, Math.min(90, phi)) * RAD);
       ctx.save();
-      ctx.transform(cth, sph * sth, -sth, sph * cth, C.x, C.y);
+      layFlat(ctx);
       ctx.fillStyle = COL_SUN;
       ctx.font = "bold 12px " + FONT;
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
@@ -409,29 +404,34 @@ Sim.create({
 
     /* ------------------------------------------------------------- the controls */
     S.group("mb.steps");
-    var stepCtl = [];
+    var btnHide = S.button({ labelKey: "mb.hideAll", on: function () { setAll(false); } });
+    var btnShow = S.button({ labelKey: "mb.showAll", primary: true, on: function () { setAll(true); } });
+    var stepCtl = [], contrastCtl;
+    function heading(labelKey) {
+      S.group(labelKey).style.cssText = "color:var(--text);text-transform:none;letter-spacing:0;font-size:.86rem";
+    }
     ["mb.s1", "mb.s2", "mb.s3", "mb.s4", "mb.s5", "mb.s6"].forEach(function (k, i) {
+      if (i === 0) heading("mb.shadow");
+      if (i === 3) heading("mb.determine");
       stepCtl.push(S.toggle({ labelKey: k, value: false, on: function (v) {
         step[i] = v; syncStepButtons(); refresh();
       } }));
+      if (i === 2) contrastCtl = S.slider({ labelKey: "mb.contrast", min: 0.5, max: 0.85, value: 0.65,
+        step: 0.01, format: function (v) { return Math.round(v * 100) + "%"; },
+        on: function (v) { contrast = v; } });
     });
-    var btnHide = S.button({ labelKey: "mb.hideAll", on: function () { setAll(false); } });
-    var btnShow = S.button({ labelKey: "mb.showAll", primary: true, on: function () { setAll(true); } });
-    var contrastCtl = S.slider({ labelKey: "mb.contrast", min: 0.5, max: 0.85, value: 0.65,
-      step: 0.01, format: function (v) { return Math.round(v * 100) + "%"; },
-      on: function (v) { contrast = v; } });
 
     S.group("mb.pos");
-    var sunCtl = S.slider({ labelKey: "mb.sun", min: 0, max: 360, value: 270, step: 1,
+    var sunCtl = S.slider({ labelKey: "mb.sun", min: 0, max: 360, cyclic: true, value: 270, step: 1,
       unit: "°", on: function (v) { sunAngle = v; refresh(); } });
-    var moonCtl = S.slider({ labelKey: "mb.moon", min: 0, max: 360, value: 180, step: 1,
+    var moonCtl = S.slider({ labelKey: "mb.moon", min: 0, max: 360, cyclic: true, value: 180, step: 1,
       unit: "°", on: function (v) { moonAngle = v; refresh(); } });
 
     S.group("mb.persp");
     S.button({ labelKey: "mb.earth", on: function () { slewTo(180 + moonAngle, 0); } });
     S.button({ labelKey: "mb.over", on: function () { slewTo(90 + sunAngle, 90); } });
     var driving = false;                         // true while a slew moves the sliders
-    var thetaCtl = S.slider({ labelKey: "mb.lr", min: 0, max: 360, value: 0, step: 1,
+    var thetaCtl = S.slider({ labelKey: "mb.lr", min: 0, max: 360, cyclic: true, value: 0, step: 1,
       unit: "°", on: function (v) { if (!driving) slew = null; theta = v; } });
     var phiCtl = S.slider({ labelKey: "mb.ud", min: -90, max: 90, value: 90, step: 1,
       unit: "°", on: function (v) { if (!driving) slew = null; phi = v; } });
@@ -458,8 +458,7 @@ Sim.create({
       setAll(false);
       sunCtl.set(270); moonCtl.set(180);
       thetaCtl.set(0); phiCtl.set(90);
-      contrastCtl.set(0.65);
-      slew = null;
+      slew = null;                               // (the shadow contrast stays, as in the Original)
       refresh();
     }
     function slewTo(th, ph) {
