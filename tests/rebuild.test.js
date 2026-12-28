@@ -67,8 +67,8 @@ test("variableStarPhotometryAnalyzer: its frames are made as soon as it is loade
 test("flux-inverse-square: two lamps have the same labels, and each has its own controls", () => {
   const old = rebuild("flux-inverse-square"), { controls } = old, was = old.readouts();
   assert.deepEqual(["is.power", "is.dist", "is.power 2", "is.dist 2"].filter(name => !(name in controls)), []);
-  old.set("is.power", 200);
-  assert.deepEqual([controls["is.power"].value(), controls["is.power 2"].value()], [200, controls["is.power 2"].start]);
+  old.set("is.power", 100);                                                                  // a list of six bulbs, as in the Original
+  assert.deepEqual([controls["is.power"].value(), controls["is.power 2"].value()].map(Number), [100, controls["is.power 2"].start]);
   assert.notDeepEqual(old.readouts(), was);
 });
 
