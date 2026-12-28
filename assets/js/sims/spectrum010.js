@@ -10,6 +10,10 @@
    luminosity class only sets how wide the lines are drawn — 1 px for I, 2 for III,
    3 for V — because pressure broadening is what tells a dwarf from a supergiant.
 
+   A gas seen by itself shows all its lines at full strength; only against a star do
+   they fade with its type. So the star's class and type can be set for an absorption
+   spectrum alone, and the elements for the two that have lines.
+
    The SWF opens on a continuous spectrum, class V, spectral type 42 (G2), with
    every element switched off.                                                 */
 Sim.create({
@@ -27,7 +31,7 @@ Sim.create({
       "sx.reset": "Reset",
       "sx.rType": "spectral type", "sx.rTemp": "temperature", "sx.rWidth": "line width",
       "sx.rShown": "elements shown",
-      "sx.strength": "Line strength at this spectral type",
+      "sx.strength": "Line strength at this spectral type", "sx.strengthGas": "Line strength",
       "sx.wave": "Wavelength (nm)", "sx.none": "none",
       "sx.hint": "Switch to absorption, then bring the elements in one at a time. Slide the spectral type from O to M and watch each family rise and fade — that pattern is how a star's temperature is read off its spectrum."
     },
@@ -42,7 +46,7 @@ Sim.create({
       "sx.reset": "Atur ulang",
       "sx.rType": "tipe spektrum", "sx.rTemp": "temperatur", "sx.rWidth": "lebar garis",
       "sx.rShown": "unsur ditampilkan",
-      "sx.strength": "Kekuatan garis pada tipe spektrum ini",
+      "sx.strength": "Kekuatan garis pada tipe spektrum ini", "sx.strengthGas": "Kekuatan garis",
       "sx.wave": "Panjang gelombang (nm)", "sx.none": "tidak ada",
       "sx.hint": "Beralihlah ke serapan, lalu munculkan unsur satu per satu. Geser tipe spektrum dari O ke M dan amati setiap keluarga menguat lalu memudar — pola itulah cara temperatur sebuah bintang dibaca dari spektrumnya."
     }
@@ -58,11 +62,13 @@ Sim.create({
   build: function (S) {
     var FONT = "Verdana, Geneva, sans-serif";
     var MONO = "ui-monospace, 'SF Mono', Menlo, Consolas, monospace";
-    var LAM0 = 380, LAM1 = 720;
+    var LAM0 = 395, LAM1 = 705;
     var STRIP = { x: 24, y: 46, w: 600, h: 96 };
     var BARS = { x: 24, y: 190, w: 600 };
 
-    /* createArrays: the six families and their wavelengths, in nm */
+    /* createArrays: the six families and their wavelengths, in nm. Two of them lie
+       just off the strip (393.3 and 706.5); the SWF draws those at 400 and 700,
+       where there is no such line, so here they stay out of sight.             */
     var FAMILIES = [
       { key: "iHe", label: "sx.iHe", colour: "#e89a20", lines: [433.9, 454.2, 468.6] },
       { key: "He", label: "sx.He", colour: "#2a7fd4", lines: [402.6, 438.8, 447.1, 706.5] },
@@ -88,32 +94,39 @@ Sim.create({
         mol: i < 50 ? 0 : Math.floor(5.26 * i - 263.16)
       };
     }
-    /* the NAAP HR component's spectral type -> log temperature fit, the same one
-       the Spectroscopic Parallax simulator uses (G2 reads 5840 K)            */
-    var logTempFromType = (function (segs) {
-      return function (x) {
-        for (var i = 0; i < segs.length; i++) {
-          var s = segs[i];
-          if (s[0] === null || x < s[0]) return s[1] + x * (s[2] + x * (s[3] + x * s[4]));
-        }
-        return NaN;
-      };
-    })([[8.5167, 4.7009, -0.01, 3.92e-05, -0.00014247],
-      [16.1, 4.4348, 0.08374, -0.010967, 0.000288299],
-      [23.2167, 6.0516, -0.21754, 0.007746, -9.9133e-05],
-      [34.1833, 5.0538, -0.08861, 0.0021924, -1.9396e-05],
-      [50.5108, 4.7553, -0.06241, 0.0014259, -1.1922e-05],
-      [57.9775, 1.1584, 0.15122, -0.0028034, 1.5988e-05],
-      [64.3942, 26.4612, -1.15805, 0.019779, -0.000113846],
-      [null, -115.7858, 5.46896, -0.0831343, 0.000418879]]);
+    var FULL = { iHe: 100, He: 100, H: 100, iMet: 100, met: 100, mol: 100 };
+    var NONE = { iHe: 0, He: 0, H: 0, iMet: 0, met: 0, mol: 0 };
+    /* getTempFromSpectralType: a table of [type, temperature] for each luminosity
+       class, straight lines between the entries and on past the ends. Giants hotter
+       than G0 use the main sequence's.                                         */
+    var TEMPS = {
+      1: [[9, 32500], [10, 26000], [11, 20700], [12, 17800], [13, 15600], [14, 13900], [15, 13400],
+        [16, 12700], [17, 12000], [18, 11200], [19, 10500], [20, 9730], [21, 9230], [22, 9080],
+        [25, 8510], [30, 7700], [32, 7170], [35, 6640], [38, 6100], [40, 5510], [43, 4980],
+        [48, 4590], [50, 4420], [51, 4330], [52, 4260], [53, 4130], [55, 3850], [60, 3650],
+        [61, 3550], [62, 3450], [63, 3200], [64, 2980]],
+      3: [[40, 5910], [44, 5190], [46, 5050], [48, 4960], [50, 4810], [51, 4610], [52, 4500],
+        [53, 4320], [54, 4080], [55, 3980], [60, 3820], [61, 3780], [62, 3710], [63, 3630],
+        [64, 3560], [65, 3420], [66, 3250]],
+      5: [[7, 38000], [9, 33200], [9.5, 31450], [10, 29700], [11, 25600], [12, 22300], [13, 19000],
+        [14, 17200], [15, 15400], [16, 14100], [17, 13000], [18, 11800], [19, 10700], [20, 9480],
+        [22, 8810], [25, 8160], [27, 7930], [30, 7020], [32, 6750], [35, 6530], [37, 6240],
+        [40, 5930], [42, 5830], [44, 5740], [46, 5620], [50, 5240], [52, 5010], [54, 4560],
+        [55, 4340], [57, 4040], [60, 3800], [61, 3680], [62, 3530], [63, 3380], [64, 3180],
+        [65, 3030], [66, 2850]]
+    };
+    function temperature(t, lum) {
+      var tab = TEMPS[lum === 3 && t < 40 ? 5 : lum], i = 0;
+      while (i < tab.length && t >= tab[i][0]) i++;
+      i = Math.min(Math.max(i, 1), tab.length - 1);
+      var a = tab[i - 1], b = tab[i];
+      return a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]);
+    }
     var LETTERS = ["O", "B", "A", "F", "G", "K", "M"];
     function typeName(n) { return LETTERS[Math.floor(n / 10)] + (n % 10); }
-    function sig(v, d) {
-      var e = Math.floor(Math.log(v) / Math.LN10) - (d - 1);
-      if (e < 0) return v.toFixed(-e);
-      var p = Math.pow(10, e);
-      return String(p * Math.round(v / p));
-    }
+    var CLASS_NAME = { 1: "I", 3: "III", 5: "V" };
+    function starName() { return typeName(type) + " " + CLASS_NAME[lumClass]; }
+    function starTemp() { return Math.floor(temperature(type, lumClass)) + " K"; }
     function visibleRGB(nm) {
       var r = 0, g = 0, b = 0;
       if (nm < 440) { r = -(nm - 440) / 60; b = 1; }
@@ -143,8 +156,8 @@ Sim.create({
       elCtl[f.key] = S.toggle({ labelKey: f.label, value: false,
         on: function (v) { on[f.key] = v; sync(); } });
     });
-    S.button({ labelKey: "sx.all", on: function () { setAll(true); } });
-    S.button({ labelKey: "sx.noneBtn", on: function () { setAll(false); } });
+    var allBtn = S.button({ labelKey: "sx.all", on: function () { setAll(true); } });
+    var noneBtn = S.button({ labelKey: "sx.noneBtn", on: function () { setAll(false); } });
     S.group("sx.star");
     var classCtl = S.select({ labelKey: "sx.class", value: "5",
       options: [{ v: "1", labelKey: "sx.c1" }, { v: "3", labelKey: "sx.c3" },
@@ -186,10 +199,21 @@ Sim.create({
 
     /* classChange: the luminosity class only sets the line width */
     function lineWidth() { return lumClass === 1 ? 1 : lumClass === 3 ? 2 : 3; }
+    /* checkState, radioState, tempState: only what the spectrum on show depends on
+       can be set                                                               */
+    function enable(input, yes) {
+      input.disabled = !yes;
+      input.closest(".ctl").style.opacity = yes ? "" : 0.45;
+    }
     function sync() {
-      var T = Math.pow(10, logTempFromType(type));
-      outType(typeName(type));
-      outTemp(kind === "cont" ? "—" : sig(T, 3) + " K");
+      var star = kind === "abs", gas = kind !== "cont";
+      FAMILIES.forEach(function (f) { enable(elCtl[f.key].input, gas); });
+      allBtn.disabled = noneBtn.disabled = !gas;
+      allBtn.style.opacity = noneBtn.style.opacity = gas ? "" : 0.45;
+      enable(classCtl.input, star);
+      typeCtl.input.closest(".ctl").style.display = star ? "" : "none";
+      outType(star ? starName() : "—");
+      outTemp(star ? starTemp() : "—");
       outWidth(kind === "cont" ? "—" : lineWidth() + " px");
       var n = FAMILIES.filter(function (f) { return on[f.key]; }).length;
       outShown(kind === "cont" ? "—" : n ? String(n) : I18N.t("sx.none"));
@@ -216,13 +240,14 @@ Sim.create({
         ctx.fillRect(STRIP.x, STRIP.y, STRIP.w, STRIP.h);
       }
 
-      /* drawColorSet: each family's lines at the strength its ramp gives */
+      /* drawColorSet: each family's lines, at full strength from a gas and at the
+         strength its ramp gives from a star; a tenth or less isn't drawn       */
       if (kind !== "cont") {
-        var r = ramp(type), w = lineWidth();
+        var r = kind === "emis" ? FULL : ramp(type), w = lineWidth();
         FAMILIES.forEach(function (f) {
           if (!on[f.key]) return;
           var a = Math.min(1, r[f.key] / 100);
-          if (a <= 0) return;
+          if (a <= 0.1) return;
           ctx.globalAlpha = a;
           f.lines.forEach(function (nm) {
             if (nm < LAM0 || nm > LAM1) return;
@@ -253,13 +278,12 @@ Sim.create({
       ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
       ctx.fillStyle = "#222222"; ctx.font = "12px " + FONT;
       ctx.fillText(tr("sx." + (kind === "cont" ? "cont" : kind === "emis" ? "emis" : "abs")) +
-        (kind === "cont" ? "" : "  ·  " + typeName(type) + "  ·  " +
-          sig(Math.pow(10, logTempFromType(type)), 3) + " K"), STRIP.x, STRIP.y - 10);
+        (kind === "abs" ? "  ·  " + starName() + "  ·  " + starTemp() : ""), STRIP.x, STRIP.y - 10);
 
-      /* a strength bar per family, so it is clear why a line is faint */
+      /* a strength bar per family, so it is clear why a line is faint (not in the SWF) */
       ctx.fillStyle = "#333333"; ctx.font = "12px " + FONT;
-      ctx.fillText(tr("sx.strength"), BARS.x, BARS.y - 6);
-      var rr = ramp(type);
+      ctx.fillText(tr(kind === "abs" ? "sx.strength" : "sx.strengthGas"), BARS.x, BARS.y - 6);
+      var rr = kind === "abs" ? ramp(type) : kind === "emis" ? FULL : NONE;
       FAMILIES.forEach(function (f, i) {
         var col = i % 2, row = Math.floor(i / 2);
         var bx = BARS.x + col * 304, by = BARS.y + 8 + row * 34;
