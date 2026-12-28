@@ -30,10 +30,12 @@ Sim.create({
       "ss.ve": "vernal equinox", "ss.ss": "summer solstice",
       "ss.ae": "autumnal equinox", "ss.ws": "winter solstice",
       "ss.reset": "Reset", "ss.doy": "Day of year",
-      "ss.solarDays": "solar days since equinox ♈︎", "ss.sidDays": "sidereal days since equinox ♈︎",
+      "ss.solarDays": "solar days since ♈︎", "ss.sidDays": "sidereal days since ♈︎",
       "ss.rSolar": "solar clock", "ss.rSid": "sidereal clock", "ss.rDiff": "clocks differ by",
       "ss.veLabel": "vernal equinox (♈︎)",
-      "ss.hint": "Drag the Earth round its orbit, drag the little observer to spin it, or drag either clock's hands. Watch how far apart the two clocks have drifted.",
+      "ss.hint": "Drag the Earth round its orbit (hold Shift to step by sidereal days instead of solar days), drag the little observer to spin it, or drag either clock's hands. A click on the day bar moves one day. Watch how far apart the two clocks have drifted.",
+      "ss.dragDay": "drag to change the day", "ss.dragShift": "(hold Shift to step by sidereal days)",
+      "ss.dragTime": "drag to change the time of day",
       "ss.am": "am", "ss.pm": "pm",
       "m3": "M", "m4": "A", "m5": "M", "m6": "J", "m7": "J", "m8": "A", "m9": "S",
       "m10": "O", "m11": "N", "m12": "D", "m1": "J", "m2": "F"
@@ -50,10 +52,12 @@ Sim.create({
       "ss.ve": "ekuinoks Maret", "ss.ss": "solstis Juni",
       "ss.ae": "ekuinoks September", "ss.ws": "solstis Desember",
       "ss.reset": "Atur ulang", "ss.doy": "Hari dalam setahun",
-      "ss.solarDays": "hari surya sejak ekuinoks ♈︎", "ss.sidDays": "hari sideris sejak ekuinoks ♈︎",
+      "ss.solarDays": "hari surya sejak ♈︎", "ss.sidDays": "hari sideris sejak ♈︎",
       "ss.rSolar": "jam surya", "ss.rSid": "jam sideris", "ss.rDiff": "selisih kedua jam",
       "ss.veLabel": "ekuinoks Maret (♈︎)",
-      "ss.hint": "Seret Bumi mengelilingi orbitnya, seret pengamat kecil untuk memutarnya, atau seret jarum salah satu jam. Perhatikan seberapa jauh kedua jam telah menyimpang.",
+      "ss.hint": "Seret Bumi mengelilingi orbitnya (tahan Shift untuk melangkah per hari sideris, bukan hari surya), seret pengamat kecil untuk memutarnya, atau seret jarum salah satu jam. Klik pada bilah hari menggeser satu hari. Perhatikan seberapa jauh kedua jam telah menyimpang.",
+      "ss.dragDay": "seret untuk mengubah hari", "ss.dragShift": "(tahan Shift untuk melangkah per hari sideris)",
+      "ss.dragTime": "seret untuk mengubah waktu dalam sehari",
       "ss.am": "pagi", "ss.pm": "sore",
       "m3": "M", "m4": "A", "m5": "M", "m6": "J", "m7": "J", "m8": "A", "m9": "S",
       "m10": "O", "m11": "N", "m12": "D", "m1": "J", "m2": "F"
@@ -81,13 +85,15 @@ Sim.create({
 
     var CLOCK_R = 84;
     /* the sidereal caption is the wider of the two ("sidereal days since
-       equinox: 353.000"), so it gets the extra room                          */
+       ♈︎: 353.000"), so it gets the extra room                                 */
     var SOLAR = { x: 10, y: 10, w: 202, h: 360, cx: 111, cy: 200 };
     var SID = { x: 220, y: 10, w: 220, h: 360, cx: 329, cy: 200 };
     var DOY = { x: 10, y: 380, w: 430, h: 110, bx: 26, bw: 400, by: 432 };
     var ORB = { x: 450, y: 10, w: 480, h: 480 };
     var OC = { x: ORB.x + ORB.w / 2, y: ORB.y + ORB.h / 2 };
     var ORBIT_R = 168, SUN_R = 23, EARTH_R = 18;
+    var HOUR_LEN = CLOCK_R * 0.58, MINUTE_LEN = CLOCK_R * 0.86;
+    var OBSERVER_LON = -97;                      // the globe's art has the observer on the Great Plains
 
     function mod1(v) { return ((v % 1) + 1) % 1; }
     function siderealFor(solar) { return (solar - EPOCH) * SPS; }
@@ -198,57 +204,78 @@ Sim.create({
     function mark(b, on) { b.classList.toggle("primary", !!on); }
 
     /* ------------------------------------------------------------ dragging */
-    /* OrbitView and AnalogClock both hand their deltas to incrementLatestSolarTime */
-    var drag = null;
-    S.canvas.addEventListener("pointerdown", function (ev) {
-      var p = at(ev);
+    /* What the mouse is over. The minute hand lies on top; elsewhere on a dial the
+       nearer hand is taken.                                                    */
+    function hit(p) {
       var ea = earthAngle(), ex = OC.x + ORBIT_R * Math.cos(ea), ey = OC.y + ORBIT_R * Math.sin(ea);
       var sp = figurePos(ex, ey);
-      anim = null; solarTime = shownTime;
-      if (Math.hypot(p.x - sp.x, p.y - sp.y) < 15) {
-        drag = { kind: "figure", a0: Math.atan2(p.y - ey, p.x - ex), t0: shownTime };
-      } else if (Math.hypot(p.x - ex, p.y - ey) <= EARTH_R + 4) {
-        drag = { kind: "orbit", a0: Math.atan2(p.y - OC.y, p.x - OC.x), t0: shownTime };
-      } else if (inCircle(p, SOLAR.cx, SOLAR.cy, CLOCK_R + 6)) {
-        drag = { kind: "solar", a0: Math.atan2(p.y - SOLAR.cy, p.x - SOLAR.cx), t0: shownTime };
-      } else if (inCircle(p, SID.cx, SID.cy, CLOCK_R + 6)) {
-        drag = { kind: "sid", a0: Math.atan2(p.y - SID.cy, p.x - SID.cx), t0: siderealFor(shownTime) };
-      } else if (p.y > DOY.by - 18 && p.y < DOY.by + 18 &&
-                 p.x > DOY.bx - 10 && p.x < DOY.bx + DOY.bw + 10) {
-        drag = { kind: "doy", x0: p.x, t0: shownTime };
-      } else return;
+      if (Math.hypot(p.x - sp.x, p.y - sp.y) < 15) return { kind: "figure" };
+      if (Math.hypot(p.x - ex, p.y - ey) <= EARTH_R + 4) return { kind: "orbit" };
+      var dialAt = inCircle(p, SOLAR.cx, SOLAR.cy, CLOCK_R + 6) ? SOLAR : inCircle(p, SID.cx, SID.cy, CLOCK_R + 6) ? SID : null;
+      if (dialAt) {
+        var time = dialAt === SOLAR ? shownTime : siderealFor(shownTime);
+        var x = p.x - dialAt.cx, y = p.y - dialAt.cy;
+        var toMinute = toHand(x, y, handAngle(time * 24), MINUTE_LEN), toHour = toHand(x, y, handAngle(time), HOUR_LEN);
+        return { kind: "hand", dial: dialAt, turns: toMinute < 3 || toMinute < toHour ? 24 : 1 };
+      }
+      if (Math.abs(p.y - DOY.by) < 18 && p.x > DOY.bx - 10 && p.x < DOY.bx + DOY.bw + 10) {
+        var tx = markerX();
+        return Math.abs(p.x - tx) < 8 ? { kind: "marker" } : { kind: "bar", way: p.x < tx ? -1 : 1 };
+      }
+      return null;
+    }
+    function toHand(x, y, a, len) {              // how far a point is from a hand
+      var c = Math.cos(a), s = Math.sin(a), along = Math.max(0, Math.min(len, x * c + y * s));
+      return Math.hypot(x - along * c, y - along * s);
+    }
+    /* Where the mouse is, and where the thing it holds is: angles, or px on the day bar.
+       Every move closes the gap between the two, as in the original, so a drag can go
+       round as many times as one likes.                                        */
+    function mouseAt(p) {
+      if (drag.kind === "orbit") return Math.atan2(p.y - OC.y, p.x - OC.x);
+      if (drag.kind === "hand") return Math.atan2(p.y - drag.dial.cy, p.x - drag.dial.cx);
+      if (drag.kind === "marker") return p.x;
+      var ea = earthAngle();
+      return Math.atan2(p.y - OC.y - ORBIT_R * Math.sin(ea), p.x - OC.x - ORBIT_R * Math.cos(ea));
+    }
+    function heldAt() {
+      if (drag.kind === "orbit") return earthAngle();
+      if (drag.kind === "hand") return handAngle((drag.dial === SOLAR ? shownTime : siderealFor(shownTime)) * drag.turns);
+      return drag.kind === "marker" ? markerX() : spinAngle();
+    }
+    var drag = null, hover = null;
+    S.canvas.addEventListener("pointerdown", function (ev) {
+      var p = at(ev);
+      drag = hit(p);
+      over(drag);
+      if (!drag) return;
+      bumpLatest(0);
+      if (drag.kind === "bar") { bumpLatest(drag.way); drag = null; return; }    // one day towards the click
+      drag.off = mouseAt(p) - heldAt();
       S.canvas.setPointerCapture(ev.pointerId);
       ev.preventDefault();
     });
     S.canvas.addEventListener("pointermove", function (ev) {
-      if (!drag) return;
-      var p = at(ev), d;
-      if (drag.kind === "orbit") {
-        d = wrapPi(Math.atan2(p.y - OC.y, p.x - OC.x) - drag.a0) / TAU * YEAR;
-        d = ev.shiftKey ? Math.round(d * SPS) / SPS : Math.round(d);
-        bumpLatest(drag.t0 + d - shownTime);
-      } else if (drag.kind === "figure") {
-        var ea = earthAngle();
-        var ex = OC.x + ORBIT_R * Math.cos(ea), ey = OC.y + ORBIT_R * Math.sin(ea);
-        d = wrapPi(Math.atan2(p.y - ey, p.x - ex) - drag.a0) / TAU;
-        bumpLatest(drag.t0 - d - shownTime);
-      } else if (drag.kind === "solar") {
-        d = wrapPi(Math.atan2(p.y - SOLAR.cy, p.x - SOLAR.cx) - drag.a0) / TAU;
-        bumpLatest(drag.t0 + d - shownTime);
-      } else if (drag.kind === "sid") {
-        d = wrapPi(Math.atan2(p.y - SID.cy, p.x - SID.cx) - drag.a0) / TAU;
-        bumpLatest(solarFor(drag.t0 + d) - shownTime);
-      } else {
-        d = (p.x - drag.x0) / DOY.bw * YEAR;
-        bumpLatest(drag.t0 + d - shownTime);
+      var p = at(ev);
+      if (!drag) { over(hit(p)); return; }
+      var gap = mouseAt(p) - heldAt() - drag.off;
+      if (drag.kind === "marker") bumpLatest(wrapPi(gap / DOY.bw * TAU) / TAU * YEAR);
+      else if (drag.kind === "figure") bumpLatest(-wrapPi(gap) / TAU);
+      else if (drag.kind === "hand") bumpLatest(wrapPi(gap) / TAU / drag.turns / (drag.dial === SID ? SPS : 1));
+      else {                                     // the Earth goes round by whole days, with Shift by whole sidereal days
+        var d = -wrapPi(gap) / TAU * YEAR;
+        bumpLatest(ev.shiftKey ? Math.round(d * SPS) / SPS : Math.round(d));
       }
     });
     ["pointerup", "pointercancel"].forEach(function (k) {
-      S.canvas.addEventListener(k, function () {
-        if (drag && drag.kind === "orbit") { drag = null; return; }
-        drag = null;
-      });
+      S.canvas.addEventListener(k, function () { drag = null; });
     });
+    S.canvas.addEventListener("pointerleave", function () { if (!drag) over(null); });
+    function over(h) {
+      var kind = h && h.kind;
+      S.canvas.style.cursor = !kind ? "" : kind === "bar" ? "pointer" : "grab";
+      if (kind !== hover) { hover = kind; S.requestDraw(); }
+    }
     function at(ev) {
       var r = S.canvas.getBoundingClientRect();
       return { x: (ev.clientX - r.left) * S.W / r.width, y: (ev.clientY - r.top) * S.H / r.height };
@@ -293,17 +320,23 @@ Sim.create({
       dial(ctx, SOLAR.cx, SOLAR.cy, mod1(shownTime), true);
       dial(ctx, SID.cx, SID.cy, mod1(siderealFor(shownTime)), false);
 
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#222222"; ctx.font = "10px " + FONT;
-      ctx.fillText(tr("ss.solarDays") + ": " + solarDaysSinceVE(shownTime).toFixed(3),
+      ctx.fillStyle = "#222222"; ctx.font = "11px " + FONT;
+      centred(ctx, tr("ss.solarDays") + ": " + solarDaysSinceVE(shownTime).toFixed(3),
         SOLAR.cx, SOLAR.y + SOLAR.h - 18);
-      ctx.fillText(tr("ss.sidDays") + ": " + (solarDaysSinceVE(shownTime) * SPS).toFixed(3),
+      centred(ctx, tr("ss.sidDays") + ": " + (solarDaysSinceVE(shownTime) * SPS).toFixed(3),
         SID.cx, SID.y + SID.h - 18);
 
       dayOfYear(ctx, tr);
       orbit(ctx, tr);
     });
 
+    /* (Safari puts a centred text with ♈︎ in it half its width too far right) */
+    function centred(ctx, text, x, y) {
+      ctx.textAlign = "left";
+      ctx.fillText(text, x - ctx.measureText(text).width / 2, y);
+    }
+    function handAngle(turns) { return mod1(turns) * TAU - Math.PI / 2; }
+    function markerX() { return DOY.bx + DOY.bw * (solarDaysSinceVE(shownTime) / YEAR); }
     function panel(ctx, r) {
       ctx.fillStyle = "#fafafa"; ctx.fillRect(r.x, r.y, r.w, r.h);
       ctx.strokeStyle = "#d3d3d3"; ctx.lineWidth = 1;
@@ -336,14 +369,14 @@ Sim.create({
         ctx.fillText("6 " + I18N.t("ss.am"), CLOCK_R * 0.46, 0);
         ctx.fillText("6 " + I18N.t("ss.pm"), -CLOCK_R * 0.46, 0);
       }
-      hand(ctx, frac, CLOCK_R * 0.58, 5, "#111111");            // hours
-      hand(ctx, mod1(frac * 24), CLOCK_R * 0.86, 2, "#555555");  // minutes
+      hand(ctx, frac, HOUR_LEN, 5, "#111111");
+      hand(ctx, frac * 24, MINUTE_LEN, 2, "#555555");
       ctx.beginPath(); ctx.arc(0, 0, 3.5, 0, TAU);
       ctx.fillStyle = "#111111"; ctx.fill();
       ctx.restore();
     }
     function hand(ctx, frac, len, w, colour) {
-      var a = frac * TAU - Math.PI / 2;
+      var a = handAngle(frac);
       ctx.beginPath();
       ctx.moveTo(-4 * Math.cos(a), -4 * Math.sin(a));
       ctx.lineTo(len * Math.cos(a), len * Math.sin(a));
@@ -360,14 +393,16 @@ Sim.create({
       ctx.strokeStyle = "#999999"; ctx.lineWidth = 2; ctx.stroke();
       ctx.textAlign = "center";
       ctx.font = "10px " + FONT; ctx.fillStyle = "#666666";
-      var months = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2, 3];
-      for (var i = 0; i < months.length; i++) {
-        var x = DOY.bx + DOY.bw * i / 12;
+      /* a tick where each month begins, counted in days from 20 March, and its letter
+         in the middle of the month                                             */
+      var begins = [0, 12, 42, 73, 103, 134, 165, 195, 226, 256, 287, 318, 346, YEAR];
+      for (var i = 0; i < begins.length; i++) {
+        var x = DOY.bx + DOY.bw * begins[i] / YEAR, next = DOY.bx + DOY.bw * begins[i + 1] / YEAR;
         ctx.beginPath(); ctx.moveTo(x, DOY.by); ctx.lineTo(x, DOY.by + 5);
-        ctx.strokeStyle = "#bbbbbb"; ctx.lineWidth = 1; ctx.stroke();
-        ctx.fillText(tr("m" + months[i]), x, DOY.by + 18);
+        ctx.strokeStyle = "#999999"; ctx.lineWidth = 1; ctx.stroke();
+        if (next) ctx.fillText(tr("m" + ((i + 2) % 12 + 1)), (x + next) / 2, DOY.by + 18);
       }
-      var tx = DOY.bx + DOY.bw * (solarDaysSinceVE(shownTime) / YEAR);
+      var tx = markerX();
       ctx.beginPath();
       ctx.moveTo(tx, DOY.by - 11); ctx.lineTo(tx + 5, DOY.by - 3);
       ctx.lineTo(tx - 5, DOY.by - 3); ctx.closePath();
@@ -383,7 +418,8 @@ Sim.create({
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillStyle = "#ffffff"; ctx.font = "12px " + FONT;
       ctx.fillText("0h", OC.x, ORB.y + 18);
-      ctx.fillText(tr("ss.veLabel"), OC.x, ORB.y + 34);
+      centred(ctx, tr("ss.veLabel"), OC.x, ORB.y + 34);
+      ctx.textAlign = "center";
       ctx.fillText("12h", OC.x, ORB.y + ORB.h - 18);
       ctx.textAlign = "left";
       ctx.fillText("6h", ORB.x + 10, OC.y);
@@ -408,12 +444,7 @@ Sim.create({
          (clockwise from up); the observer stands where that points.            */
       var spin = spinAngle();
 
-      var g = ctx.createRadialGradient(ex - EARTH_R * 0.3, ey - EARTH_R * 0.35, EARTH_R * 0.1,
-        ex, ey, EARTH_R * 1.25);
-      g.addColorStop(0, "#9fd0f5"); g.addColorStop(1, "#2a5c95");
-      ctx.beginPath(); ctx.arc(ex, ey, EARTH_R, 0, TAU);
-      ctx.fillStyle = g; ctx.fill();
-      ctx.strokeStyle = "rgba(255,255,255,0.5)"; ctx.lineWidth = 1; ctx.stroke();
+      globe(ctx, ex, ey, spin);
       /* the night side, away from the Sun */
       ctx.save();
       ctx.beginPath(); ctx.arc(ex, ey, EARTH_R, ea - Math.PI / 2, ea + Math.PI / 2);
@@ -423,6 +454,39 @@ Sim.create({
 
       stick(ctx, ex, ey, spin);
 
+      /* what a drag would do, while the mouse is over the Earth or the observer */
+      ctx.fillStyle = "#ffffff"; ctx.font = "12px " + FONT;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      if (hover === "orbit") {
+        ctx.fillText(tr("ss.dragDay"), OC.x, OC.y - 101);
+        ctx.fillText(tr("ss.dragShift"), OC.x, OC.y - 84);
+      } else if (hover === "figure") ctx.fillText(tr("ss.dragTime"), OC.x, OC.y - 92);
+
+      ctx.restore();
+    }
+    /* the Earth seen from above the north pole, its land white around the pole */
+    function globe(ctx, ex, ey, spin) {
+      var lon = -OBSERVER_LON * RAD - spin, c = Math.cos(lon), s = Math.sin(lon);
+      ctx.save();
+      ctx.translate(ex, ey);
+      ctx.beginPath(); ctx.arc(0, 0, EARTH_R, 0, TAU);
+      var sea = ctx.createRadialGradient(-1.3, -0.4, 0, -1.3, -0.4, EARTH_R * 1.08);
+      sea.addColorStop(0, "#80aedd"); sea.addColorStop(1, "#2b466f");
+      ctx.fillStyle = sea; ctx.fill();
+      ctx.save();
+      ctx.clip();
+      ctx.beginPath();
+      EARTH.landPath(ctx, function (x, y, z) {   // x towards longitude 0°, y towards 90° E, z the pole
+        return { x: EARTH_R * (x * c - y * s), y: -EARTH_R * (x * s + y * c), z: z };
+      }, EARTH_R);
+      var land = ctx.createRadialGradient(0, 0, 0, 0, 0, EARTH_R);
+      land.addColorStop(0.27, "#ffffff"); land.addColorStop(0.45, "#7d9a3a");
+      ctx.fillStyle = land; ctx.fill("evenodd");
+      ctx.beginPath(); ctx.arc(0, 0, EARTH_R * 0.2, 0, TAU);         // the ice round the pole
+      ctx.fillStyle = "#ffffff"; ctx.fill();
+      ctx.restore();
+      ctx.beginPath(); ctx.arc(0, 0, EARTH_R, 0, TAU);
+      ctx.strokeStyle = "rgba(255,255,255,0.5)"; ctx.lineWidth = 1; ctx.stroke();
       ctx.restore();
     }
     /* the little observer, standing on the globe and turning with it */
