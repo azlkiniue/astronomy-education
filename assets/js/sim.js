@@ -295,6 +295,8 @@ window.Sim = (function () {
        sig: 3        to 3 significant digits
        from: fn      the position on the slider it belongs to, where the two differ: on a logarithmic slider the
                      position is the number's logarithm. Return NaN for a number that means nothing.
+       read: fn      the number that a text means, where it isn't written as one, such as the time 12:30. Return NaN
+                     for a text that means nothing.
        text: fn      what stands in the box, given the position. Without it the box holds the number that the
                      text from `format` starts with, and what follows it, such as a unit, stands beside the box.
      The slider stops only at its steps, but a typed number is kept as it is: value() and on() give its own
@@ -304,7 +306,7 @@ window.Sim = (function () {
     var box = el("input", "typed"), after = el("span");
     if (typeof o.value === "number") pos = o.value;
     box.type = "text"; box.autocomplete = "off"; box.maxLength = 12;
-    box.inputMode = min < 0 && !how.from ? "text" : "decimal";    // (a phone's number pad may have no minus)
+    box.inputMode = how.read || min < 0 && !how.from ? "text" : "decimal";    // (a phone's number pad may have no minus)
     [box, input].forEach(function (e) { e.setAttribute("data-i18n-attr", "aria-label:" + o.labelKey); });
     val.appendChild(box); val.appendChild(after);
 
@@ -330,13 +332,13 @@ window.Sim = (function () {
     }
     function still() { typing = false; box.classList.remove("typing"); }
     function enter() {                                            // (not a number: the old one goes in again)
-      var n = typedNumber(box.value), p;
+      var n = how.read ? how.read(box.value.trim()) : typedNumber(box.value), p;
       still();
       if (isFinite(n)) { n = rounded(n); p = how.from ? how.from(n) : n; }
       if (p == null || isNaN(p)) refresh(); else { p = Math.min(max, Math.max(min, p)); put(p, p); }
     }
     box.addEventListener("input", function () {
-      var clean = box.value.replace(/,/g, ".").replace(/\u2212/g, "-").replace(/[^0-9.Ee+\-]/g, "");
+      var clean = how.read ? box.value : box.value.replace(/,/g, ".").replace(/\u2212/g, "-").replace(/[^0-9.Ee+\-]/g, "");
       if (clean !== box.value) box.value = clean;
       typing = true; box.classList.add("typing");
     });
