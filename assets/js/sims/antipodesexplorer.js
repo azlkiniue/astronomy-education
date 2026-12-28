@@ -5,8 +5,11 @@
    through the centre of the Earth, at latitude −φ and longitude λ ± 180°.
 
    The map is the SWF's own bitmap, 360° wide and scrollable, and the globe below
-   is drawn the way the original draws it: transparent, so the far-side marker
-   shows through the Earth.                                                     */
+   is drawn the way the original draws it: the far side's marker and lines, over
+   them a globe seen from behind (globeBack, turned half round and mirrored), the
+   line between the markers, and a half-transparent globe (globeFront) with the
+   near side's marker and lines on top. So the far side is the real one, seen from
+   the inside.                                                                  */
 Sim.create({
   id: "antipodesexplorer",
   width: 760, height: 620,
@@ -31,10 +34,12 @@ Sim.create({
     }
   },
   about: {
-    en: "<p>Your antipode is the place you would reach by digging straight through the centre of the Earth. Finding it is pure coordinate arithmetic: flip the sign of the latitude (north becomes south) and move the longitude half a turn, 180° east or west.</p>" +
+    en: "<p>This tool shows antipodal points: two points on exactly opposite sides of the Earth. Drag either marker, on the map or on the globe, and the other one moves by itself to the point farthest away, its antipode.</p>" +
+        "<p>Your antipode is the place you would reach by digging straight through the centre of the Earth. Finding it is pure coordinate arithmetic: flip the sign of the latitude (north becomes south) and move the longitude half a turn, 180° east or west.</p>" +
         "<p>Try it and the result is usually water. Land covers 29% of the surface, but land is so unevenly distributed that only about 4% of the Earth's surface has land at both ends — most of it Argentina-to-China and a scattering of islands. Almost every point in the continental United States is antipodal to the Indian Ocean; most of Europe answers to the South Pacific.</p>" +
         "<p>Antipodal points share a longitude line and a latitude circle in mirror image, so they are always exactly 12 hours apart in local solar time, and their seasons are opposite. When the Sun is overhead at one, it is midnight at the other — which is why a total solar eclipse at your antipode is something you could never see, even in principle.</p>",
-    id: "<p>Antipode Anda adalah tempat yang akan dicapai bila menggali lurus menembus pusat Bumi. Mencarinya murni aritmetika koordinat: balik tanda lintangnya (utara menjadi selatan) dan geser bujurnya setengah putaran, 180° ke timur atau barat.</p>" +
+    id: "<p>Alat ini menunjukkan titik antipodal: dua titik di sisi Bumi yang tepat berseberangan. Seret salah satu penanda, di peta atau di bola, dan penanda lainnya bergerak sendiri ke titik terjauh, yaitu antipodenya.</p>" +
+        "<p>Antipode Anda adalah tempat yang akan dicapai bila menggali lurus menembus pusat Bumi. Mencarinya murni aritmetika koordinat: balik tanda lintangnya (utara menjadi selatan) dan geser bujurnya setengah putaran, 180° ke timur atau barat.</p>" +
         "<p>Cobalah dan hasilnya biasanya air. Daratan menutupi 29% permukaan, tetapi persebarannya begitu timpang sehingga hanya sekitar 4% permukaan Bumi berupa daratan di kedua ujungnya — kebanyakan Argentina–Tiongkok dan sejumlah pulau. Hampir setiap titik di daratan Amerika Serikat berpasangan dengan Samudra Hindia; sebagian besar Eropa berpasangan dengan Pasifik Selatan.</p>" +
         "<p>Titik antipodal berbagi garis bujur dan lingkaran lintang secara cermin, sehingga waktu matahari setempatnya selalu terpaut tepat 12 jam dan musimnya berlawanan. Saat Matahari tepat di atas kepala pada satu titik, di titik lainnya tengah malam — sebabnya gerhana matahari total di antipode Anda mustahil terlihat, bahkan pada prinsipnya.</p>"
   },
@@ -52,7 +57,7 @@ Sim.create({
     var restrict = "none", snap = false;
     var view = { lon: -5 + 15, lat: 42 - 5 };               // the globe's own orientation
     var drag = null;
-    var mapData = null, mapW = 256, mapH = 128;             // the map, sampled for the globe
+    var mapData = null, mapW = 512, mapH = 256;             // the map, sampled for the globe
 
     var img = new Image();
     img.onload = function () {
@@ -69,18 +74,18 @@ Sim.create({
     var hint = document.createElement("p");
     hint.className = "sim-note"; hint.setAttribute("data-i18n", "ap.hint");
     S.canvas.parentNode.parentNode.querySelector(".sim-controls").appendChild(hint);
-    S.select({
+    var restrictCtl = S.select({
       labelKey: "ap.restrict", value: "none",
       options: [{ v: "none", labelKey: "ap.free" }, { v: "longitude", labelKey: "ap.lonm" }, { v: "latitude", labelKey: "ap.latp" }],
       on: function (v) { restrict = v; }
     });
-    S.toggle({
+    var snapCtl = S.toggle({
       labelKey: "ap.snap", value: false,
       on: function (v) { snap = v; if (v) { red.lat = 5 * Math.round(red.lat / 5); red.lon = 5 * Math.round(red.lon / 5); } upd(); }
     });
     S.button({
       labelKey: "ap.reset",
-      on: function () { red = { lat: 42, lon: -5 }; offset = 100; recentre(); upd(); }
+      on: function () { snapCtl.set(false); restrictCtl.set("none"); red = { lat: 42, lon: -5 }; offset = 100; recentre(); upd(); }
     });
     var outRed = S.readout({ labelKey: "ap.rRed" });
     var outBlue = S.readout({ labelKey: "ap.rBlue" });
@@ -187,48 +192,69 @@ Sim.create({
       var y = Math.max(0, Math.min(mapH - 1, Math.floor((90 - lat) / 180 * mapH)));
       return mapData[(y * mapW + x) * 4] < 235;              // the map's land is grey, its sea white
     }
-    var globeCanvas = document.createElement("canvas");
-    function drawGlobe(ctx) {
-      var R = Math.ceil(GLOBE.r), size = 2 * R;
-      if (globeCanvas.width !== size) { globeCanvas.width = size; globeCanvas.height = size; }
-      var gc = globeCanvas.getContext("2d");
-      var im = gc.createImageData(size, size), d = im.data;
-      for (var py = 0; py < size; py++) {
-        for (var px = 0; px < size; px++) {
-          var dx = px - R + 0.5, dy = py - R + 0.5, i = (py * size + px) * 4;
-          var f = unproject(dx, dy);
-          if (!f) { d[i + 3] = 0; continue; }
-          var fl = isLand(f.lat, f.lon), bl = isLand(-f.lat, f.lon + 180);
-          var front = fl ? 150 : 252, back = bl ? 205 : 246;
-          var v = 0.68 * front + 0.32 * back;
-          var sh = 1 - 0.28 * Math.pow(Math.hypot(dx, dy) / GLOBE.r, 3);   // limb shading
-          v *= sh;
-          d[i] = d[i + 1] = d[i + 2] = Math.max(0, Math.min(255, v));
-          d[i + 3] = 255;
+    /* the four discs of the SWF's two globes. Each is a radial gradient about a point 16 right of and 16 above the
+       centre (left, on the mirrored back globe) on a globe of radius 50, reaching its second grey 73 away; the land
+       lies over the water. [first grey, second grey, first alpha, second alpha] */
+    var SHADES = { back: { water: [238, 183, 0.2, 0.2], land: [196, 153, 0.7, 0.7] },
+      front: { water: [238, 255, 0.2, 0.25], land: [157, 106, 0.76, 0.76] } };
+    var FINE = 2;                                            // image pixels per canvas pixel
+    function face(shades, far) {
+      var size = 2 * Math.ceil(GLOBE.r * FINE), R = GLOBE.r * FINE, c = document.createElement("canvas");
+      c.width = c.height = size;
+      var gc = c.getContext("2d"), im = gc.createImageData(size, size), d = im.data;
+      var v = viewCentre(), sp = Math.sin(v.lat * RAD), cp = Math.cos(v.lat * RAD);
+      for (var py = 0, i = 0; py < size; py++) {
+        for (var px = 0; px < size; px++, i += 4) {
+          var x = (px + 0.5 - size / 2) / R, y = (size / 2 - py - 0.5) / R, rr = x * x + y * y;
+          if (rr > 1) continue;
+          var z = far ? -Math.sqrt(1 - rr) : Math.sqrt(1 - rr);   // where the line of sight meets this side
+          var land = isLand(Math.asin(Math.max(-1, Math.min(1, y * cp + z * sp))) * DEG,
+            v.lon + Math.atan2(x, z * cp - y * sp) * DEG);
+          var u = Math.min(1, Math.hypot(x * 50 - (far ? -16 : 16), y * 50 - 16) / 73);
+          var w = shades.water, wa = w[2] + u * (w[3] - w[2]), g = w[0] + u * (w[1] - w[0]), a = wa;
+          if (land) {
+            var l = shades.land, la = l[2];
+            a = la + wa * (1 - la);
+            g = ((l[0] + u * (l[1] - l[0])) * la + g * wa * (1 - la)) / a;
+          }
+          d[i] = d[i + 1] = d[i + 2] = g; d[i + 3] = 255 * a;
         }
       }
       gc.putImageData(im, 0, 0);
-      ctx.drawImage(globeCanvas, GLOBE.x - R, GLOBE.y - R);
-      ctx.strokeStyle = "#9aa3a8"; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.arc(GLOBE.x, GLOBE.y, GLOBE.r, 0, TAU); ctx.stroke();
-      // the equator and the polar axis stubs, as in the SWF
-      ctx.strokeStyle = "rgba(48,144,48,0.6)"; ctx.lineWidth = 1;
-      ring(ctx, 0);
-      var v = viewCentre();
-      ctx.strokeStyle = "rgba(48,144,48,0.5)"; ctx.lineWidth = 2;
-      [1, -1].forEach(function (s) {
-        var a = project(90 * s, 0), b2 = { x: a.x * 1.15, y: a.y * 1.15 };
-        ctx.beginPath(); ctx.moveTo(GLOBE.x + a.x, GLOBE.y + a.y); ctx.lineTo(GLOBE.x + b2.x, GLOBE.y + b2.y); ctx.stroke();
-      });
-      var b = anti(red);
-      var pr = project(red.lat, red.lon), pb = project(b.lat, b.lon);
-      ctx.strokeStyle = "rgba(64,64,64,0.4)"; ctx.lineWidth = 2;
+      return c;
+    }
+    var faces = {}, facesFor = null;                         // (only a turned globe is worked out again)
+    function drawGlobe(ctx) {
+      var key = view.lon + "," + view.lat + "," + !!mapData, w = 2 * Math.ceil(GLOBE.r * FINE) / FINE;
+      if (key !== facesFor) { faces = { back: face(SHADES.back, true), front: face(SHADES.front, false) }; facesFor = key; }
+      function lay(c) { ctx.drawImage(c, GLOBE.x - w / 2, GLOBE.y - w / 2, w, w); }
+      var b = anti(red), pr = project(red.lat, red.lon), pb = project(b.lat, b.lon);
+      function lines(front) {                                // the equator, the polar axis stubs and the markers of one side
+        ctx.strokeStyle = "rgba(48,144,48,0.5)"; ctx.lineWidth = 1;
+        ring(ctx, 0, front);
+        ctx.lineWidth = 2;
+        [1, -1].forEach(function (s) {
+          var a = project(90 * s, 0);
+          if (a.front !== front) return;
+          ctx.beginPath(); ctx.moveTo(GLOBE.x + a.x, GLOBE.y + a.y); ctx.lineTo(GLOBE.x + a.x * 1.15, GLOBE.y + a.y * 1.15); ctx.stroke();
+        });
+        [[pr, RED], [pb, BLUE]].forEach(function (p) {
+          if (p[0].front === front) dot(ctx, GLOBE.x + p[0].x, GLOBE.y + p[0].y, 5, p[1]);
+        });
+      }
+      lines(false);
+      lay(faces.back);
+      ctx.strokeStyle = "rgba(64,64,64,0.2)"; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(GLOBE.x + pr.x, GLOBE.y + pr.y); ctx.lineTo(GLOBE.x + pb.x, GLOBE.y + pb.y); ctx.stroke();
-      [[pr, RED], [pb, BLUE]].forEach(function (p) {
-        ctx.globalAlpha = p[0].front ? 1 : 0.45;
-        dot(ctx, GLOBE.x + p[0].x, GLOBE.y + p[0].y, 5, p[1]);
-        ctx.globalAlpha = 1;
-      });
+      lay(faces.front);
+      var shade = ctx.createRadialGradient(GLOBE.x, GLOBE.y, 0, GLOBE.x, GLOBE.y, GLOBE.r);   // the sphere's own CSGradientDisk
+      for (var k = 0; k <= 8; k++) {
+        var grey = Math.round(255 * (1 - k / 8));
+        shade.addColorStop(k / 8, "rgba(" + grey + "," + grey + "," + grey + "," + 0.2 * k / 8 + ")");
+      }
+      ctx.fillStyle = shade;
+      ctx.beginPath(); ctx.arc(GLOBE.x, GLOBE.y, GLOBE.r, 0, TAU); ctx.fill();
+      lines(true);
     }
     function project(lat, lon) {                             // orthographic, +z toward the viewer
       var v = viewCentre(), p0 = v.lat * RAD, l0 = v.lon * RAD, p = lat * RAD, l = lon * RAD;
@@ -239,11 +265,11 @@ Sim.create({
         front: cosc >= 0
       };
     }
-    function ring(ctx, lat) {
+    function ring(ctx, lat, front) {
       ctx.beginPath();
       for (var l = -180, started = false; l <= 180; l += 3) {
         var p = project(lat, l);
-        if (!p.front) { started = false; continue; }
+        if (p.front !== front) { started = false; continue; }
         if (!started) { ctx.moveTo(GLOBE.x + p.x, GLOBE.y + p.y); started = true; }
         else ctx.lineTo(GLOBE.x + p.x, GLOBE.y + p.y);
       }
