@@ -7,7 +7,7 @@ Decided on 2026-12-24 in [What is the next-gen standard?](https://github.com/azl
 ## How to read it
 
 - Every requirement has a number, such as S12, for a Brief or a review to cite. A number is never reused. A new requirement takes the next free one.
-- Each one ends with how it is checked. **Machine**: a script can decide it in CI. **Eye**: the second checker decides it, the same one who signs off the Inventory check and did not build the sim. `npm run check` does this for S2, S8 and S32, S8 in each sim's own model run. The other scripts aren't in the repo yet. Until one is, its requirement is checked by eye.
+- Each one ends with how it is checked. **Machine**: a script can decide it in CI. **Eye**: the second checker decides it, the same one who signs off the Inventory check and did not build the sim. `npm run check` does this for S2, S8 and S32, S8 in each sim's own model run. `npm run check:browser` does it for S13, S33 and S38 to S41. [What they can't see](framework.md#in-a-browser) is still checked by eye.
 - A Family pattern may add requirements. It never waives one.
 - One sim may be let off a requirement only when its Brief gives the reason and the second checker accepts it.
 - `gravalgebra`, `keplers_third`, `synodic-period`, `snellslaw` and `balloon` meet all of it, like every other sim. Their pass is lighter only because much of each sim already exists.

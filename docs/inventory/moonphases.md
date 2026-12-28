@@ -31,15 +31,15 @@ M8 to M10 show the wrong side of the Moon. See "Corrections" in the [Brief](../b
 
 ## Controls
 
-| Id | What the Original has | Where | Kept in the Next-gen sim as |
-|---|---|---|---|
-| C1 | Perspective: From Earth, From Sun or From Space. It starts on From Earth. Changing it leaves the animation running. | `radioClass`, seen | `from` |
-| C2 | In From Space, the arrow can be dragged to put the observer somewhere else. | the timeline of `sprite242`, seen | `eye` in the picture; `eyeX` and `eyeY` as sliders |
-| C3 | Run Animation. | `sprite220`, seen | `time.play` |
-| C4 | Stop Animation. It stands in for Run while the animation runs. | `sprite241`, seen | `time.pause`, the same button |
-| C5 | Restart: back to the start, and the animation stops. The perspective, the observer, the speed and a hidden Moon stay as they are. | `animClass.onEnterFrame` (`restart`), seen | `time.back` |
-| C6 | Animation Speed: a slider from 1 to 100 that starts at 50. No number is shown and none can be typed. One px of the slider is 0.62. | `Slider2Class` | `speed`, in steps of 1 (the exemption in the [Brief](../brief/moonphases.md)), with its number |
-| C7 | Hide Moon and Show Moon: one button that takes the picture of the Moon away and brings it back. | `hideShowClass`, seen | `shown`, a switch |
+| Id | What the Original has | Where | Values | Kept in the Next-gen sim as |
+|---|---|---|---|---|
+| C1 | Perspective: From Earth, From Sun or From Space. It starts on From Earth. Changing it leaves the animation running. | `radioClass`, seen | `from`: earth, sun, space | `from` |
+| C2 | In From Space, the arrow can be dragged to put the observer somewhere else. | the timeline of `sprite242`, seen | `eyeX`: -280 to 280 by 1; `eyeY`: -280 to 280 by 1 | `eye` in the picture; `eyeX` and `eyeY` as sliders |
+| C3 | Run Animation. | `sprite220`, seen | – | `time.play` |
+| C4 | Stop Animation. It stands in for Run while the animation runs. | `sprite241`, seen | – | `time.pause`, the same button |
+| C5 | Restart: back to the start, and the animation stops. The perspective, the observer, the speed and a hidden Moon stay as they are. | `animClass.onEnterFrame` (`restart`), seen | – | `time.back` |
+| C6 | Animation Speed: a slider from 1 to 100 that starts at 50. No number is shown and none can be typed. One px of the slider is 0.62. | `Slider2Class` | `speed`: 1, 50, 100 | `speed`, in steps of 1 (the exemption in the [Brief](../brief/moonphases.md)), with its number |
+| C7 | Hide Moon and Show Moon: one button that takes the picture of the Moon away and brings it back. | `hideShowClass`, seen | `shown`: on, off | `shown`, a switch |
 
 ## Readouts
 

@@ -2,20 +2,14 @@
    names real parts of the sim, and its Brief has all its parts. The format is in docs/inventory/README.md. */
 "use strict";
 const { test } = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), { spawnSync } = require("node:child_process");
-const { root, read, sims, load } = require("./load.js");
+const { root, read, sims, load } = require("./load.js"), { tables, allowed } = require("./inventory.js");
 
-/** The tables under each heading of a page: rows of cells, without the head. */
-function tables(text) {
-  const out = {};
-  for (const part of text.split(/^## /m).slice(1)) out[part.slice(0, part.indexOf("\n")).trim()] = [...part.matchAll(/^\| (.*) \|$/gm)].map(m => m[1].split(/ \| /).map(x => x.trim())).slice(1).filter(r => !/^-+$/.test(r[0]));
-  return out;
-}
 const PREFIX = { Model: "M", Controls: "C", Readouts: "R", Text: "T", Views: "P" };
 
 for (const home of sims.filter(s => s.page.startsWith("next-sims/"))) test(`${home.id}: Inventory and Brief`, async t => {
   const inventory = read(`docs/inventory/${home.id}.md`), brief = read(`docs/brief/${home.id}.md`), page = tables(inventory);
   const { Next, sim } = load(home), at = Next._.visit(sim, "en", Next.random(1)), ids = new Set();
-  const controls = new Set([...sim.controls, ...Object.values(sim.folds ?? {}).flat()].flatMap(c => typeof c === "string" ? c : c.of)), views = ["main", "second", "third", "why"].filter(v => sim[v]);
+  const controls = new Set([...sim.controls, ...Object.values(sim.folds ?? {}).flat(), ...sim.time ? [sim.time.of] : []].flatMap(c => typeof c === "string" ? c : c.of)), views = ["main", "second", "third", "why"].filter(v => sim[v]);
   const dragged = new Set(views.flatMap(v => Object.entries(sim[v].things ?? {}).filter(x => x[1].drag).map(x => x[0]))), time = sim.time ? ["time.play", "time.pause", ...sim.time.back ? ["time.back"] : []] : [];
   const word = name => { let w = name.startsWith("own.") ? Next._.own.en : sim.strings.en; for (const k of name.replace(/^own\./, "").split(".")) w = w?.[k]; return typeof w === "string"; };
   const real = {
@@ -33,6 +27,18 @@ for (const home of sims.filter(s => s.page.startsWith("next-sims/"))) test(`${ho
       const names = [...kept.matchAll(/`([^`]+)`/g)].map(m => m[1]);
       assert.ok(names.length, `${id} doesn't say what it is kept as: ${kept}`);
       for (const name of names) assert.ok(real[table](name), `${id} is kept as "${name}", which the sim doesn't have`);
+    }
+  });
+
+  // tests/browser/sims.test.js then sets every one of them on the page
+  await t.test("every control that sets a variable has the values that the Original allowed", () => {
+    for (const row of page.Controls) {
+      const [id] = row, kept = row.at(-1);
+      assert.equal(row.length, 5, `${id} has ${row.length} cells`);
+      if (/^left out: \w/.test(kept)) continue;
+      const given = allowed(row[3]), named = [...kept.matchAll(/`([^`]+)`/g)].map(m => m[1]).filter(name => controls.has(name));
+      assert.deepEqual(Object.keys(given).sort(), named.sort(), `the values of ${id} are for exactly the variables it is kept as`);
+      for (const [name, values] of Object.entries(given)) for (const x of values) assert.equal(typeof x, typeof at.vars[name].start, `${id} allows ${x} for ${name}`);
     }
   });
 
