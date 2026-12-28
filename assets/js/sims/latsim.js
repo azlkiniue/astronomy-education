@@ -118,9 +118,7 @@ Sim.create({
       if (Math.hypot(x, y) < 6) return;
       var r1 = -Math.atan2(y, x) / D2R - 90;          // exactly the SWF's onMouseMove
       if (r1 < -90) r1 += 180;
-      lat = Math.round(r1 * 10) / 10;
-      latCtl.input.value = lat;
-      S.refreshers.forEach(function (fn) { fn(); });
+      latCtl.set(r1);                                 // (the slider's own way in: number, picture and ranges follow)
     });
     function endDrag() { dragging = false; S.canvas.style.cursor = "default"; }
     S.canvas.addEventListener("pointerup", endDrag);
