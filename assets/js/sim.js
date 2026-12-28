@@ -15,6 +15,7 @@
      S.ctx, S.W, S.H, S.clear()
      S.group(labelKey)
      S.slider({labelKey,min,max,value,step,unit,format,on}) -> {value(),set(v),input}
+       cyclic: true   goes round: dragged past one end, the handle comes back in at the other
      S.toggle({labelKey,value,on})         -> {value(),set(b)}
      S.select({labelKey,value,options,on}) -> {value(),set(v)}
      S.button({labelKey,primary,on})
@@ -139,6 +140,7 @@ window.Sim = (function () {
         input.addEventListener("input", function () {
           refresh(); if (o.on) o.on(parseFloat(input.value)); S.requestDraw();
         });
+        if (o.cyclic) goRound(input);
         refreshers.push(refresh); refresh();
         return { input: input, value: function () { return parseFloat(input.value); },
           set: function (v) { input.value = v; refresh(); if (o.on) o.on(parseFloat(v)); S.requestDraw(); } };
@@ -238,6 +240,38 @@ window.Sim = (function () {
 
   function el(tag, cls) { var e = document.createElement(tag); if (cls) e.className = cls; return e; }
   function round(v) { return Math.round(v * 100) / 100; }
+
+  /* A slider whose two ends are the same place. The browser's own dragging stops at the ends, so the mouse is
+     followed here. (A finger keeps the browser's.) */
+  function goRound(input) {
+    var min = +input.min, span = input.max - min, HANDLE = 16, grab = null;
+    function along(ev) {                                          // 0 .. 1 from one end of the track to the other
+      var r = input.getBoundingClientRect();
+      return (ev.clientX - r.left - HANDLE / 2) / (r.width - HANDLE);
+    }
+    function put(u) {
+      var was = input.value;
+      input.value = min + (u - Math.floor(u)) * span;
+      if (input.value !== was) input.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    function own(ev) { return ev.pointerType !== "touch" && ev.button === 0 && !input.disabled; }
+    input.addEventListener("pointerdown", function (ev) {
+      if (!own(ev)) return;
+      var off = along(ev) - (input.value - min) / span;
+      grab = Math.abs(off) * (input.offsetWidth - HANDLE) <= HANDLE / 2 ? off : 0;   // (the handle doesn't jump when it is taken)
+      input.setPointerCapture(ev.pointerId);
+      if (!grab) put(along(ev));
+    });
+    input.addEventListener("mousedown", function (ev) { if (grab !== null) { ev.preventDefault(); input.focus(); } });
+    input.addEventListener("pointermove", function (ev) { if (grab !== null) put(along(ev) - grab); });
+    ["pointerup", "pointercancel"].forEach(function (k) { input.addEventListener(k, function () { grab = null; }); });
+    input.addEventListener("keydown", function (ev) {
+      var by = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[ev.key], u = (input.value - min) / span;
+      if (!by || (by > 0 ? u < 1 : u > 0)) return;
+      ev.preventDefault();
+      put(by * input.step / span);
+    });
+  }
 
   return { create: create };
 })();
