@@ -12,3 +12,5 @@ node_modules/
 astroUNL/
 
 __pycache__
+# Pictures of every sim that the browser checks save for the second checker
+stills/

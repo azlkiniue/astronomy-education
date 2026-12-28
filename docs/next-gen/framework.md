@@ -174,7 +174,7 @@ npm run versions
 npm run check
 ```
 
-`check` runs the type checks, the version check and the tests, in about ten seconds. It finds a new sim by itself.
+`check` runs the type checks, the version check and the tests, in about ten seconds. It finds a new sim by itself. [The rest needs a browser](#in-a-browser).
 
 - **The types** are checked three times: the sims, their models without a page, and the framework.
 - **[`tests/sims.test.js`](../../tests/sims.test.js) holds for every sim.** Node loads `core.js` and the sim's own three files, unchanged and without a page, and plays them:
@@ -191,6 +191,44 @@ npm run check
 To see how good this is, 32 mistakes were planted one at a time, such as a text missing in Indonesian, a drag that sets a variable the sim doesn't have, and a page that leaves out a script. All 32 were caught: 13 by the types, and 30 by the tests.
 
 None of this sees that something from the Original was left out. The first version showed the Moon's near side from everywhere, and every check passed. Compare each view with the Original in every option it has, not only the opening one.
+
+### In a browser
+
+Once, to get the browsers:
+
+```bash
+npx playwright install --only-shell chromium webkit
+```
+
+Then, for one sim or for all of them:
+
+```bash
+SIMS=moonphases npm run check:browser
+```
+
+```bash
+npm run check:browser
+```
+
+It takes about 20 seconds for one sim. [`tests/browser/sims.test.js`](../../tests/browser/sims.test.js) goes through every tab, fold, note, choice and Challenge, at 360 × 640, 640 × 360 and 1280 × 720, in both languages, in Chromium and WebKit. It checks:
+
+- that the page opens from disk, asks for nothing from elsewhere, and has no error on the way
+- that it opens still (S13)
+- that [every value the Original's controls allowed](../inventory/README.md#the-values-of-a-control) can still be set
+- numbers (S33), contrast (S38), sideways scrolling (S39), touch areas (S40) and text size (S41)
+
+It saves the opening screen in `stills/<id>/`, for the second checker.
+
+What it can't see:
+
+- **A place it doesn't visit.** It sets six random combinations of values, always the same six. A name that gets in the way in one other place is missed.
+- **The dark edge round a name.** It measures a name against what is drawn behind it, so a name over something bright fails, even with that edge.
+- **A shape that is filled**, such as a planet: only lines, signs and the edges of controls are held to 3:1.
+- **A number in words**, or one that is wrong in both languages.
+
+After changing one of these checks, run `npm run check:planted`. It plants 33 mistakes one at a time, and sees that the right check finds each one, in both browsers. It takes about two minutes.
+
+### The test sims
 
 `tests/sims/` has two sims that only test the framework: `gravalgebra` and `eclipsing-binary`. They aren't finished Next-gen sims, nothing links to them, and each one goes once its real sim is there.
 
