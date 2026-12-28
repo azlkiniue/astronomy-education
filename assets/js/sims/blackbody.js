@@ -520,6 +520,7 @@ Sim.create({
       on: function (v) { if (!syncing) { tab = v; changed(); } } });
     S.group("bb.gCurves");
     var tempCtl = S.slider({ labelKey: "bb.temp", min: 0, max: 1, step: 0.001, value: 0,
+      typed: { sig: 3, from: function (n) { return (Math.log(Math.max(n, 1)) - LOG_MIN) / (LOG_MAX - LOG_MIN); } },
       format: function () { return flashString(temperature) + " K"; },
       on: function (v) { if (!syncing) setTemperature(snapTemp(Math.exp(LOG_MIN + v * (LOG_MAX - LOG_MIN)))); } });
     var areaCtl = S.toggle({ labelKey: "bb.highlight", value: false, on: function (b) { if (!syncing) { showArea = b; changed(); } } });

@@ -84,7 +84,7 @@ Sim.create({
     });
     S.group("sw.speed");
     S.slider({
-      labelKey: "sw.speed", min: 0, max: 5000, value: daysPerSecond, step: 10,
+      labelKey: "sw.speed", min: 0, max: 5000, value: daysPerSecond, step: 10, typed: { digits: 0 },
       format: function (v) { return Math.round(v) + " d/s"; },
       on: function (v) { daysPerSecond = v; }
     });

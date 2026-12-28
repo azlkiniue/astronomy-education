@@ -678,10 +678,13 @@ Sim.create({
       on: function (v) { selectSystem(+v); } });
     var note = document.createElement("div"); note.className = "ctl"; note.style.cssText = "font-size:12px;font-style:italic;opacity:.75;line-height:1.35";
     note.setAttribute("data-i18n", "hz.systemNote"); aside.appendChild(note);
+    function closest(set, n) { return set.reduce(function (best, v, i) { return Math.abs(v - n) < Math.abs(set[best] - n) ? i : best; }, 0); }
     var massCtl = S.slider({ labelKey: "hz.mass0", min: 0, max: 16, step: 1, value: 7,
+      typed: { from: function (n) { return stars ? closest(stars.map(function (s) { return s.mass; }), n) : NaN; } },
       format: function (v) { return stars ? sigRound(stars[Math.round(v)].mass, 2).s : "1.0"; },
       on: function (v) { if (!syncing) setStar(stars[Math.round(v)]); } });
     var distCtl = S.slider({ labelKey: "hz.dist0", min: Math.log(D0_MIN) / Math.LN10, max: Math.log(D0_MAX) / Math.LN10, step: 0.0005, value: 0,
+      typed: { from: function (n) { return distSet ? closest(distSet, n) : n > 0 ? Math.log(sigRound(n, 3).v) / Math.LN10 : -Infinity; } },
       format: function (v) { return distSet ? sigRound(distSet[Math.round(v)], 3).s : sigRound(Math.pow(10, v), 3).s; },
       on: function (v) { if (syncing) return; if (running) toggleRun(); if (distSet) { distIndex = Math.round(v); dist0 = distSet[distIndex]; } else dist0 = sigRound(Math.pow(10, v), 3).v; if (star) { table2(); centre(false); } } });
     S.group("hz.timeline");

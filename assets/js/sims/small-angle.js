@@ -283,11 +283,11 @@ Sim.create({
 
     /* ---------------- the sidebar: the SWF's sliders and preset buttons ---------------- */
     var syncing = false;
-    var distCtl = S.slider({ labelKey: "sa.dist", min: 20, max: 60, step: 0.1, value: distance,
+    var distCtl = S.slider({ labelKey: "sa.dist", min: 20, max: 60, step: 0.1, value: distance, typed: { digits: 1 },
       format: function (v) { return toFixed(v, 1) + " " + t("sa.units"); },
       on: function (v) { if (!syncing) setDistance(v); } });
     [20, 30, 40, 50, 60].forEach(function (v) { S.button({ label: String(v), on: function () { easeToDistance(v); } }); });
-    var diamCtl = S.slider({ labelKey: "sa.diam", min: 1, max: 3, step: 0.1, value: diameter,
+    var diamCtl = S.slider({ labelKey: "sa.diam", min: 1, max: 3, step: 0.1, value: diameter, typed: { digits: 1 },
       format: function (v) { return toFixed(v, 1) + " " + t("sa.units"); },
       on: function (v) { if (!syncing) setDiameter(v); } });
     [1, 2, 3].forEach(function (v) { S.button({ label: String(v), on: function () { easeToDiameter(v); } }); });

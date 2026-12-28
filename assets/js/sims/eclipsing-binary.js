@@ -559,6 +559,7 @@ Sim.create({
     var syncing = false;
     function logSlider(key, lo, hi, sigs, get, set) {
       return S.slider({ labelKey: key, min: Math.log(lo) / Math.LN10, max: Math.log(hi) / Math.LN10, step: 0.0005, value: Math.log(get()) / Math.LN10,
+        typed: { sig: sigs, from: Sim.log10 },
         format: function (v) { return sigRound(Math.pow(10, v), sigs).s; },
         on: function (v) { if (!syncing) set(sigRound(Math.pow(10, v), sigs).v); } });
     }
@@ -593,21 +594,22 @@ Sim.create({
     });
     S.group("eb.system");
     ctls.a = S.slider({ labelKey: "eb.sep", min: Math.log(AMIN) / Math.LN10, max: Math.log(AMAX) / Math.LN10, step: 0.0005, value: 1,
+      typed: { digits: 2, from: Sim.log10 },
       format: function (v) { return fixRound(Math.pow(10, v), 2).s; },
       on: function (v) { if (!syncing) setSeparation(fixRound(Math.pow(10, v), 2).v); } });
-    ctls.e = S.slider({ labelKey: "eb.ecc", min: EMIN, max: EMAX, step: 0.01, value: 0.3,
+    ctls.e = S.slider({ labelKey: "eb.ecc", min: EMIN, max: EMAX, step: 0.01, value: 0.3, typed: { digits: 2 },
       format: function (v) { return flashToFixed(v, 2); }, on: function (v) { if (!syncing) setEccentricity(fixRound(v, 2).v); } });
     S.group("eb.orient");
-    ctls.lon = S.slider({ labelKey: "eb.long", min: 0, max: 360, step: 0.1, value: 150, format: function (v) { return flashToFixed(v, 1); },
+    ctls.lon = S.slider({ labelKey: "eb.long", min: 0, max: 360, step: 0.1, value: 150, typed: { digits: 1 }, format: function (v) { return flashToFixed(v, 1); },
       on: function (v) { if (syncing) return; longitude = fixRound(v, 1).v; if (locked) viewTheta = systemTheta(); changed(true); } });
-    ctls.inc = S.slider({ labelKey: "eb.incl", min: 0, max: 90, step: 0.01, value: 80, format: function (v) { return flashToFixed(v, 2); },
+    ctls.inc = S.slider({ labelKey: "eb.incl", min: 0, max: 90, step: 0.01, value: 80, typed: { digits: 2 }, format: function (v) { return flashToFixed(v, 2); },
       on: function (v) { if (syncing) return; inclination = fixRound(v, 2).v; if (locked) viewPhi = systemPhi(); changed(true); } });
     S.group("eb.anim");
     var animBtn = S.button({ labelKey: "eb.start", primary: true, on: function () { toggleAnimation(); } });
     var speedCtl = S.slider({ labelKey: "eb.speed", min: Math.log(2e-5) / Math.LN10, max: Math.log(0.001) / Math.LN10, step: 0.001, value: -4,
       format: function (v) { return fmt("eb.secPerOrbit", { s: flashString(sigDigits(1 / (1000 * Math.pow(10, v)), 2)) }); },
       on: function (v) { speed = sigRound(Math.pow(10, v), 3).v; } });
-    var phaseCtl = S.slider({ labelKey: "eb.phase", min: 0, max: 1, step: 0.01, value: 0.7, format: function (v) { return flashToFixed(v, 2); },
+    var phaseCtl = S.slider({ labelKey: "eb.phase", min: 0, max: 1, step: 0.01, value: 0.7, typed: { digits: 2 }, format: function (v) { return flashToFixed(v, 2); },
       on: function (v) { if (!syncing) { cursorPhase = mod(v, 1); S.requestDraw(); } } });
     var lockCtl = S.toggle({ labelKey: "eb.lock", value: true, on: function (v) {
       locked = v; if (v) { viewTheta = systemTheta(); viewPhi = systemPhi(); } } });

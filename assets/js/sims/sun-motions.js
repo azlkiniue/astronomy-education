@@ -33,7 +33,7 @@ Sim.create({
       "sm.ha": "sun's hour angle", "sm.lst": "sidereal time", "sm.eot": "equation of time", "sm.info": "Information",
       "sm.min1": "min/sec", "sm.mins": "mins/sec", "sm.hr1": "hr/sec", "sm.hrs": "hrs/sec", "sm.day1": "day/sec", "sm.days": "days/sec",
       "sm.sentence": "This is the sky for an observer at latitude {lat} on {day} at {time} ({time12}).",
-      "sm.use": "Drag the clock's hands or the line on the map, or click N or S beside the latitude to change hemisphere. In the boxes you can type a day (27 or 27 May), a time (14:30) and a latitude (a minus sign means south).",
+      "sm.use": "Drag the clock's hands or the line on the map, or click N or S beside the latitude to change hemisphere. In the boxes you can type a day (27 or 27 May), a time (14:30) and a latitude (35 or 35 S).",
       "sm.12am": "12 am", "sm.6am": "6 am", "sm.12pm": "12 pm", "sm.6pm": "6 pm",
       "b.ce1": "celestial", "b.ce2": "equator", "b.zh1": "prime hour circle", "b.zh2": "(0h right ascension)",
       "b.dec1": "sun's declination", "b.dec2": "(its daily path)", "b.ecl1": "the ecliptic", "b.ecl2": "(sun's annual path)",
@@ -55,7 +55,7 @@ Sim.create({
       "sm.ha": "sudut jam Matahari", "sm.lst": "waktu sideris", "sm.eot": "perata waktu", "sm.info": "Informasi",
       "sm.min1": "menit/detik", "sm.mins": "menit/detik", "sm.hr1": "jam/detik", "sm.hrs": "jam/detik", "sm.day1": "hari/detik", "sm.days": "hari/detik",
       "sm.sentence": "Inilah langit bagi pengamat di lintang {lat} pada {day} pukul {time} ({time12}).",
-      "sm.use": "Seret jarum jam atau garis pada peta, atau klik U atau S di samping lintang untuk berganti belahan Bumi. Di kotak isian Anda dapat mengetik tanggal (27 atau 27 Mei), waktu (14:30), dan lintang (tanda minus berarti selatan).",
+      "sm.use": "Seret jarum jam atau garis pada peta, atau klik U atau S di samping lintang untuk berganti belahan Bumi. Di kotak isian Anda dapat mengetik tanggal (27 atau 27 Mei), waktu (14:30), dan lintang (35 atau 35 S).",
       "sm.12am": "12 malam", "sm.6am": "6 pagi", "sm.12pm": "12 siang", "sm.6pm": "6 sore",
       "b.ce1": "ekuator", "b.ce2": "langit", "b.zh1": "lingkaran jam utama", "b.zh2": "(asensiorekta 0j)",
       "b.dec1": "deklinasi Matahari", "b.dec2": "(lintasan hariannya)", "b.ecl1": "ekliptika", "b.ecl2": "(lintasan tahunan Matahari)",
@@ -331,11 +331,11 @@ Sim.create({
     S.group("sm.timeLoc");
     note().setAttribute("data-i18n", "sm.use");
     var dayCtl = S.slider({ labelKey: "sm.day", min: 0, max: 364, step: 1, value: 146,
-      typed: { text: dayText, read: readDay }, format: dayText, on: byHand(setDayOfYear) });
+      typed: { text: dayText, read: function (text) { return Sim.readDate(text, monthOf(M.doy), I18N.t("sm.months").split(" ")); } }, format: dayText, on: byHand(setDayOfYear) });
     var timeCtl = S.slider({ labelKey: "sm.time", min: 0, max: 1439 / 1440, step: 1 / 1440, value: 0.5,
-      typed: { text: function () { return clock(M.tod); }, read: readTime }, format: clock, on: byHand(setTimeOfDay) });
+      typed: { text: function () { return clock(M.tod); }, read: Sim.readTime }, format: clock, on: byHand(setTimeOfDay) });
     var latCtl = S.slider({ labelKey: "sm.lat", min: -90, max: 90, step: 0.1, value: 40.8,
-      typed: { from: function (n) { return n < 0 || M.latitude < 0 ? -Math.abs(n) : n; } },   // (unsigned, it stays in its hemisphere)
+      typed: { sides: function () { return [I18N.t("dir.N"), I18N.t("dir.S")]; } },
       format: latText, on: byHand(setLatitude) });
     [dayCtl, timeCtl, latCtl].forEach(holds);
     function note() {
@@ -349,21 +349,6 @@ Sim.create({
     function dayText(v, full) {
       var m = monthOf(v);
       return (v - MONTH_PTS[m] + 1) + " " + (full === true ? I18N.t("sm.months").split(" ")[m] : I18N.t("m" + m));
-    }
-    function readDay(text) {                        // "27", in the month that shows, or "27 May"
-      var p = /^(\d+)\s*([a-z]*)\.?$/i.exec(text), m = monthOf(M.doy);
-      if (!p) return NaN;
-      if (p[2]) {
-        m = -1;
-        I18N.t("sm.months").split(" ").forEach(function (name, i) {
-          if (p[2].length > 2 && [name, I18N.t("m" + i)].some(function (w) { return w.toLowerCase().indexOf(p[2].toLowerCase()) === 0; })) m = i;
-        });
-      }
-      return m >= 0 && +p[1] >= 1 && +p[1] <= MONTH_PTS[m + 1] - MONTH_PTS[m] ? MONTH_PTS[m] + +p[1] - 1 : NaN;
-    }
-    function readTime(text) {                       // "14:30", or "14" for 14:00
-      var p = /^(\d{1,2})(?:[:.](\d{1,2}))?$/.exec(text);
-      return p && +p[1] < 24 && +(p[2] || 0) < 60 ? (+p[1] + (p[2] || 0) / 60) / 24 : NaN;
     }
     S.group("sm.anim");
     var playBtn = S.button({ label: "", primary: true, on: function () { setAnimationState(!animationState); } });

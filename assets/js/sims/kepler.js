@@ -818,16 +818,16 @@ Sim.create({
       a = pl.a; setE(pl.e); calcPeriod(); rescale();
       syncSliders(); okBtn.disabled = true; S.requestDraw();
     } });
-    var aCtl = S.slider({ labelKey: "k.a", min: -1, max: Math.log(50) / Math.LN10, step: 0.001, value: 0,
+    var aCtl = S.slider({ labelKey: "k.a", min: -1, max: Math.log(50) / Math.LN10, step: 0.001, value: 0, typed: { sig: 3, from: Sim.log10 },
       format: function (v) { return sigRound(Math.pow(10, v), 3).s; },
       on: function (v) { if (syncing) return; a = sigRound(Math.pow(10, v), 3).v; calcPeriod(); rescale(); okBtn.disabled = false; } });
-    var eCtl = S.slider({ labelKey: "k.e", min: 0, max: 0.7, step: 0.001, value: 0.4,
+    var eCtl = S.slider({ labelKey: "k.e", min: 0, max: 0.7, step: 0.001, value: 0.4, typed: { digits: 3 },
       format: function (v) { return flashToFixed(v, 3); },
       on: function (v) { if (syncing) return; setE(0.001 * Math.round(v / 0.001)); okBtn.disabled = false; } });
 
     S.group("k.anim");
     var animBtn = S.button({ labelKey: "k.start", primary: true, on: function () { toggleAnimation(); } });
-    var rateCtl = S.slider({ labelKey: "k.rate", min: Math.log(0.002) / Math.LN10, max: Math.log(2) / Math.LN10, step: 0.001, value: Math.log(0.2) / Math.LN10,
+    var rateCtl = S.slider({ labelKey: "k.rate", min: Math.log(0.002) / Math.LN10, max: Math.log(2) / Math.LN10, step: 0.001, value: Math.log(0.2) / Math.LN10, typed: { sig: 2, from: Sim.log10 },
       format: function (v) { return sigRound(Math.pow(10, v), 2).s; },
       on: function (v) { if (syncing) return; setRate(sigRound(Math.pow(10, v), 2).v); } });
 

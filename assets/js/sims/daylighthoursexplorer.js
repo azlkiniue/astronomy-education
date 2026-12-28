@@ -604,6 +604,7 @@ Sim.create({
     var syncing = false;
     S.group("dh.set");
     var latC = S.slider({ labelKey: "dh.lat", min: -90, max: 90, step: 0.1, value: 41,
+      typed: { digits: 1, sides: function () { return [t("dh.N"), t("dh.S")]; } },
       format: function () { return latString(); },
       on: function (v) { if (!syncing) setLatitude(v); } });
     var dayC = S.slider({ labelKey: "dh.day", min: 0, max: 364, step: 1, value: 43,

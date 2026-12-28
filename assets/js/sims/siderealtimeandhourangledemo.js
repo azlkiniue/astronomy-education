@@ -152,17 +152,17 @@ Sim.create({
     /* ------------------------------------------------------------- controls */
     var syncing = false;
     S.group("ha.obs");
-    var stCtl = S.slider({ labelKey: "ha.st", min: 0, max: 23.99, value: 2, step: 0.01,
+    var stCtl = S.slider({ labelKey: "ha.st", min: 0, max: 23.99, value: 2, step: 0.01, typed: { digits: 2 },
       format: function (v) { return v.toFixed(2) + " h"; },
       on: function () { if (!syncing) onSiderealTimeChanged(); } });
-    var latCtl = S.slider({ labelKey: "ha.lat", min: -90, max: 90, value: 41, step: 0.1,
+    var latCtl = S.slider({ labelKey: "ha.lat", min: -90, max: 90, value: 41, step: 0.1, typed: { digits: 1 },
       format: function (v) { return v.toFixed(1) + "°"; },
       on: function () { if (!syncing) { onLatitudeChanged(); S.requestDraw(); } } });
     S.group("ha.star");
-    var raCtl = S.slider({ labelKey: "ha.ra", min: 0, max: 23.99, value: 4, step: 0.01,
+    var raCtl = S.slider({ labelKey: "ha.ra", min: 0, max: 23.99, value: 4, step: 0.01, typed: { digits: 2 },
       format: function (v) { return v.toFixed(2) + " h"; },
       on: function (v) { if (!syncing) setStarLocation({ dec: decCtl.value(), ra: v }); } });
-    var decCtl = S.slider({ labelKey: "ha.dec", min: -90, max: 90, value: 30, step: 0.1,
+    var decCtl = S.slider({ labelKey: "ha.dec", min: -90, max: 90, value: 30, step: 0.1, typed: { digits: 1 },
       format: function (v) { return v.toFixed(1) + "°"; },
       on: function (v) { if (!syncing) setStarLocation({ dec: v, ra: raCtl.value() }); } });
     var hint = document.createElement("p");

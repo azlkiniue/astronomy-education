@@ -311,7 +311,12 @@ a.chip:hover { text-decoration: none; color: var(--text); border-color: var(--ac
   background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
 }
 .ctl .typed.typing { font-style: italic; }
-.ctl .typed:disabled { opacity: 0.45; }
+.ctl .side {
+  padding: 4px 8px; font: inherit; color: inherit; cursor: pointer;
+  background: var(--bg-soft, var(--bg)); border: 1px solid var(--border); border-radius: 8px;
+}
+.ctl .side:hover { border-color: var(--accent); }
+.ctl .typed:disabled, .ctl .side:disabled { opacity: 0.45; }
 /* labels under a slider, each placed along the track by its own left: calc() */
 .slider-scale { position: relative; height: 22px; margin-top: -2px; }
 .slider-scale button {

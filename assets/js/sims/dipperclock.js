@@ -27,7 +27,7 @@ Sim.create({
       "dc.details": "show details", "dc.now": "Set to system clock", "dc.reset": "Reset",
       "dc.rTime": "clock time", "dc.rDate": "date", "dc.rLST": "sidereal time",
       "dc.rDipper": "Dipper angle",
-      "dc.hint": "The Dipper swings round the pole once a sidereal day, so it gains about four minutes on your clock every night. Hold the time fixed and step through the year to see the same hour show a different sky. You can also drag the clock's hands, or the marker on the month strip.",
+      "dc.hint": "The Dipper swings round the pole once a sidereal day, so it gains about four minutes on your clock every night. Hold the time fixed and step through the year to see the same hour show a different sky. You can also drag the clock's hands, or the marker on the month strip, or type a time (14:30) and a date (20 or Mar 20).",
       "dc.bigDipper": "Big\nDipper", "dc.littleDipper": "Little\nDipper",
       "dc.north": "North\nStar", "dc.cas": "Cassiopeia", "dc.N": "N",
       "dc.sky": "Looking north", "dc.clock": "Time and date controls",
@@ -41,7 +41,7 @@ Sim.create({
       "dc.reset": "Atur ulang",
       "dc.rTime": "waktu jam", "dc.rDate": "tanggal", "dc.rLST": "waktu sideris",
       "dc.rDipper": "sudut Biduk",
-      "dc.hint": "Biduk mengitari kutub sekali setiap hari sideris, sehingga ia mendahului jam Anda sekitar empat menit tiap malam. Tahan waktunya lalu telusuri setahun untuk melihat jam yang sama menampilkan langit yang berbeda. Jarum jam dan penanda pada pita bulan juga dapat diseret.",
+      "dc.hint": "Biduk mengitari kutub sekali setiap hari sideris, sehingga ia mendahului jam Anda sekitar empat menit tiap malam. Tahan waktunya lalu telusuri setahun untuk melihat jam yang sama menampilkan langit yang berbeda. Jarum jam dan penanda pada pita bulan juga dapat diseret, atau ketik waktu (14:30) dan tanggal (20 atau 20 Mar).",
       "dc.bigDipper": "Biduk\nBesar", "dc.littleDipper": "Biduk\nKecil",
       "dc.north": "Bintang\nUtara", "dc.cas": "Cassiopeia", "dc.N": "U",
       "dc.sky": "Menghadap utara", "dc.clock": "Kendali waktu dan tanggal",
@@ -128,10 +128,13 @@ Sim.create({
     /* ------------------------------------------------------------- controls */
     S.group("dc.ctl");
     var timeCtl = S.slider({ labelKey: "dc.time", min: 0, max: 1439 / 1440, value: 0.05, step: 1 / 1440,
-      format: function (v) { return hhmm(v); },
+      typed: { text: hhmm, read: Sim.readTime }, format: hhmm,
       on: function (v) { tod = v; refresh(); } });
+    function dateText(v) { var q = dateOf(v); return I18N.t("m" + q.m) + " " + q.d; }
     var doyCtl = S.slider({ labelKey: "dc.doy", min: 0, max: 364, value: 78, step: 1,
-      format: function (v) { var q = dateOf(v); return I18N.t("m" + q.m) + " " + q.d; },
+      typed: { text: dateText, read: function (text) {
+        return Sim.readDate(text, dateOf(doy).m, MONTHS.slice(0, 12).map(function (_, m) { return I18N.t("m" + m); }));
+      } }, format: dateText,
       on: function (v) { doy = v; refresh(); } });
     var detCtl = S.toggle({ labelKey: "dc.details", value: true,
       on: function (v) { details = v; } });

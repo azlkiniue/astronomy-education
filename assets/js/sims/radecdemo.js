@@ -259,10 +259,10 @@ Sim.create({
 
     /* ---- controls: the Star Position and Labels panels ---- */
     S.group("rd.pos");
-    var raCtl = S.slider({ labelKey: "rd.ra", min: 0, max: 24, step: 0.1, value: 4,
+    var raCtl = S.slider({ labelKey: "rd.ra", min: 0, max: 24, step: 0.1, value: 4, typed: { digits: 1 },
       format: function (v) { return v.toFixed(1) + " " + I18N.t("rd.h"); },
       on: function (v) { if (!syncing) setStarLocation({ ra: v, dec: decCtl.value() }, true); } });
-    var decCtl = S.slider({ labelKey: "rd.dec", min: -90, max: 90, step: 0.1, value: 60,
+    var decCtl = S.slider({ labelKey: "rd.dec", min: -90, max: 90, step: 0.1, value: 60, typed: { digits: 1 },
       format: function (v) { return v.toFixed(1) + "°"; },
       on: function (v) { if (!syncing) setStarLocation({ ra: raCtl.value(), dec: v }, true); } });
     var hint = document.createElement("p");
