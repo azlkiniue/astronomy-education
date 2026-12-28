@@ -16,6 +16,7 @@
      S.group(labelKey)
      S.slider({labelKey,min,max,value,step,unit,format,on}) -> {value(),set(v),input}
        cyclic: true   goes round: dragged past one end, the handle comes back in at the other
+       typed: {…}     the value stands in a box that can be typed in (see typedBox below)
      S.toggle({labelKey,value,on})         -> {value(),set(b),input}
      S.select({labelKey,value,options,on}) -> {value(),set(v),input}
      S.button({labelKey,primary,on})
@@ -136,6 +137,7 @@ window.Sim = (function () {
         input.min = o.min; input.max = o.max; input.step = o.step != null ? o.step : 1; input.value = o.value;
         ctl.appendChild(label); ctl.appendChild(input); controls.appendChild(ctl);
         var fmt = o.format || function (v) { return round(v) + (o.unit || ""); };
+        if (o.typed) return typedBox(S, o, input, val, fmt, refreshers);
         function refresh() { val.textContent = fmt(parseFloat(input.value)); }
         input.addEventListener("input", function () {
           refresh(); if (o.on) o.on(parseFloat(input.value)); S.requestDraw();
@@ -271,6 +273,89 @@ window.Sim = (function () {
       ev.preventDefault();
       put(by * input.step / span);
     });
+  }
+
+  /* What a learner typed, as a number. Flash adds up the digits, each divided by its power of ten; the sum can
+     land a hair above or below the number, which decides where half a step goes: with two decimals 0.145 gives
+     0.15 and 0.035 gives 0.03. */
+  function typedNumber(text) {
+    var m = /^([+\-]?)(\d*)\.?(\d*)$/.exec(text), sum = 0;
+    if (!m || !(m[2] + m[3])) return parseFloat(text);            // (with an exponent, or not a number)
+    (m[2] + m[3]).split("").forEach(function (digit, i) {
+      var power = m[2].length - 1 - i;
+      sum += power < 0 ? digit / Math.pow(10, -power) : digit * Math.pow(10, power);
+    });
+    return m[1] === "-" ? -sum : sum;
+  }
+
+  /* A slider's value as a box to type in, like the Originals' Standard Slider v6. Enter or leaving the box puts
+     the number in, Esc or taking hold of the slider puts the old one back. A number beyond the slider's ends
+     gives the end. The slider's option `typed` says how a number is read:
+       digits: 2     it is rounded to 2 decimals, or
+       sig: 3        to 3 significant digits
+       from: fn      the position on the slider it belongs to, where the two differ: on a logarithmic slider the
+                     position is the number's logarithm. Return NaN for a number that means nothing.
+       text: fn      what stands in the box, given the position. Without it the box holds the number that the
+                     text from `format` starts with, and what follows it, such as a unit, stands beside the box.
+     The slider stops only at its steps, but a typed number is kept as it is: value() and on() give its own
+     position. */
+  function typedBox(S, o, input, val, fmt, refreshers) {
+    var how = o.typed, min = +input.min, max = +input.max, pos = parseFloat(input.value), typing = false;
+    var box = el("input", "typed"), after = el("span");
+    if (typeof o.value === "number") pos = o.value;
+    box.type = "text"; box.autocomplete = "off"; box.maxLength = 12;
+    box.inputMode = min < 0 && !how.from ? "text" : "decimal";    // (a phone's number pad may have no minus)
+    [box, input].forEach(function (e) { e.setAttribute("data-i18n-attr", "aria-label:" + o.labelKey); });
+    val.appendChild(box); val.appendChild(after);
+
+    function refresh() {
+      var all = String(fmt(pos)), m = /^([-+\u2212]?\d[\d.,]*(?:e[-+]?\d+)?)([^]*)$/i.exec(all);
+      if (!typing) box.value = how.text ? how.text(pos) : m ? m[1] : all;
+      after.textContent = m && !how.text ? m[2] : "";
+    }
+    function rounded(n) {
+      if (how.digits != null) return Math.round(n / Math.pow(10, -how.digits)) / Math.pow(10, how.digits);
+      if (how.sig && n) {
+        var power = 1 + Math.floor(Math.log(Math.abs(n)) / Math.LN10) - how.sig;
+        return +(Math.round(n / Math.pow(10, power)) + "e" + power);
+      }
+      return n;
+    }
+    function put(p, told) {                                       // (the sim hears of it first: a text may tell of its values)
+      pos = Math.min(max, Math.max(min, p));
+      if (+input.value !== pos) input.value = pos;
+      if (o.on) o.on(told);
+      refresh();
+      S.requestDraw();
+    }
+    function still() { typing = false; box.classList.remove("typing"); }
+    function enter() {                                            // (not a number: the old one goes in again)
+      var n = typedNumber(box.value), p;
+      still();
+      if (isFinite(n)) { n = rounded(n); p = how.from ? how.from(n) : n; }
+      if (p == null || isNaN(p)) refresh(); else { p = Math.min(max, Math.max(min, p)); put(p, p); }
+    }
+    box.addEventListener("input", function () {
+      var clean = box.value.replace(/,/g, ".").replace(/\u2212/g, "-").replace(/[^0-9.Ee+\-]/g, "");
+      if (clean !== box.value) box.value = clean;
+      typing = true; box.classList.add("typing");
+    });
+    box.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter" && typing) enter();
+      else if (ev.key === "Escape") { still(); refresh(); }
+    });
+    box.addEventListener("blur", function (ev) {
+      if (!typing) return;
+      if (ev.relatedTarget === input) { still(); refresh(); } else enter();
+    });
+    input.addEventListener("input", function () { still(); put(+input.value, +input.value); });
+    if (o.cyclic) goRound(input);
+    new MutationObserver(function () { box.disabled = input.disabled; })
+      .observe(input, { attributes: true, attributeFilter: ["disabled"] });
+
+    refreshers.push(refresh); refresh();
+    return { input: input, value: function () { return pos; },
+      set: function (v) { put(+v, parseFloat(v)); } };
   }
 
   return { create: create };
