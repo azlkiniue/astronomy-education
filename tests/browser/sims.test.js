@@ -77,6 +77,7 @@ describe("Next-gen sims in a browser", { concurrency: true }, () => {
       return [...was.filter(x => !is.includes(x)).map(x => `${screen}: ${x} isn't there any more`), ...is.filter(x => !was.includes(x)).map(x => `${screen}: ${x} is new`)];
     })))).flat(), "something has moved"));
     it("never scrolls sideways (S39)", async () => none(await everywhere("S39"), "it is wider than the screen"));
+    it("shows every number whole in the box it is typed in (S39)", async () => none(await everywhere("box"), "a number is cut off"));
     it("has touch areas of at least 44 × 44 px (S40)", async () => none(await everywhere("S40"), "a touch area is too small"));
     it("has no text smaller than 12 px (S41)", async () => none(await everywhere("S41"), "a text is too small"));
 

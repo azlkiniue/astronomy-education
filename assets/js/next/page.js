@@ -217,6 +217,8 @@
       const d = /** @type {Next.Range} */ (at.vars[name]), { min, max, unit } = d;
       if (min === undefined || max === undefined) throw Error(`${name} has no min and max, so it can't have a slider`);
       const tens = d.spaced === "tens", to = tens ? Math.log10 : (/** @type {number} */ x) => x, from = tens ? (/** @type {number} */ x) => 10 ** x : to;
+      /** How many digits wide a number is. A mark between digits takes less room than one of them. @param {string} s */
+      const long = s => s.length - 0.6 * (s.match(/[.,]/g) ?? []).length;
       const says = (/** @type {number} */ x) => plain(at.show(name, x)), set = (/** @type {number} */ x) => at.set({ [name]: snap(d, x) });
       const bar = attr(attr(el("input"), "aria-label", called), "aria-valuetext", () => says(at.v[name]) + (unit ? " " + unit : "")), typed = attr(el("input"), "aria-label", called);
       bar.type = "range"; bar.min = String(to(min)); bar.max = String(to(max)); bar.step = tens || !d.step ? "any" : String(d.step);
@@ -227,7 +229,7 @@
         bar.value = String(to(x));
         bar.style.setProperty("--p", (to(x) - to(min)) / (to(max) - to(min)) * 100 + "%");
         if (document.activeElement !== typed) typed.value = says(x);
-        typed.style.minWidth = Math.max(low.length, high.length) * 0.58 + 0.95 + "rem";
+        typed.style.setProperty("--long", String(Math.max(long(low), long(high))));
       });
       bar.oninput = () => set(from(Number(bar.value)));
       bar.onkeydown = e => {
