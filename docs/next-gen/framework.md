@@ -136,7 +136,7 @@ Two kinds cover what the standard asks. The framework keeps the question, the co
 - `covers` names the views and numbers that stay hidden until the learner has answered. In `reach` they stay hidden until Check, so nobody finds the answer by sweeping around.
 - The Why view explains what is on show, so it would give the answer away too. It waits until the learner has answered, without being told.
 - In `reach`, a goal that is already met is never asked: the framework poses another case. After a miss, any change covers the answer again. Once the goal is met, it stays open.
-- A control that would change what the question asks about stands still meanwhile: `off: now => now.asked?.id === "put"`. In the pilot, "Put it there" asks what Earth sees, so "View from" stays on Earth. Otherwise the view, the arrow and Why would show something else than the explanation says.
+- A control that would change what the question asks about stands still meanwhile: `off: now => now.asked?.id === "put"`. In the pilot, "Put it there" asks what Earth sees, so "View from" stays on Earth and the view can't be hidden. Otherwise the view, the arrow and Why would show something else than the explanation says.
 - The words for each idea are in `ideas`. For `reach`, `rule` explains a miss that no idea does.
 
 ## Script order
