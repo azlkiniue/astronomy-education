@@ -1,13 +1,15 @@
-/* The Inventory check, the part a machine can do (ADR 0002): for every finished Next-gen sim, its Inventory is complete and
-   names real parts of the sim, and its Brief has all its parts. The format is in docs/inventory/README.md. */
+/* The Inventory check, the part a machine can do (ADR 0002): for every finished Next-gen sim, its Inventory is complete, names
+   real parts of the sim and is signed off, and its Brief has all its parts. The format is in docs/inventory/README.md.
+   While a sim is being built, a sign-off that is missing is only a note. On GitHub, which sets CI, it fails: on a pull request
+   and before a deploy. To see here what it would say there:  CI=1 npm test */
 "use strict";
 const { test } = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), { spawnSync } = require("node:child_process");
-const { root, read, sims, load } = require("./load.js"), { tables, allowed } = require("./inventory.js");
+const { root, read, sims, load } = require("./load.js"), { tables, parts, allowed, signedOff, together } = require("./inventory.js");
 
 const PREFIX = { Model: "M", Controls: "C", Readouts: "R", Text: "T", Views: "P" };
 
 for (const home of sims.filter(s => s.page.startsWith("next-sims/"))) test(`${home.id}: Inventory and Brief`, async t => {
-  const inventory = read(`docs/inventory/${home.id}.md`), brief = read(`docs/brief/${home.id}.md`), page = tables(inventory);
+  const inventory = read(`docs/inventory/${home.id}.md`), brief = read(`docs/brief/${home.id}.md`), page = tables(inventory), says = parts(brief);
   const { Next, sim } = load(home), at = Next._.visit(sim, "en", Next.random(1)), ids = new Set();
   const controls = new Set([...sim.controls, ...Object.values(sim.folds ?? {}).flat(), ...sim.time ? [sim.time.of] : []].flatMap(c => typeof c === "string" ? c : c.of)), views = ["main", "second", "third", "why"].filter(v => sim[v]);
   const dragged = new Set(views.flatMap(v => Object.entries(sim[v].things ?? {}).filter(x => x[1].drag).map(x => x[0]))), time = sim.time ? ["time.play", "time.pause", ...sim.time.back ? ["time.back"] : []] : [];
@@ -55,18 +57,21 @@ for (const home of sims.filter(s => s.page.startsWith("next-sims/"))) test(`${ho
   });
 
   await t.test("the Brief has all its parts, and every Wrong idea has a source and an answer", () => {
-    const parts = Object.fromEntries(brief.split(/^## /m).slice(1).map(p => [p.slice(0, p.indexOf("\n")).trim(), p.slice(p.indexOf("\n")).trim()]));
-    for (const part of ["Goals", "Wrong ideas", "Main picture", "First action", "Challenges", "Model extensions", "Added to what the Original shows", "Corrections", "Exemptions"]) assert.ok(parts[part]?.length > 3, `the Brief says nothing under "${part}"`);
-    const goals = parts.Goals.match(/^\d\. /gm).length;
+    for (const part of ["Goals", "Wrong ideas", "Main picture", "First action", "Challenges", "Model extensions", "Added to what the Original shows", "Left out", "Corrections", "Exemptions"]) assert.ok(says[part]?.length > 3, `the Brief says nothing under "${part}"`);
+    const goals = says.Goals.match(/^\d\. /gm).length;
     assert.ok(goals >= 1 && goals <= 3, `${goals} goals`);
-    const corrected = Object.keys(PREFIX).flatMap(table => page[table]).filter(row => /\bCorrected\b/.test(row.at(-1))).map(row => row[0]);
-    assert.equal(corrected.length > 0, !/^None\b/.test(parts.Corrections), `rows that say "Corrected": ${corrected.join(", ") || "none"}, and the Brief's Corrections: ${parts.Corrections.slice(0, 40)}`);
+    const rows = Object.keys(PREFIX).flatMap(table => page[table]);
+    assert.equal(together(rows, /\bCorrected\b/, says.Corrections), "");
+    assert.equal(together(rows, /\bleft out\b/i, says["Left out"]), "");
     for (const row of tables(brief)["Wrong ideas"]) assert.ok(row.length === 3 && row.every(x => x.length > 3), row.join(" | "));
   });
 
   await t.test("its model is run against the Original rebuild", () => assert.ok(fs.existsSync(path.join(root, `tests/${home.id}.run.test.js`))));
 
-  const [before, after] = page["Signed off"];
-  assert.ok(!before.includes("–"), "the Inventory wasn't signed off before the build");
-  if (after?.includes("–")) t.diagnostic(`${home.id} is still to be signed off after the build`);
+  await t.test("everyone who has to check it has signed it off", t => {
+    const { faults, missing } = signedOff(page["Signed off"] ?? []);
+    assert.deepEqual(faults, []);
+    for (const check of missing) t.diagnostic(`${home.id} is not signed off yet: ${check}`);
+    if (process.env.CI) assert.deepEqual(missing, [], "it is not signed off");
+  });
 });
