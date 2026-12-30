@@ -27,12 +27,12 @@ Sim.create({
       "so.ctl": "Lintang", "so.lat": "lintang",
       "so.steps": "Bangun langitnya",
       "so.s1": "Tahap 1: tampilkan kutub", "so.s2": "Tahap 2: tampilkan ekuator langit",
-      "so.s3": "Tahap 3: tampilkan jalur ekuinoks", "so.s4": "Tahap 4: tampilkan jalur soltis",
+      "so.s3": "Tahap 3: tampilkan jalur ekuinoks", "so.s4": "Tahap 4: tampilkan jalur solstis",
       "so.rNCP": "kutub langit utara", "so.rNoon": "ketinggian matahari tengah hari saat ekuinoks",
-      "so.rSum": "saat soltis musim panas", "so.rWin": "saat soltis musim dingin",
+      "so.rSum": "saat solstis musim panas", "so.rWin": "saat solstis musim dingin",
       "so.hint": "Seret bolanya untuk mengubah arah pandang. Jalur harian Matahari selalu sejajar ekuator langit — hanya deklinasinya yang berubah sepanjang tahun.",
       "so.ncp": "KLU", "so.scp": "KLS", "so.ce": "Ekuator Langit",
-      "so.eq": "Jalur Ekuinoks", "so.ss": "Jalur Soltis Musim Panas", "so.ws": "Jalur Soltis Musim Dingin",
+      "so.eq": "Jalur Ekuinoks", "so.ss": "Jalur Solstis Musim Panas", "so.ws": "Jalur Solstis Musim Dingin",
       "so.N": "U", "so.E": "T", "so.S": "S", "so.W": "B"
     }
   },
@@ -41,7 +41,7 @@ Sim.create({
         "<p>On the equinoxes the Sun sits on the celestial equator, so it rises due east, sets due west, and is up for twelve hours. On the solstices it runs a parallel circle 23.4° above or below — rising and setting well north or well south of east and west, and spending correspondingly more or less of the circle above the horizon.</p>" +
         "<p>Every daily path is parallel to the celestial equator, tilted from vertical by your latitude. Slide the latitude and watch the whole structure tip: at the pole the paths lie flat and the Sun circles without setting, and at the equator they stand upright and every day is twelve hours long.</p>",
     id: "<p>Bangunlah langit sepotong demi sepotong, maka gerak Matahari tak lagi terasa membingungkan. Mula-mula kutub langit: langit berputar pada garis yang menembus keduanya, dan kutub yang tampak berada pada ketinggian yang sama dengan lintang Anda. Lalu ekuator langit, lingkaran yang tepat 90° dari kedua kutub, yang memotong ufuk Anda tepat di timur dan tepat di barat berapa pun lintangnya.</p>" +
-        "<p>Pada ekuinoks Matahari berada di ekuator langit, sehingga ia terbit tepat di timur, terbenam tepat di barat, dan berada di atas ufuk selama dua belas jam. Pada soltis ia menempuh lingkaran sejajar 23,4° di atas atau di bawahnya — terbit dan terbenam jauh di utara atau jauh di selatan titik timur dan barat, dan menghabiskan bagian lingkaran yang lebih besar atau lebih kecil di atas ufuk.</p>" +
+        "<p>Pada ekuinoks Matahari berada di ekuator langit, sehingga ia terbit tepat di timur, terbenam tepat di barat, dan berada di atas ufuk selama dua belas jam. Pada solstis ia menempuh lingkaran sejajar 23,4° di atas atau di bawahnya — terbit dan terbenam jauh di utara atau jauh di selatan titik timur dan barat, dan menghabiskan bagian lingkaran yang lebih besar atau lebih kecil di atas ufuk.</p>" +
         "<p>Setiap jalur harian sejajar ekuator langit, condong dari tegak sebesar lintang Anda. Geser lintangnya dan amati seluruh susunan itu miring: di kutub jalur-jalur itu mendatar dan Matahari beredar tanpa terbenam, sedangkan di ekuator jalur-jalur itu tegak dan setiap hari berlangsung dua belas jam.</p>"
   },
   build: function (S) {
