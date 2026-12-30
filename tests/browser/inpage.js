@@ -382,6 +382,64 @@
     at.reset(); await settle();
     return [...out.values()].map(o => o.says);
   };
+  /** Whether the question is on show when a Challenge starts and after Next, and the Challenge's card after "Back to Explore". Each button
+   *  is pressed with the page scrolled as little and as far as it can be pressed at all: with everything closed, and with everything
+   *  open in the option that makes the panel longest. What is on show already has to stay where it is. `full` does it in full screen. */
+  check.asks = async full => {
+    const { at } = check, side = document.querySelector(".side"), question = document.querySelector(".ask"), offers = all(".offer").map(e => e.dataset.offer), out = new Map();
+    const card = id => document.querySelector(`[data-offer="${id}"]`), go = ([y, inner]) => { scrollTo({ top: y, behavior: "instant" }); side.scrollTo({ top: inner, behavior: "instant" }); }, place = () => [scrollY, side.scrollTop];
+    /** All of it: not outside the window or the panel, and not under the picture. Its first and last few px have no letters in them. */
+    const shows = (e, few = 3) => { const r = e.getBoundingClientRect(); return [r.top + few, (r.top + r.bottom) / 2, r.bottom - few].every(y => e.contains(document.elementFromPoint(r.left + Math.min(20, r.width / 2), y))); };
+    /** The first and the last place where a button can be pressed. In full screen the panel scrolls by itself. */
+    const spots = b => {
+      const last = document.documentElement.scrollHeight - innerHeight, list = [];
+      for (const inner of new Set([0, /auto|scroll/.test(getComputedStyle(side).overflowY) ? side.scrollHeight - side.clientHeight : 0])) {
+        const good = [];
+        for (let y = 0; ; y = Math.min(last, y + 20)) { go([y, inner]); const r = b.getBoundingClientRect(); if (whose(r.left + r.width / 2, r.top + r.height / 2) === b) good.push(y); if (y >= last) break; }
+        if (good.length) list.push([good[0], inner], [good.at(-1), inner]);
+      }
+      if (!list.length) throw Error(`${called(b)} can't be pressed`);
+      return [...new Map(list.map(spot => [String(spot), spot])).values()];
+    };
+    const ways = [[Element.prototype, "scrollIntoView"], [Element.prototype, "scrollBy"], [Element.prototype, "scrollTo"], [HTMLElement.prototype, "focus"], [window, "scrollBy"], [window, "scrollTo"]].map(([on, name]) => ({ on, name, own: on[name] }));
+    /** Presses it from every spot, and sees whether `what` is on show then. `ready` brings back the state before the press. */
+    const press = async (button, what, name, state, ready) => {
+      await ready();
+      for (const spot of spots(button())) {
+        await ready(); go(spot);
+        const from = place(), where = `pressed with ${from[1] ? `the panel scrolled to ${Math.round(from[1])} px` : `the page scrolled to ${Math.round(from[0])} px`}, ${state}`;
+        let jump = 0;
+        for (const { on, name, own } of ways) on[name] = function (...how) { const had = shows(what(), 1), was = place(), back = own.apply(this, how); if (had) jump += Math.abs(scrollY - was[0]) + Math.abs(side.scrollTop - was[1]); return back; };
+        try { button().click(); } finally { for (const { on, name, own } of ways) on[name] = own; }
+        await settle();
+        const r = what().getBoundingClientRect(), much = r.top < 0 ? `${Math.round(-r.top)} px above the window` : r.bottom > innerHeight ? `${Math.round(r.bottom - innerHeight)} px below the window` : "behind the picture or the edge of the panel";
+        if (!shows(what())) out.set(name, `${name} is ${much}, ${where}`);
+        else if (jump > 1) out.set(name + " jumps", `${name} was on show, and still the page jumps ${Math.round(jump)} px, ${where}`);
+      }
+    };
+    const next = () => all(".go").find(seen), leave = document.querySelector(".leave");
+    const answer = async () => {
+      const { setTimeout: later } = window;
+      window.setTimeout = f => later(f, 0);                                  // Why comes into view a moment later: here at once
+      try { (all(".answers button").find(seen) ?? next()).click(); } finally { window.setTimeout = later; }
+      await new Promise(done => later(done, 5));
+    };
+    const fresh = async (option, open) => {
+      at.leave(); at.reset(); at.set(option);
+      for (const fold of all("details")) fold.open = open || fold.matches(".small .numfold");
+      all(".tabs button").at(-1)?.click(); await frame();
+    };
+    if (full) { document.querySelector(".fullbtn").click(); await settle(); }
+    let longest = {}, most = 0;
+    for (const [name, d] of Object.entries(at.vars)) for (const x of "options" in d ? d.options : typeof d.start === "boolean" ? [true, false] : []) { await fresh({ [name]: x }, true); all(".tabs button")[0]?.click(); await frame(); if (side.scrollHeight > most) { most = side.scrollHeight; longest = { [name]: x }; } }
+    for (const [option, open] of [[{}, false], [longest, true]]) for (const id of offers) {
+      const state = `${open ? `everything open, ${Object.entries(option).map(([name, x]) => `${name}: ${x}`)}` : "the start"}${full ? ", in full screen" : ""}`, explore = () => fresh(option, open), asked = async () => { await explore(); card(id).click(); }, answered = async () => { await asked(); await answer(); };
+      await press(() => card(id), () => question, `the question of "${id}"`, state, explore);
+      await press(next, () => question, `the question of "${id}" after Next`, state, answered);
+      for (const [how, ready] of [["", asked], [" after an answer", answered]]) await press(() => leave, () => card(id), `the card of "${id}", back in Explore${how},`, state, ready);
+    }
+    return [...out.values()];
+  };
   /** Where everything on show stands. */
   check.places = () => all("body *").filter(e => seen(e) && !e.closest(".over")).map(e => { const r = e.getBoundingClientRect(); return `${called(e)} at ${[r.left, r.top, r.width, r.height].map(Math.round).join(", ")}`; });
 

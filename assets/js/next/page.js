@@ -464,7 +464,7 @@
       const called = () => { const w = at.now.text[name]; return typeof w === "string" ? w : at.words(name).name; };
       return add(el("div"), say(el("dt"), called), say(el("dd"), () => at.covers(name) ? "?" : says(at.now)));
     })));
-    const numPane = add(el("div", "pane numpane"), numbers, mark("numbers")), whyPane = el("div", "pane whypane"), chalPane = el("div", "pane chalpane");
+    const side = el("aside", "side"), numPane = add(el("div", "pane numpane"), numbers, mark("numbers")), whyPane = el("div", "pane whypane"), chalPane = el("div", "pane chalpane");
     const resetBtn = only(button("reset", () => `${icon.reset}<span>${t("reset")}</span>`, () => {
       help(false); shut();
       resume = whyOpen = false; turn = 0; tab = "controls";
@@ -478,8 +478,20 @@
     let chal = null;
     if (sim.challenges) {
       const words = () => at.words(at.ask?.id ?? "");
+      /** Gives it the focus and brings it into view, clear of the picture that stays over the panel on a phone. The page stays where it is when
+       *  all of it is on show already, so the browser can't do this: it would also scroll for the margins in next.css, which keep it off the edge.
+       *  @param {HTMLElement | null} e */
+      const turnTo = e => {
+        if (!e) return;
+        e.focus({ preventScroll: true });
+        const b = e.getBoundingClientRect(), c = card.getBoundingClientRect(), over = narrow.matches && b.left < c.right ? c.height : 0;   // held sideways, the picture is beside it
+        const part = side.contains(e) ? side.getBoundingClientRect() : null;    // in full screen the panel scrolls by itself
+        if (b.top >= Math.max(over, part?.top ?? 0) - 2 && b.bottom <= Math.min(innerHeight, part?.bottom ?? innerHeight) + 2) return;   // 2 px have no letters in them
+        e.style.setProperty("--over", over + "px");
+        e.scrollIntoView({ block: "nearest", behavior: glide() });
+      };
       /** @param {string} id */
-      const pose = id => { help(false); shut(); whyOpen = false; at.pose(id); show(); question.focus({ preventScroll: true }); };
+      const pose = id => { help(false); shut(); whyOpen = false; at.pose(id); show(); turnTo(question); };
       const after = () => { if (at.ask?.verdict && !at.ask.verdict.ok && why && !narrow.matches) { whyOpen = true; showWhy(); } show(); if (!again.hidden) again.focus({ preventScroll: true }); };
 
       const offers = add(only(el("div", "offers"), () => !at.ask), say(el("h2"), () => t("challenges")), Object.keys(sim.challenges).map(id => {
@@ -516,14 +528,14 @@
       const again = only(button("go", () => t("again"), () => { if (at.ask) pose(at.ask.id); }), () => !!at.ask?.verdict);
       const leave = only(button("leave", () => `${icon.shut}<span>${t("leave")}</span>`, () => {
         const id = at.ask?.id; whyOpen = false; at.leave(); show();
-        /** @type {HTMLElement | null} */ (offers.querySelector(`[data-offer="${id}"]`))?.focus({ preventScroll: true });
+        turnTo(offers.querySelector(`[data-offer="${id}"]`));
       }), () => !!at.ask);
       chal = { offers: add(el("section", "chal"), offers), run: add(only(el("div", "run"), () => !!at.ask), question, score, answers, verdict, check, again), leave };
     }
 
     /* ---------------------------------------------------------------- the two layouts */
 
-    const tabs = attr(el("div", "tabs"), "aria-label", () => at.now.text.title), side = el("aside", "side"), foot = add(el("div", "sidefoot"), chal?.leave, resetBtn);
+    const tabs = attr(el("div", "tabs"), "aria-label", () => at.now.text.title), foot = add(el("div", "sidefoot"), chal?.leave, resetBtn);
     tabs.setAttribute("role", "tablist");
     /** @type {{ [tab: string]: HTMLElement }} */
     const panes = { controls, numbers: numPane, ...why && { why: whyPane }, ...chal && { challenges: chalPane } };
