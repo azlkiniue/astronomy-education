@@ -36,6 +36,10 @@ _Avoid_: manifest, spec, checklist, parity record
 The proof that a Next-gen sim keeps every item on its Sim's Inventory.
 _Avoid_: parity check, fidelity check, nothing-lost test
 
+**Second checker**:
+Whoever compares a Next-gen sim with its Original and with the Next-gen standard without having built it. By default it is an agent with a fresh context.
+_Avoid_: reviewer, tester, reader (the reader checks the Indonesian)
+
 ### The next-gen standard
 
 **Next-gen standard**:
@@ -55,7 +59,7 @@ The view someone who knows an Original would recognise it by: its central scene 
 _Avoid_: main view, hero, stage
 
 **Brief**:
-The short page written before a Next-gen sim is designed: its learning goals, the Wrong ideas it targets, its Main picture, its first action, its Challenges if it has any, what it adds to or corrects in what the Original shows, and any Model extension or exemption from the standard it needs.
+The short page written before a Next-gen sim is designed: its learning goals, the Wrong ideas it targets, its Main picture, its first action, its Challenges if it has any, what it adds to, leaves out of or corrects in what the Original shows, and any Model extension or exemption from the standard it needs.
 _Avoid_: spec, design doc, teaching plan
 
 **Wrong idea**:

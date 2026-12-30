@@ -4,7 +4,7 @@ One file per Sim, `<id>.md`: everything its Original conveys, written from the O
 
 ## The parts of a file
 
-1. **Signed off.** Who checked it, when, and what. It is filled in twice, before the build and after it.
+1. **Signed off.** [Who checked it](#signed-off), when, what, and what was found.
 2. **Model, Controls, Readouts, Text and Views.** One table each. A row has:
    - an id: M, C, R, T or P (for picture) and a number
    - what the Original has
@@ -13,6 +13,22 @@ One file per Sim, `<id>.md`: everything its Original conveys, written from the O
 
    A row of Controls also has [the values](#the-values-of-a-control) that the Original allowed, just before that.
 3. **The starting list.** Everything the tools pulled out of the Original, each with the rows it went to, or "left out" and why.
+
+## Signed off
+
+One row for each check, in this order. The first cell has the date and the name of the check.
+
+| The check | Who | What |
+|---|---|---|
+| before the build | the second checker | the Inventory against the running Original, and the Brief |
+| the Brief | the maintainer | their yes to the Brief |
+| after the build | the second checker | every view against the Original, and every requirement that needs an eye |
+| the Indonesian | the reader | every text, as decided in [How is the Indonesian written and checked for 103 sims?](https://github.com/azlkiniue/astronomy-education/issues/24) |
+| after a change | whoever looked again | only what changed. One more row each time |
+
+The last cell says what was found and what was done about it, or "nothing to change". [When a Next-gen sim is done](../next-gen/done.md) says what each check covers. For the pilot, the maintainer was the second checker.
+
+Today a machine only sees that the first row is filled in. [Before batch 1](https://github.com/azlkiniue/astronomy-education/issues/35), it will fail when one of the first four is missing.
 
 ## What "kept as" says
 

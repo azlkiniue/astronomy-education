@@ -1,0 +1,88 @@
+# When a Next-gen sim is done
+
+What has to be true before a Next-gen sim counts as done, and before a batch goes live. Every batch's spec links to this page. It says who checks what; the rules themselves are in the pages it links to. The terms are defined in [`GLOSSARY.md`](../../GLOSSARY.md).
+
+Decided on 2026-12-30 in [How is a Next-gen sim checked and shipped after the pilot?](https://github.com/azlkiniue/astronomy-education/issues/23)
+
+## A sim is done when
+
+| | What | Who |
+|---|---|---|
+| 1 | Its rebuild has been compared with the Original, and fixed where it differs ([how](../inventory/README.md#the-model-run)). | the builder |
+| 2 | Its [Inventory](../inventory/README.md) and its [Brief](standard.md#the-brief) are complete. | the builder, and `npm run check` |
+| 3 | The Inventory has been compared with the running Original, and the Brief has been read. **Signed off.** | the second checker |
+| 4 | The Brief has a yes. **Signed off.** The build waits for it. | the maintainer |
+| 5 | `npm run check` and `npm run check:browser` pass. | the builder |
+| 6 | Every view has been compared with the Original, in every option it has. The pictures are in the pull request. | the second checker |
+| 7 | Every requirement that needs an eye has been gone through, in [the standard](standard.md) and in the Family pattern, on a phone and a laptop screen and in both languages. **Signed off.** | the second checker |
+| 8 | Its Indonesian has been read, as decided in [How is the Indonesian written and checked for 103 sims?](https://github.com/azlkiniue/astronomy-education/issues/24) **Signed off.** | the reader |
+
+Each sign-off is a row in the table at the top of the sim's Inventory file ([how to write one](../inventory/README.md#signed-off)).
+
+## A batch is done when
+
+1. All of its sims are done.
+2. The code review is finished, and the second checker has looked again at every sim it changed.
+3. The second checker has looked again at every earlier sim [whose pictures changed](#when-a-shared-drawing-or-the-framework-changes).
+4. What the batch taught is written into the standard, its Family pattern and [the batches](batches.md).
+5. The maintainer has tried every sim, has read the part of the Indonesian that is theirs, and says yes to the merge. That yes is the last sign-off, and the merge records it.
+6. After the deploy, an agent has opened every sim of the batch on the live site without an error.
+
+## How the second checker works
+
+It is an agent with a fresh context that didn't build the sim.
+
+- **Before the build, it starts from the running Original, not from the Inventory.** It tries every control and every option, and writes down what it sees and what it can do. Only then does it read the Inventory and compare the two. A row that is missing shows up only this way.
+- **After the build, it opens the Original and the sim side by side** and goes through every option, not only the opening one. The first version of the pilot's Moon passed every check and never turned. The maintainer saw it, on a phone.
+- **It takes the requirements one at a time**, and says for each one whether it holds.
+- **It never changes the sim, its Inventory or its Brief.** The builder does, and the same checker looks again at that part. If they still disagree after two rounds, the maintainer decides. The other sims go on meanwhile.
+
+Its full instructions are written and tried on the pilot in [Try the second checker on the pilot](https://github.com/azlkiniue/astronomy-education/issues/35), before batch 1.
+
+## What the maintainer does
+
+The maintainer looks twice in each batch:
+
+1. **Before the build**, at the Briefs, all in one sitting. In the batch's tickets this is a ticket of its own, labelled `ready-for-human`, and every ticket that builds a sim waits for it.
+2. **Before the batch goes live**, at every sim, once, on a phone or a laptop. The batch has one private page on claude.ai for this. It lists the sims, each with a picture of its Original, a link to the running Original, and what is new to try.
+
+When the maintainer has found nothing in two batches in a row that the second checker missed, the second look covers only the sims with something new and the ones the checker flagged.
+
+### What always waits for the maintainer
+
+1. Anything that goes to `main`, because that puts it live. Small fixes count too.
+2. An exemption, from the standard or from the Inventory check.
+3. Correcting something that the Original gets wrong.
+4. Leaving out something that a learner could see or do in the Original.
+5. A change to the standard, the look, a Family pattern or the glossary.
+6. Downloading a file, or adding a package.
+
+The Brief lists 2, 3 and 4, so one yes covers them. If one comes up during the build, that sim waits for an answer and the others go on. The builder and the second checker settle everything else.
+
+## When something changes after a sign-off
+
+### The maintainer wants something changed
+
+1. The batch isn't merged yet. All of it waits.
+2. An agent writes the maintainer's points in the pull request, and makes the changes on the batch's branch.
+3. All checks run again.
+4. The second checker looks at what changed, and adds a row to that sim's table.
+5. The maintainer tries the changed sims again, and says yes or asks for another round.
+
+| The change | Where it is written, besides the sim |
+|---|---|
+| only this sim | nowhere |
+| what the sim teaches | its Brief, which needs the maintainer's yes again |
+| something every sim should have | the standard or the look |
+
+### When a shared drawing or the framework changes
+
+Every sim that uses it changes too, also the ones that are live. Before a batch is merged, pictures of every finished sim are taken from before and after the change, on the same machine. The second checker looks at each sim whose pictures differ, and adds a row to its table. The pictures go into the pull request, for the maintainer.
+
+The command for this is built in [the same issue](https://github.com/azlkiniue/astronomy-education/issues/35), before batch 1.
+
+### A live sim turns out wrong
+
+It gets an issue, and a small pull request of its own that waits for the maintainer's yes. The checks run, and the second checker looks at what changed and adds a row.
+
+The sim stays live meanwhile, because taking it down breaks every link that people have shared. If it shows something false and the fix takes long, the maintainer decides whether to take it down.

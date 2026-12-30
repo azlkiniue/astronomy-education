@@ -7,17 +7,22 @@ Decided on 2026-12-28 in [What is the batch roster and order?](https://github.co
 ## The rules
 
 - **A batch comes from one Family** and has 4 to 10 sims. The four biggest families are split in two, by the drawings their sims share. The one exception is Lunar Phase Simulator, an Orbit view that needs the sky sphere and so waits for batch 5.
-- **A batch is one spec, built on one branch.** It goes live all at once, when that branch is merged.
+- **A batch is one spec, built on one branch.** The spec links to [when a sim and a batch are done](done.md). It goes live all at once, when that branch is merged.
 - **A batch is complete only when all of its sims are.** If one gets stuck, the batch waits for it. No sim is moved to another batch to get around that.
 - **Batches run one at a time**, in the order below, because two at once could both change the framework.
 - **A batch leaves behind what it learned.** Before it is merged, it writes that into the standard, its Family pattern and this page.
 
 ## Before batch 1
 
-Two questions have to be settled:
+Two jobs have to be finished:
 
-1. [How is a Next-gen sim checked and shipped after the pilot?](https://github.com/azlkiniue/astronomy-education/issues/23)
-2. [How is the Indonesian written and checked for 103 sims?](https://github.com/azlkiniue/astronomy-education/issues/24)
+1. [Try the second checker on the pilot, and build the picture comparison and the sign-off check](https://github.com/azlkiniue/astronomy-education/issues/35)
+2. [Get the Indonesian ready for batch 1](https://github.com/azlkiniue/astronomy-education/issues/34)
+
+Settled, both on 2026-12-30:
+
+- [when a sim and a batch are done](done.md), and what waits for the maintainer
+- [how the Indonesian is written and checked](https://github.com/azlkiniue/astronomy-education/issues/24)
 
 Done, both on 2026-12-28:
 
@@ -33,8 +38,10 @@ Done, both on 2026-12-28:
 3. **Each sim goes through the same steps:**
    1. Compare the rebuild with its Original and fix what differs ([how](../inventory/README.md#the-model-run)). This holds for every sim, also where the table says *matches* or *fixed early*: the pilot's rebuild had three differences nobody knew of.
    2. Write the Inventory, then the Brief. They are written here and not ahead of the batches, because whoever builds the sim has to read the Original anyway.
-   3. A second checker reads both.
+   3. A second checker reads both, and the maintainer says yes to the Brief.
    4. Build the sim, run the checks, and have the second checker compare it with the Original.
+
+   [The full list](done.md#a-sim-is-done-when) says who does what, and where it is signed off.
 4. **A sim that is already richer than its Original** gets a true Original rebuild first ([ADR 0001](../adr/0001-next-gen-sims-beside-frozen-original-rebuilds.md)): write the Inventory, build the rebuild, check it against the Original, then check the richer sim against the rebuild.
 
 The pilot took about 30 minutes of an agent's working time. Later sims won't make the version switch or the first drawings again, but many have more controls and more text.

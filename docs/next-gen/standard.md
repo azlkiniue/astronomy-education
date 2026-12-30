@@ -7,14 +7,14 @@ Decided on 2026-12-24 in [What is the next-gen standard?](https://github.com/azl
 ## How to read it
 
 - Every requirement has a number, such as S12, for a Brief or a review to cite. A number is never reused. A new requirement takes the next free one.
-- Each one ends with how it is checked. **Machine**: a script can decide it in CI. **Eye**: the second checker decides it, the same one who signs off the Inventory check and did not build the sim. `npm run check` does this for S2, S8 and S32, S8 in each sim's own model run. `npm run check:browser` does it for S13, S33 and S38 to S41. [What they can't see](framework.md#in-a-browser) is still checked by eye.
+- Each one ends with how it is checked. **Machine**: a script can decide it in CI. **Eye**: the second checker decides it, the same one who signs off the Inventory check and did not build the sim ([how](done.md#how-the-second-checker-works)). `npm run check` does this for S2, S8 and S32, S8 in each sim's own model run. `npm run check:browser` does it for S13, S33 and S38 to S41. [What they can't see](framework.md#in-a-browser) is still checked by eye.
 - A Family pattern may add requirements. It never waives one.
-- One sim may be let off a requirement only when its Brief gives the reason and the second checker accepts it.
+- One sim may be let off a requirement only when its Brief gives the reason and the maintainer accepts it.
 - `gravalgebra`, `keplers_third`, `synodic-period`, `snellslaw` and `balloon` meet all of it, like every other sim. Their pass is lighter only because much of each sim already exists.
 
 ## The Brief
 
-- **S1.** Every Next-gen sim has a Brief at `docs/brief/<id>.md`. The builder writes it right after the Inventory and before any design. The second checker reads both before the build starts. *Eye.*
+- **S1.** Every Next-gen sim has a Brief at `docs/brief/<id>.md`. The builder writes it right after the Inventory and before any design. The second checker reads both, and the maintainer says yes to the Brief, before the build starts. *Eye.*
 - **S2.** The Brief has these parts. *Machine: every part is filled in. Eye: what it says.*
   - **Goals.** One to three learning goals, each a sentence a learner could finish ("doubling the distance cuts the force to a quarter").
   - **Wrong ideas.** The ones the sim targets, each with its source: a study, the Originals' teaching material, or marked as the author's own guess.
@@ -23,6 +23,7 @@ Decided on 2026-12-24 in [What is the next-gen standard?](https://github.com/azl
   - **Challenges.** What they are, or that the sim has none.
   - **Model extensions.** Every one, or none.
   - **Added to what the Original shows.** Names, numbers and lines the Original doesn't have, or none. They don't change the model.
+  - **Left out.** What a learner could see or do in the Original and can't in the sim, with the reason, or none.
   - **Corrections.** Where the Original is wrong and the sim isn't, with how we know, or none. The [Inventory check](../inventory/README.md#the-model-run) takes them into account.
   - **Exemptions.** Every requirement the sim is let off, with the reason, or none.
 - **S3.** Every Wrong idea in the Brief is answered somewhere in the sim: by a Challenge, by something the learner can try, or at least by a sentence in the help or the About. *Eye.*
@@ -121,6 +122,7 @@ This part says what every sim has. A Family pattern says which and how, for its 
 
 ## Settled elsewhere
 
+- When a sim is done, who checks it, and what waits for the maintainer: [`done.md`](done.md), from [How is a Next-gen sim checked and shipped after the pilot?](https://github.com/azlkiniue/astronomy-education/issues/23)
 - Which sims are built together, and in what order: [`batches.md`](batches.md), from [What is the batch roster and order?](https://github.com/azlkiniue/astronomy-education/issues/13)
 - What a sim must keep from its Original, and how that is proved: the Inventory check, in [ADR 0002](../adr/0002-inventory-from-the-original-model-run-against-the-frozen-rebuild.md).
 - Where a Next-gen sim lives and how it sits beside the other versions: [ADR 0001](../adr/0001-next-gen-sims-beside-frozen-original-rebuilds.md).

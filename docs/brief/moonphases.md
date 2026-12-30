@@ -46,6 +46,10 @@ None of these changes the model.
 - Names in the picture, and the orbits as lines.
 - The day of the month, the day of the year, the phase's name and how much of the lit half is in view. The Original's code has the eight names and gives new, half and full moon 12 hours on each side, but never shows them. The rebuild also shows the angle between the Sun and the Moon. That one goes, because no goal needs it.
 
+## Left out
+
+None. Everything a learner could see or do in the Original is in the sim.
+
 ## Corrections
 
 The Original is wrong here, and the Next-gen sim isn't (V16).

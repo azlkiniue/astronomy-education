@@ -89,7 +89,7 @@ The checks run on every pull request, and on `main` before each deploy. A failur
 
 - The Node checks use Node's own test runner. The browser checks use Playwright, in Chromium and WebKit, the engines behind Chrome and Safari.
 - The browser checks can read text drawn on a canvas too, by wrapping `fillText`: its size, and its contrast with what is behind it. They can't see a hit area unless it is an HTML element.
-- Each run saves stills of every sim, on a phone and a laptop screen and in both languages, for the second checker. No machine compares them, because that fails on every font or browser update.
+- Each run saves stills of every sim, on a phone and a laptop screen and in both languages, for the second checker. No machine compares them with an older run, because that fails on every font or browser update. Comparing a batch with `main` on the same machine does work, and [comes before batch 1](done.md#when-a-shared-drawing-or-the-framework-changes).
 - `npm run check` runs everything in the table that doesn't need a browser, and [what else Node can see in every sim](framework.md#testing-a-sim). `npm run check:browser` runs [the rest](framework.md#in-a-browser). Both find a new sim by themselves.
 - [`checks.yml`](../../.github/workflows/checks.yml) runs both on every pull request, and [`deploy.yml`](../../.github/workflows/deploy.yml) calls it before each deploy. The stills are kept with each run for two weeks, as `stills-1` and so on.
 - To deploy without the checks: Actions → Deploy to GitHub Pages → Run workflow, and tick "Skip the checks".

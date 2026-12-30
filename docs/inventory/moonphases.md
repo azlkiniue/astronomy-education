@@ -4,10 +4,14 @@ Original: `originals/classaction/animations/lunarcycles/moonphases.swf`, live at
 
 ## Signed off
 
-| When | Who | What was checked |
-|---|---|---|
-| 28 December 2026, before the build | the maintainer | The Inventory against the Original, and the [Brief](../brief/moonphases.md) |
-| 28 December 2026, after the build | the maintainer | The finished sim by eye, on a laptop and a phone |
+| When | Who | What was checked | What was found |
+|---|---|---|---|
+| 28 December 2026, before the build | the maintainer | The Inventory against the Original | Not written down |
+| 28 December 2026, the Brief | the maintainer | The [Brief](../brief/moonphases.md) | Not written down |
+| 28 December 2026, after the build | the maintainer | The finished sim by eye, on a laptop and a phone | Nothing to change |
+| 30 December 2026, after a change | the maintainer | The column "Values" under Controls, which was added on 28 December, after the build was signed off | Nothing to change |
+
+Also on 28 December, after the sign-off, the new browser checks found two texts that lay on something bright: "Sinar Matahari" in the Why view, on a phone held sideways, and the ✗ on a wrong answer. The first was moved and the second got a dark background. The checks pass.
 
 ## Model
 
