@@ -6,6 +6,8 @@
     "check": "npm run types && npm run versions:check && npm test",
     "check:browser": "node --test --test-force-exit tests/browser/sims.test.js",
     "check:planted": "node tests/browser/planted.js",
+    "pictures": "node tests/browser/pictures.js",
+    "look": "node tests/browser/look.js",
     "types": "tsc -p tsconfig.json && tsc -p tsconfig.models.json && tsc -p tsconfig.framework.json",
     "test": "node --test \"tests/*.test.js\"",
     "versions": "node tools/next-versions.js",
