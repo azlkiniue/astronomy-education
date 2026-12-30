@@ -56,7 +56,7 @@ const MoonphasesStrings = Next.strings({
     shown: { name: "Tampilan Bulan", help: "Sembunyikan gambar Bulan, perkirakan sendiri bentuknya, lalu tampilkan lagi." },
 
     second:  { name: "Tampilan Bulan", help: "Bulan dilihat dari pangkal panah merah muda, dengan arah utara di atas. Di langit yang sebenarnya, Bulan bisa tampak miring atau rebah, seperti yang sering terlihat dari Indonesia." },
-    numbers: { help: "Fase menyatakan seberapa banyak dari separuh Bulan yang terang dapat Anda lihat: setengahnya pada fase “separuh”, dan lebih dari itu pada fase “cembung”. Dilihat dari Bumi, “awal” berarti membesar, “akhir” berarti mengecil, dan pada fase “separuh” Bulan berjarak seperempat orbit dari posisi bulan baru." },
+    numbers: { help: "Separuh Bulan selalu terang, dan fase menyatakan seberapa besar bagiannya yang terlihat: “separuh” berarti setengahnya, “cembung” lebih dari itu. Dilihat dari Bumi, “awal” berarti bagian itu membesar, “akhir” mengecil, dan pada fase “separuh”, Bulan berada seperempat orbit dari posisi bulan baru." },
     phase: "Fase", lit: "Bagian terang piringan Bulan", dayOfYear: "Hari dalam setahun",
     phases: ["Bulan Baru", "Sabit Awal", "Separuh Awal", "Cembung Awal", "Purnama", "Cembung Akhir", "Separuh Akhir", "Sabit Akhir"],
     why: { you: "Anda", sunlight: "Sinar Matahari", unseen: "Bagaimana memperkirakan bentuk Bulan?", asks: ["Mengapa gelap?", "Mengapa sabit?", "Mengapa separuh?", "Mengapa lebih dari separuh?", "Mengapa purnama?"], help: "Gambar Bulan yang diperbesar dan dilihat dari atas, dengan tepi merah muda pada separuh yang menghadap Anda. Dari separuh itu, hanya bagian terangnya yang terlihat." },
