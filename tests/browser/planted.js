@@ -6,7 +6,7 @@ const fs = require("node:fs"), os = require("node:os"), path = require("node:pat
 const root = path.join(__dirname, "../.."), NEXT = "assets/js/next/", MOON = "assets/js/next-sims/moonphases/", CSS = NEXT + "next.css", PAGE = NEXT + "page.js", VIEW = MOON + "view.js", INVENTORY = "docs/inventory/moonphases.md";
 
 /** The names of the checks, as in sims.test.js. */
-const DISK = "opens from disk", STILL = "opens still", STOPS = "stops the animation when", REACH = "still reaches every value", NUMBERS = "writes and reads numbers", TEXT = "contrast in every text", LINE = "contrast in every line", SIDEWAYS = "never scrolls sideways", LAID = "is laid out the same", STAYS = "in view while there is room", BOX = "whole in the box", TOUCH = "touch areas", SIZE = "no text smaller";
+const DISK = "opens from disk", STILL = "opens still", STOPS = "stops the animation when", REACH = "still reaches every value", NUMBERS = "writes and reads numbers", TYPES = "straight after a press", TEXT = "contrast in every text", LINE = "contrast in every line", SIDEWAYS = "never scrolls sideways", LAID = "is laid out the same", STAYS = "in view while there is room", BOX = "whole in the box", TOUCH = "touch areas", SIZE = "no text smaller";
 const style = rule => [[CSS, null, rule]];
 /** A link over two lines, whose middle is the text between them. Where a text wraps by itself differs from machine to machine. */
 const WRAPPED = [[MOON + "strings.js", ">Moon Inclination</a>", ">Moon<br>Inclination</a>"], [MOON + "strings.js", ">Inklinasi Bulan</a>", ">Inklinasi<br>Bulan</a>"]];
@@ -37,6 +37,9 @@ const mistakes = [
   ["a number on the canvas is written without the language (S33)", NUMBERS, /"29\.5" against "29\.5"/, [[VIEW, "ctx.strokeStyle = pic.colour.line;", 'ctx.font = `${16 * u}px sans-serif`; ctx.fillStyle = "#fff"; ctx.fillText("29.5", 40, 40); ctx.strokeStyle = pic.colour.line;']]],
   ["a text has the English number in Indonesian (S33)", NUMBERS, /29\.5/, [[MOON + "strings.js", "selang waktu itu 29,5 hari", "selang waktu itu 29.5 hari"]]],
   ["a box reads the comma as thousands (S33)", NUMBERS, /in the box of \w+ is read as/, [[NEXT + "core.js", 'return asThousands || Number(s.replace(",", "."));', 'return asThousands || Number(s.replace(",", ""));']], "eclipsing-binary"],
+
+  ["a press in a number box leaves the old number standing", TYPES, /typing 241 in the box of eyeX gives/, [[PAGE, "e.preventDefault(); if (!whole()) typed.select();", ""]]],
+  ["the cursor can't be put between two digits", TYPES, /a second press in the box of eyeX doesn't put the cursor there/, [[PAGE, "if (document.activeElement !== typed) addEventListener(\"mouseup\", e => { if (document.activeElement !== typed) return; e.preventDefault(); if (!whole()) typed.select(); }", "addEventListener(\"mouseup\", e => { e.preventDefault(); typed.select(); }"]]],
 
   ["a text is too dim (S38)", TEXT, /:1 "Educational/, style(".foot { color: #55607f; }")],
   ["a text in the picture lies on something bright (S38)", TEXT, /:1 "(Sun|Matahari)" in lab name/, [[VIEW, 'pic.place("sun", sun.x, sun.y, { r: rs });', 'pic.label(now.text.sun.name, sun.x, sun.y);'], [VIEW, "draw(pic, { v, r }) {\n      const { ctx, u, k }", "draw(pic, now) {\n      const { v, r } = now, { ctx, u, k }"]]],
