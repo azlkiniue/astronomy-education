@@ -28,7 +28,7 @@ One row for each check, in this order. The first cell has the date and the name 
 
 The last cell says what was found and what was done about it, or "nothing to change". [When a Next-gen sim is done](../next-gen/done.md) says what each check covers. For the pilot, the maintainer was the second checker.
 
-A row counts once it has a date and all its cells are filled in. A cell that is still open has a "–". The check also fails when somebody signs who can't: the yes to the Brief is only the maintainer's.
+A row counts once it has a date in the form "3 January 2027" and all its cells are filled in. A cell that is still open has a "–". The check also fails when somebody signs who can't: the yes to the Brief is only the maintainer's.
 
 While a sim is being built, `npm run check` only names the first four rows that are still missing. On GitHub it fails, on a pull request and before a deploy. To see here what it would say there:
 

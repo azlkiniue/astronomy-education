@@ -17,7 +17,7 @@ Decided on 2026-12-30 in [How is a Next-gen sim checked and shipped after the pi
 | 7 | Every requirement that needs an eye has been gone through, in [the standard](standard.md) and in the Family pattern, on a phone and a laptop screen and in both languages. **Signed off.** | the second checker |
 | 8 | Its Indonesian has been read, as decided in [How is the Indonesian written and checked for 103 sims?](https://github.com/azlkiniue/astronomy-education/issues/24) **Signed off.** | the reader |
 
-Each sign-off is a row in the table at the top of the sim's Inventory file ([how to write one](../inventory/README.md#signed-off)).
+Each sign-off is a row in the table at the top of the sim's Inventory file ([how to write one](../inventory/README.md#signed-off)). When one is missing, the checks fail on the pull request and before a deploy.
 
 ## A batch is done when
 
@@ -37,7 +37,9 @@ It is an agent with a fresh context that didn't build the sim.
 - **It takes the requirements one at a time**, and says for each one whether it holds.
 - **It never changes the sim, its Inventory or its Brief.** The builder does, and the same checker looks again at that part. If they still disagree after two rounds, the maintainer decides. The other sims go on meanwhile.
 
-Its full instructions are written and tried on the pilot in [Try the second checker on the pilot](https://github.com/azlkiniue/astronomy-education/issues/35), before batch 1.
+Its full instructions, with its tool and what to say to start one, are in [What the second checker does](second-checker.md).
+
+They were tried on 30 December 2026, on a copy of the pilot with 11 mistakes planted in it, which the machine checks all let through. A fresh agent found every one, and also faults that were really there ([the list](https://github.com/azlkiniue/astronomy-education/issues/35)). For both checks together, it needed a little over half an hour.
 
 ## What the maintainer does
 
@@ -79,7 +81,11 @@ The Brief lists 2, 3 and 4, so one yes covers them. If one comes up during the b
 
 Every sim that uses it changes too, also the ones that are live. Before a batch is merged, pictures of every finished sim are taken from before and after the change, on the same machine. The second checker looks at each sim whose pictures differ, and adds a row to its table. The pictures go into the pull request, for the maintainer.
 
-The command for this is built in [the same issue](https://github.com/azlkiniue/astronomy-education/issues/35), before batch 1.
+```bash
+npm run pictures
+```
+
+It takes the pictures in WebKit, from the commit where the branch left `main` and from the folder as it is now: every option of every choice, and everything that can be opened, on a phone and a laptop screen and in both languages. It lists the sims whose pictures differ, and saves each pair in `stills/compare/`. Then it prints the command that puts up to 50 of them into the pull request, with some from every sim. One sim takes about 20 seconds.
 
 ### A live sim turns out wrong
 
