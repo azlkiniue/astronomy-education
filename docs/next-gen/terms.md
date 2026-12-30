@@ -46,7 +46,7 @@ The maintainer may choose otherwise. The source then says "our choice".
 | full | penuh | – | A planet's phase: *fase penuh*. *Purnama* is only for the Moon | [Wikipedia](https://id.wikipedia.org/wiki/Venus) | 2026-12-30 |
 | lit part | bagian terang | – | – | [Bosscha](https://bosscha.itb.ac.id/download/materi-edukasi/Buku%20Saku%20Tentang%20Bulan.pdf) | 2026-12-30 |
 | lit half | separuh yang terang | – | The half of a planet or moon that faces the Sun. *Separuh terang* alone can also mean half-lit | [Bosscha](https://bosscha.itb.ac.id/download/materi-edukasi/Buku%20Saku%20Tentang%20Bulan.pdf) | 2026-12-30 |
-| disc | piringan | – | The round face of the Sun, the Moon or a planet, as it looks from here | [Bosscha](https://bosscha.itb.ac.id/id/gmt2023/serba-serbi-gerhana/ragam-gerhana-matahari/) | new |
+| disc | piringan | – | The round face of the Sun, the Moon or a planet, as it looks from here | [Bosscha](https://bosscha.itb.ac.id/id/gmt2023/serba-serbi-gerhana/ragam-gerhana-matahari/) | 2026-12-30 |
 | sunlight | sinar Matahari | – | – | [Bosscha](https://bosscha.itb.ac.id/download/materi-edukasi/Buku%20Saku%20Tentang%20Bulan.pdf) | 2026-12-30 |
 | eclipse | gerhana | – | – | [KBBI](https://kbbi.web.id/gerhana) | 2026-12-30 |
 | orbit | orbit | garis edar | – | [KBBI](https://kbbi.web.id/orbit) | 2026-12-30 |
