@@ -173,11 +173,11 @@
     id: {
       site: "Astronomy Education", topics: "Topik", all: "Semua 126", back: "Semua simulasi", language: "Bahasa",
       version: "Versi", next: "Baru", rebuild: "Lama", original: "Awal (Flash)",
-      full: "Layar penuh", unfull: "Keluar dari layar penuh", more: "Lainnya", help: "Bantuan", unhelp: "Tutup bantuan", helpTip: "Tekan tanda ? untuk membaca penjelasannya.",
-      controls: "Kontrol", numbers: "Angka", why: "Mengapa", challenges: "Tantangan", reset: "Setel ulang", about: "Tentang simulasi ini",
-      play: "Putar", pause: "Jeda", toStart: "Kembali ke awal", second: "Pandangan kedua", across: "{x}, kiri ke kanan", up: "{x}, bawah ke atas",
-      answer: "Jawaban {n}", yours: "jawaban Anda", right: "Benar.", check: "Periksa", again: "Soal lain", leave: "Kembali menjelajah", score: "{right} dari {tries} benar",
-      foot: "Karya edukatif yang terinspirasi dari UNL Astronomy Education Group (NAAP & ClassAction). Tidak berafiliasi dengan UNL."
+      full: "Layar penuh", unfull: "Keluar dari layar penuh", more: "Lainnya", help: "Bantuan", unhelp: "Tutup bantuan", helpTip: "Tekan tanda ? untuk membaca penjelasan bagian di sampingnya.",
+      controls: "Kontrol", numbers: "Data", why: "Mengapa", challenges: "Tantangan", reset: "Atur ulang", about: "Tentang simulasi ini",
+      play: "Putar", pause: "Jeda", toStart: "Kembali ke awal", second: "Tampilan kedua", across: "{x}, dari kiri ke kanan", up: "{x}, dari bawah ke atas",
+      answer: "Pilihan {n}", yours: "jawaban Anda", right: "Benar.", check: "Periksa", again: "Soal lain", leave: "Kembali menjelajah", score: "{right} dari {tries} benar",
+      foot: "Dibuat ulang untuk keperluan pendidikan, terinspirasi oleh karya UNL Astronomy Education Group (NAAP & ClassAction). Tidak berafiliasi dengan UNL."
     }
   };
 
