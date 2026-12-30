@@ -54,6 +54,10 @@ _Avoid_: template, family standard
 A group of 4 to 10 Sims, nearly always from one Family, whose Next-gen sims are built together and go live together. It is complete only when all of them are.
 _Avoid_: wave, milestone, sprint
 
+**Term list**:
+The one list of the Indonesian words every Next-gen sim uses for the same thing: astronomy terms, control words and the words titles are made of.
+_Avoid_: glossary (that is this page), dictionary, word list
+
 **Main picture**:
 The view someone who knows an Original would recognise it by: its central scene or, for a bare calculator, its equation with the numbers written in.
 _Avoid_: main view, hero, stage

@@ -80,7 +80,7 @@ A Challenge is optional. S21 to S25 hold for a sim that has one.
 - **S29.** The key idea is stated in full only in Challenge feedback and in the About. The About sits below the sim, starts closed and runs to about 150 words. *Eye.*
 - **S30.** Explanatory text the Inventory keeps from the Original goes into the help beside the thing it describes, or else into the About, rewritten in the sim's own voice. It may take the About past 150 words. A label in the Original that states a conclusion moves there too. Such a text may be two actions away, one to open the help and one to open its note. Everything else on the Inventory is at most one away. *Eye.*
 - **S31.** The text is written for an introductory college student who isn't majoring in science. Each technical term is explained the first time it appears in the sim, so a strong SMA (upper secondary) student can follow. *Eye.*
-- **S32.** Every string exists in English and Indonesian. The Indonesian uses *Anda* and reads as natural Indonesian, not as a word-for-word translation. *Machine: both languages are there. Eye: the wording.*
+- **S32.** Every string exists in English and Indonesian. The Indonesian uses *Anda* and reads as natural Indonesian, not as a word-for-word translation. How it is written and read is in [`indonesian.md`](indonesian.md), and a term is the same in every sim, as in [the Term list](terms.md). *Machine: both languages are there. Eye: the wording.*
 - **S33.** Numbers follow the page's language everywhere, text on the canvas included: "299,792.5" in English, "299.792,5" in Indonesian. A box the learner types in reads numbers the same way. *Machine.*
 
 ## Look
@@ -126,6 +126,7 @@ This part says what every sim has. A Family pattern says which and how, for its 
 - Which sims are built together, and in what order: [`batches.md`](batches.md), from [What is the batch roster and order?](https://github.com/azlkiniue/astronomy-education/issues/13)
 - What a sim must keep from its Original, and how that is proved: the Inventory check, in [ADR 0002](../adr/0002-inventory-from-the-original-model-run-against-the-frozen-rebuild.md).
 - Where a Next-gen sim lives and how it sits beside the other versions: [ADR 0001](../adr/0001-next-gen-sims-beside-frozen-original-rebuilds.md).
+- Who writes the Indonesian, who reads it, and which word is used for what: [`indonesian.md`](indonesian.md) and [`terms.md`](terms.md), from [How is the Indonesian written and checked for 103 sims?](https://github.com/azlkiniue/astronomy-education/issues/24)
 - The shared look, the palette and the page layout: [`look.md`](look.md), from [What does a Next-gen sim page look like?](https://github.com/azlkiniue/astronomy-education/issues/10)
 - How a sim is written, and what every sim gets without asking: [`framework.md`](framework.md), with the reasons in [ADR 0005](../adr/0005-a-next-gen-sim-is-declarations.md)
 - What the sims are built with and what runs the machine checks: [`stack.md`](stack.md), with the reasons in [ADR 0004](../adr/0004-next-gen-sims-plain-scripts-html-over-canvas.md)

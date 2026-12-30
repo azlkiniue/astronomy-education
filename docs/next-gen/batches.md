@@ -17,12 +17,12 @@ Decided on 2026-12-28 in [What is the batch roster and order?](https://github.co
 Two jobs have to be finished:
 
 1. [Try the second checker on the pilot, and build the picture comparison and the sign-off check](https://github.com/azlkiniue/astronomy-education/issues/35)
-2. [Get the Indonesian ready for batch 1](https://github.com/azlkiniue/astronomy-education/issues/34)
+2. [Get the Indonesian ready for batch 1](https://github.com/azlkiniue/astronomy-education/issues/34). It adds the words batch 1 needs to [the Term list](terms.md), builds the checks, changes the titles, and has the pilot translated again.
 
 Settled, both on 2026-12-30:
 
 - [when a sim and a batch are done](done.md), and what waits for the maintainer
-- [how the Indonesian is written and checked](https://github.com/azlkiniue/astronomy-education/issues/24)
+- [how the Indonesian is written and checked](indonesian.md)
 
 Done, both on 2026-12-28:
 
@@ -39,7 +39,8 @@ Done, both on 2026-12-28:
    1. Compare the rebuild with its Original and fix what differs ([how](../inventory/README.md#the-model-run)). This holds for every sim, also where the table says *matches* or *fixed early*: the pilot's rebuild had three differences nobody knew of.
    2. Write the Inventory, then the Brief. They are written here and not ahead of the batches, because whoever builds the sim has to read the Original anyway.
    3. A second checker reads both, and the maintainer says yes to the Brief.
-   4. Build the sim, run the checks, and have the second checker compare it with the Original.
+   4. Build the sim with its English, and have [its Indonesian](indonesian.md) translated.
+   5. Run the checks, have the second checker compare the sim with the Original, and have the Indonesian read.
 
    [The full list](done.md#a-sim-is-done-when) says who does what, and where it is signed off.
 4. **A sim that is already richer than its Original** gets a true Original rebuild first ([ADR 0001](../adr/0001-next-gen-sims-beside-frozen-original-rebuilds.md)): write the Inventory, build the rebuild, check it against the Original, then check the richer sim against the rebuild.
