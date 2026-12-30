@@ -5,76 +5,18 @@
      SHARD=2/6 npm run check:browser                           a part of the sims, for more than one machine
    The stills for the second checker go to stills/. */
 "use strict";
-const { describe, it, after } = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), os = require("node:os"), path = require("node:path"), { pathToFileURL } = require("node:url");
-const playwright = require("playwright"), { root, read, sims } = require("../load.js"), { tables, allowed } = require("../inventory.js");
+const { describe, it, after } = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path");
+const { root, read, sims } = require("../load.js"), { tables, allowed } = require("../inventory.js"), { visit, close, list, LANGS, SCREENS, SMALL, LARGE } = require("./open.js");
 
-const LANGS = ["en", "id"], HOME = "http://localhost/", PHONE = { deviceScaleFactor: 2, hasTouch: true, isMobile: true };
-const SCREENS = { "360 × 640": { viewport: { width: 360, height: 640 }, ...PHONE }, "640 × 360": { viewport: { width: 640, height: 360 }, ...PHONE }, "1280 × 720": { viewport: { width: 1280, height: 720 } } };
-const SMALL = "360 × 640", LARGE = "1280 × 720";
-
-const list = name => process.env[name]?.split(",").map(x => x.trim()).filter(Boolean), [part, parts] = (process.env.SHARD ?? "1/1").split("/").map(Number);
+const [part, parts] = (process.env.SHARD ?? "1/1").split("/").map(Number);
 const engines = list("ENGINES") ?? ["chromium", "webkit"], asked = list("SIMS"), stills = path.join(root, "stills");
 const chosen = asked ? asked.map(id => sims.find(s => s.id === id) ?? assert.fail(`there is no sim called "${id}"`)) : sims.filter(s => s.page.startsWith("next-sims/")).filter((_, i) => i % parts === part - 1);
 
-/* ================================================================ one page at a time, and never more than the machine can take */
-
-let free = Math.max(2, Math.floor(os.availableParallelism() * 0.75));
-/** @type {(() => void)[]} */ const waiting = [];
-async function turn(work) {
-  if (free > 0) free--; else await new Promise(go => waiting.push(go));
-  try { return await work(); } finally { const next = waiting.shift(); if (next) next(); else free++; }
-}
-
-/** The browser of each engine that is in use now, and every one that was started. */
-const running = {}, started = [], start = engine => { const browser = playwright[engine].launch(); started.push(browser); return browser; };
-const pause = ms => new Promise(done => setTimeout(done, ms).unref());
-/** A browser on a busy machine sometimes stops answering, or loses its page. That says nothing about the sim. */
-class Broken extends Error { }
-const LIMIT = Number(process.env.LIMIT ?? 150) * 1000, broke = e => e instanceof Broken || /has been closed|Target crashed|Page crashed|browserType\.launch|Timeout \d+ms exceeded/.test(e.message);
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
-/** Opens a sim, gives it to `work`, and closes it. When the browser breaks, it is done once more in a new one. */
-const visit = (engine, ...given) => turn(async () => {
-  const once = browser => Promise.race([open(browser, ...given), pause(LIMIT).then(() => { throw new Broken(`${engine} didn't answer for ${LIMIT / 1000} seconds`); })]), first = running[engine] ??= start(engine);
-  try { return await once(first); }
-  catch (e) {
-    if (!broke(e)) throw e;
-    console.error(`${engine} broke, so this page is opened once more: ${e.message.split("\n")[0]}`);
-    if (running[engine] === first) running[engine] = start(engine);                          // the pages that are still open in the old one can finish
-    return await once(running[engine]);
-  }
-});
-/** An error on the way is a failure, whatever the check is about. */
-async function open(browser, sim, lang, { screen = LARGE, motion = "reduce", disk = false, check = true }, work) {
-  const context = await (await browser).newContext({ ...SCREENS[screen], reducedMotion: motion, colorScheme: "dark", locale: "en-US" }), errors = [];
-  try {
-    // from disk, a browser doesn't let a page read its own pictures, so everything that measures is served
-    await context.route(/^https?:/, route => {
-      const { origin, pathname } = new URL(route.request().url()), file = path.join(root, decodeURIComponent(pathname));
-      if (disk || origin + "/" !== HOME) { errors.push(`it asks for ${route.request().url()}`); return route.abort(); }
-      if (!fs.existsSync(file)) return route.fulfill({ status: 404, body: "" });
-      return route.fulfill({ path: file, contentType: TYPES[path.extname(file)] });
-    });
-    if (check) await context.addInitScript({ path: path.join(__dirname, "inpage.js") });
-    const page = await context.newPage();
-    page.setDefaultTimeout(20000); page.setDefaultNavigationTimeout(90000);                 // a busy machine may take long to load a page
-    page.on("pageerror", e => errors.push(String(e.stack ?? e).split("\n").slice(0, 3).join(" ")));
-    page.on("console", m => { if (m.type() === "error") errors.push(m.text()); });
-    page.on("requestfailed", r => errors.push(`${r.url()} didn't load: ${r.failure()?.errorText}`));
-    page.on("response", r => { if (r.status() >= 400) errors.push(`${r.url()} isn't there`); });
-    await page.goto((disk ? pathToFileURL(path.join(root, sim.page)).href : HOME + sim.page) + "?lang=" + lang);
-    await page.waitForSelector("canvas", { state: "attached" }).catch(() => errors.push("there is no picture on the page"));
-    if (errors.length) assert.fail(`the page has errors\n  ${[...new Set(errors)].join("\n  ")}`);
-    if (check) await page.evaluate(() => __check.ready()); else await page.waitForTimeout(500);
-    const out = await work(page);
-    assert.deepEqual([...new Set(errors)], [], "the page has errors");
-    return out;
-  } finally { await Promise.race([context.close(), pause(5000)]); }
-}
 const none = (faults, what) => assert.equal(faults.length, 0, `${faults.length} ${faults.length === 1 ? "place where" : "places where"} ${what}:\n  ${faults.slice(0, 40).join("\n  ")}`);
 
 /* ================================================================ the checks */
 
-after(() => Promise.race([Promise.allSettled(started.map(async browser => (await browser).close())), pause(10000)]));
+after(close);
 
 describe("Next-gen sims in a browser", { concurrency: true }, () => {
   if (!chosen.length) it("has no sims to check here", () => { });
@@ -128,6 +70,12 @@ describe("Next-gen sims in a browser", { concurrency: true }, () => {
 
     it("has enough contrast in every text and mark (S38)", async () => none(await everywhere("S38"), "the contrast is too low"));
     it("has enough contrast in every line it draws (S38)", async () => none((await Promise.all([SMALL, LARGE].map(async screen => (await visit(engine, sim, "en", { screen }, page => page.evaluate(() => __check.faint()))).map(x => `${screen}: ${x}`)))).flat(), "a line is too faint"));
+    it("is laid out the same after the window had another size for a while", async () => none((await Promise.all([[LARGE, { width: 800, height: 720 }], [SMALL, { width: 1280, height: 720 }]].map(([screen, other]) => visit(engine, sim, "en", { screen }, async page => {
+      const places = () => page.evaluate(async () => { await __check.ready(); return __check.places(); }), was = await places();
+      for (const size of [other, SCREENS[screen].viewport]) { await page.setViewportSize(size); await page.evaluate(() => __check.ready()); }
+      const is = await places();
+      return [...was.filter(x => !is.includes(x)).map(x => `${screen}: ${x} isn't there any more`), ...is.filter(x => !was.includes(x)).map(x => `${screen}: ${x} is new`)];
+    })))).flat(), "something has moved"));
     it("never scrolls sideways (S39)", async () => none(await everywhere("S39"), "it is wider than the screen"));
     it("has touch areas of at least 44 × 44 px (S40)", async () => none(await everywhere("S40"), "a touch area is too small"));
     it("has no text smaller than 12 px (S41)", async () => none(await everywhere("S41"), "a text is too small"));

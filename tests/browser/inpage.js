@@ -238,12 +238,13 @@
 
   /** Every state a learner can bring the sim into with a press or two: each tab, fold, note, list of values and choice, Why,
    *  the menu, full screen, and each Challenge before and after an answer. Then a few places of everything that can be set.
-   *  `measure: false` only goes there, to see that nothing breaks. */
-  check.walk = async ({ measure = true, places = 6 } = {}) => {
+   *  `measure: false` only goes there, to see that nothing breaks. `picture` is called in every state. */
+  check.walk = async ({ measure = true, places = 6, picture = null } = {}) => {
     const { at } = check, faults = new Map(), states = {}, shown = what => all(what).filter(seen), tabs = () => shown(".tabs button");
     const see = async (name, { pressed = true } = {}) => {
       await settle();
       states[name] = null;
+      await picture?.(name);
       if (!measure) return;
       const fault = (rule, what) => { const key = `${rule} ${what}`; if (!faults.has(key)) faults.set(key, { rule, what, state: name }); };
       look(fault); states[name] = words();
@@ -298,6 +299,26 @@
     await press(shown(".reset")[0]);
     return { faults: [...faults.values()], states, wide: innerWidth };
   };
+  /** From here on the page never scrolls by itself. It brings Why into view 80 ms after it is opened, so a picture of the whole
+   *  page would come out differently before and after that. */
+  check.stay = () => { Element.prototype.scrollIntoView = window.scrollBy = () => { }; };
+  /** Every option of every choice, for the comparison of pictures: once from the opening screen, and once with every number and
+   *  the clock somewhere else, because a Moon that turns looks on day 0 like one that doesn't. The Why view is open. */
+  check.options = async picture => {
+    const { at } = check, why = () => all(".tabs button").filter(seen).find(tab => tab.getAttribute("aria-controls") === "pane-why") ?? all(".whybtn").filter(seen)[0];
+    const random = Next.random(11), moved = Object.fromEntries(Object.entries(at.vars).filter(([, d]) => !("options" in d) && typeof d.start !== "boolean").map(([name, d]) => { const low = d.min ?? d.start; return [name, Next._.snap(d, low + (0.2 + 0.6 * random()) * ((d.max ?? d.start + 100) - low))]; }));
+    for (const [name, d] of Object.entries(at.vars)) for (const x of "options" in d ? d.options : typeof d.start === "boolean" ? [true, false] : []) for (const [where, numbers] of [["", {}], [", moved", moved]]) {
+      at.reset(); await settle();
+      at.set({ ...numbers, [name]: x }); await settle();
+      const b = why(); if (b && b.getAttribute("aria-expanded") !== "true") b.click();
+      await settle(); await picture(`${name}: ${x}${where}`);
+      if (b?.matches(".whybtn")) b.click(); else all(".tabs button").filter(seen)[0]?.click();
+    }
+    at.reset(); await settle();
+  };
+  /** Where everything on show stands. */
+  check.places = () => all("body *").filter(e => seen(e) && !e.closest(".over")).map(e => { const r = e.getBoundingClientRect(); return `${called(e)} at ${[r.left, r.top, r.width, r.height].map(Math.round).join(", ")}`; });
+
   /** The lines in the pictures (S38), at the start and in a few places. */
   check.faint = async () => {
     const { at } = check, random = Next.random(3), out = new Map();
