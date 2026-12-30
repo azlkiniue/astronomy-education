@@ -74,6 +74,23 @@ test("in \"Put it there\" the Moon goes by the eight phases, and otherwise anywh
   assert.equal(drag() % 1, 0);
 });
 
+test("\"Put it there\" judges what Earth sees, whatever the learner can set meanwhile", () => {
+  const at = Next._.visit(sim, "en", Next.random(8)), { from } = model.variables, control = sim.controls.map(c => typeof c === "string" ? { of: c } : c).find(c => c.of === "from"), still = () => !!control.off?.(at.now);
+  assert.equal(still(), false, "in Explore, the learner looks from anywhere");
+  for (const start of from.options) for (let i = 0; i < 40; i++) {
+    at.set({ from: start }); at.pose("put");
+    for (const view of still() ? [at.v.from] : from.options) for (let station = 0; station < 8; station++) {
+      at.set({ from: view, day: station * 3.5 }); at.check();
+      const { goal, verdict } = at.ask, sees = model.compute(on(station * 3.5)).phase;
+      assert.equal(verdict.ok, sees === goal, `asked for ${goal} while Earth sees ${sees}, with View from on ${view}`);
+      // what stands beside the sentence, "as the view now shows", is what Earth sees too
+      assert.equal(at.now.r.phase, sees, `the view from ${view}`);
+      if (verdict.ok) { at.pose("put"); break; }
+    }
+    at.leave(); assert.equal(at.v.from, start, "and afterwards from where it was");
+  }
+});
+
 test("\"What will you see?\" asks about all three places, and its wrong answers fit the case", () => {
   const random = Next.random(3), seen = { earth: new Set(), sun: new Set(), space: new Set() }, deg = x => Math.round(Next.mod(x * DEG, 360));
   for (let i = 0; i < 600; i++) {
