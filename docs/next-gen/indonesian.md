@@ -52,6 +52,7 @@ From the pilot. When the same stiff phrasing keeps coming back, add an example h
 |---|---|
 | Itu bayangan cerminnya. Sisi yang terang selalu sisi yang menghadap Matahari, jadi periksa Matahari ada di sebelah mana Bulan. | Gambar itu terbalik kiri-kanan. Sisi Bulan yang terang selalu menghadap Matahari, jadi perhatikan di sebelah mana Matahari berada. |
 | Sembunyikan gambarnya untuk menebak sendiri seperti apa Bulan tampak, lalu tampilkan lagi. | Sembunyikan gambar ini, perkirakan sendiri bentuk Bulan, lalu tampilkan lagi. |
+| Di sini lamanya 28 hari, padahal selang waktu dari satu purnama ke purnama berikutnya sebenarnya 29,5 hari. | Di sini lamanya 28 hari. Sebenarnya, selang waktu dari satu purnama ke purnama berikutnya 29,5 hari. |
 
 ## For the reader
 
