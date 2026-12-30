@@ -3,8 +3,8 @@ Next.sim({
   id: "moonphases", original: "classaction/animations/lunarcycles/moonphases.swf", model: MoonphasesModel, strings: MoonphasesStrings,
   settings: { shown: { start: true } },
 
-  // "Put it there" asks what Earth sees, so the view, the arrow and Why have to stay with Earth until it is over
-  controls: [{ of: "from", off: now => now.asked?.id === "put" }, { of: ["eyeX", "eyeY"], named: "place", when: now => now.v.from === "space" }, "speed", "shown"],
+  // "Put it there" asks what Earth sees, and its answer points to the view. So the view stays there, and with Earth, until it is over
+  controls: [{ of: "from", off: now => now.asked?.id === "put" }, { of: ["eyeX", "eyeY"], named: "place", when: now => now.v.from === "space" }, "speed", { of: "shown", off: now => now.asked?.id === "put" }],
 
   time: { of: "day", lap: 28, step: 0.25, back: true, says: now => now.fill(now.text.day.now, { x: Math.floor(now.r.dayOfMonth) }) },
 

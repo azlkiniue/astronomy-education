@@ -75,16 +75,18 @@ test("in \"Put it there\" the Moon goes by the eight phases, and otherwise anywh
 });
 
 test("\"Put it there\" judges what Earth sees, whatever the learner can set meanwhile", () => {
-  const at = Next._.visit(sim, "en", Next.random(8)), { from } = model.variables, control = sim.controls.map(c => typeof c === "string" ? { of: c } : c).find(c => c.of === "from"), still = () => !!control.off?.(at.now);
-  assert.equal(still(), false, "in Explore, the learner looks from anywhere");
+  const at = Next._.visit(sim, "en", Next.random(8)), { from } = model.variables, still = name => !!sim.controls.map(c => typeof c === "string" ? { of: c } : c).find(c => c.of === name).off?.(at.now);
+  assert.deepEqual([still("from"), still("shown")], [false, false], "in Explore, the learner looks from anywhere, or hides the view");
   for (const start of from.options) for (let i = 0; i < 40; i++) {
-    at.set({ from: start }); at.pose("put");
-    for (const view of still() ? [at.v.from] : from.options) for (let station = 0; station < 8; station++) {
+    at.set({ from: start, shown: false }); at.pose("put");
+    if (!still("shown")) at.set({ shown: false });
+    for (const view of still("from") ? [at.v.from] : from.options) for (let station = 0; station < 8; station++) {
       at.set({ from: view, day: station * 3.5 }); at.check();
       const { goal, verdict } = at.ask, sees = model.compute(on(station * 3.5)).phase;
       assert.equal(verdict.ok, sees === goal, `asked for ${goal} while Earth sees ${sees}, with View from on ${view}`);
       // what stands beside the sentence, "as the view now shows", is what Earth sees too
       assert.equal(at.now.r.phase, sees, `the view from ${view}`);
+      assert.equal(sim.second.hidden(at.now), false, "the view that the sentence points to is there");
       if (verdict.ok) { at.pose("put"); break; }
     }
     at.leave(); assert.equal(at.v.from, start, "and afterwards from where it was");
