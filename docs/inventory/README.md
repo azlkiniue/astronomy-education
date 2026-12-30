@@ -28,7 +28,15 @@ One row for each check, in this order. The first cell has the date and the name 
 
 The last cell says what was found and what was done about it, or "nothing to change". [When a Next-gen sim is done](../next-gen/done.md) says what each check covers. For the pilot, the maintainer was the second checker.
 
-Today a machine only sees that the first row is filled in. [Before batch 1](https://github.com/azlkiniue/astronomy-education/issues/35), it will fail when one of the first four is missing.
+A row counts once it has a date and all its cells are filled in. A cell that is still open has a "–". The check also fails when somebody signs who can't: the yes to the Brief is only the maintainer's.
+
+While a sim is being built, `npm run check` only names the first four rows that are still missing. On GitHub it fails, on a pull request and before a deploy. To see here what it would say there:
+
+```bash
+CI=1 npm run check
+```
+
+Until [its Indonesian has a reader](https://github.com/azlkiniue/astronomy-education/issues/34), the pilot may go without that row.
 
 ## What "kept as" says
 
@@ -42,7 +50,7 @@ It names the part of the sim in backticks, so that a test can look it up. More w
 | Text | the path to the words in `strings.js`, or `own.` and the word in the framework | `second.name` |
 | Views | `main`, `second`, `third` or `why` | `main` |
 
-[`tests/inventory.test.js`](../../tests/inventory.test.js) checks that every row has one that exists, that the starting list is exactly what the tool finds, that every line of it went somewhere, and that the Brief has all its parts. It also checks that a row says "Corrected" only if the Brief lists a correction, and the other way round.
+[`tests/inventory.test.js`](../../tests/inventory.test.js) checks that every row has one that exists, that the starting list is exactly what the tool finds, that every line of it went somewhere, and that the Brief has all its parts. It also checks that a row says "Corrected" only if the Brief lists a correction, and the other way round. The same holds for "left out" in the tables and "Left out" in the Brief. The starting list doesn't count there, because much of it is only how Flash works. Last, it checks [who signed off](#signed-off).
 
 ## The values of a control
 
