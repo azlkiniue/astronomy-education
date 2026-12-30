@@ -132,7 +132,7 @@
     return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== "hidden" && !(shut && !shut.querySelector("summary")?.contains(e));
   }
   const short = text => text.trim().replace(/\s+/g, " ").slice(0, 24);
-  const called = e => `${e.closest("[class]")?.className.toString().trim() || e.tagName.toLowerCase()} "${short(e.value ?? (e.textContent || e.getAttribute("aria-label") || ""))}"`;
+  const called = e => `${e.closest("[class]")?.className.toString().trim() || e.tagName.toLowerCase()} "${short(e.value || (e.textContent || e.getAttribute("aria-label") || ""))}"`;
   /** Every text on show, with its box. */
   function* texts() {
     for (const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); walk.nextNode();) {
@@ -336,6 +336,51 @@
       if (b?.matches(".whybtn")) b.click(); else all(".tabs button").filter(seen)[0]?.click();
     }
     at.reset(); await settle();
+  };
+  /** Whether the picture and the panel stay in view while the page scrolls, for as long as there is room beside the other one, and
+   *  never lie over anything else. In every option, with everything in the panel open, because that is when it is longest. */
+  check.stays = async () => {
+    const { at } = check, card = document.querySelector(".card"), side = document.querySelector(".side"), out = new Map(), names = new Map([[card, "the picture"], [side, "the panel"]]);
+    const note = (key, much, says) => { if (much > 1 && !(out.get(key)?.much >= much)) out.set(key, { much, says }); };
+    const box = e => { const r = e.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top + scrollY, bottom: r.bottom + scrollY }; };
+    const sweep = state => {
+      const go = y => scrollTo({ top: y, behavior: "instant" });
+      go(0);
+      const others = [...new Set([...all(PRESS), ...[...texts()].map(t => t.e)])].filter(e => seen(e) && !card.contains(e) && !side.contains(e)).map(e => ({ e, is: box(e) }));
+      const end = Math.max(box(card).bottom, box(side).bottom), small = document.body.classList.contains("small"), last = document.documentElement.scrollHeight - innerHeight;
+      // on a phone the panel scrolls under the picture, and a picture with Why in it is taller than the window
+      const stay = small ? [card] : card.classList.contains("open") ? [side] : [card, side];
+      for (let y = 0; ; y = Math.min(last, y + 20)) {
+        go(y);
+        for (const [e, name] of names) {
+          const is = box(e), where = `scrolled to ${Math.round(y)} px, ${state}`;
+          for (const { e: other, is: o } of others) if (Math.min(is.right, o.right) - Math.max(is.left, o.left) > 1) {
+            const much = Math.min(is.bottom, o.bottom) - Math.max(is.top, o.top);
+            note(name + called(other), much, `${name} lies ${Math.round(much)} px over ${called(other)}, ${where}`);
+          }
+          if (stay.includes(e) && is.top < y - 1) note(name, end - is.bottom, `${name} scrolls out of view with ${Math.round(end - is.bottom)} px of room left, ${where}`);
+        }
+        if (y >= last) break;
+      }
+      go(0);
+    };
+    for (const full of document.querySelector(".fullbtn")?.getBoundingClientRect().width ? [false, true] : [false]) {
+      if (full) { document.querySelector(".fullbtn").click(); await settle(); }
+      const options = Object.entries(at.vars).flatMap(([name, d]) => ("options" in d ? d.options : typeof d.start === "boolean" ? [true, false] : []).map(x => [name, x]));
+      for (const [name, x] of [["the start", ""], ...options]) {
+        at.reset(); if (name in at.vars) at.set({ [name]: x }); await settle();
+        for (const fold of all("details", side)) fold.open = true;
+        const why = all(".whybtn").find(seen);
+        for (const open of why ? [false, true] : [false]) {
+          if (open) why.click();
+          await settle(); sweep(`${name}${x === "" ? "" : `: ${x}`}${open ? ", Why open" : ""}${full ? ", in full screen" : ""}`);
+          if (open) why.click();
+        }
+      }
+      if (full) document.querySelector(".fullbtn").click();
+    }
+    at.reset(); await settle();
+    return [...out.values()].map(o => o.says);
   };
   /** Where everything on show stands. */
   check.places = () => all("body *").filter(e => seen(e) && !e.closest(".over")).map(e => { const r = e.getBoundingClientRect(); return `${called(e)} at ${[r.left, r.top, r.width, r.height].map(Math.round).join(", ")}`; });

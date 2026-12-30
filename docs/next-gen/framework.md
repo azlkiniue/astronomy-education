@@ -219,6 +219,7 @@ It takes about 20 seconds for one sim. [`tests/browser/sims.test.js`](../../test
 - that it opens still (S13)
 - that a drag stops the animation when it moves what the animation moves, and at no other drag (S18)
 - that every box is wide enough for its longest number (S39)
+- that the picture and the panel stay in view while the page scrolls, and never lie over anything else on the page
 - that [every value the Original's controls allowed](../inventory/README.md#the-values-of-a-control) can still be set
 - numbers (S33), contrast (S38), sideways scrolling (S39), touch areas (S40) and text size (S41)
 - that everything stands where it stood after the window had another size for a while, as when a tablet is turned
@@ -232,7 +233,7 @@ What it can't see:
 - **A shape that is filled**, such as a planet: only lines, signs and the edges of controls are held to 3:1.
 - **A number in words**, or one that is wrong in both languages.
 
-After changing one of these checks, run `npm run check:planted`. It plants 38 mistakes one at a time, and sees that the right check finds each one, in both browsers. It also plants a link that wraps, which is fine and has to pass. It takes one to two minutes. On a busy Mac, WebKit sometimes gets stuck. After 150 seconds the page is then opened once more in a new browser, and the output says `webkit broke`. If that fails too, run it again with less going on.
+After changing one of these checks, run `npm run check:planted`. It plants 40 mistakes one at a time, and sees that the right check finds each one, in both browsers. It also plants a link that wraps, which is fine and has to pass. It takes one to two minutes. On a busy Mac, WebKit sometimes gets stuck. After 150 seconds the page is then opened once more in a new browser, and the output says `webkit broke`. If that fails too, run it again with less going on.
 
 ### The test sims
 
