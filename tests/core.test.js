@@ -107,6 +107,13 @@ test("a visit: Play runs to the end, stops there, and starts over", () => {
   at.play(); assert.equal(at.v.t, 0);
 });
 
+test("a visit: a drag stops the animation when it changes what running time changes, and only then (S18)", () => {
+  const at = _.visit(made(), "en", Next.random(1));
+  at.play(); at.hold({ x: 3 }); assert.equal(at.playing, true, "x stands still by itself, so moving it stops nothing");
+  at.hold({ x: 3, t: 1 }); assert.equal(at.playing, false); at.tick(1); assert.equal(at.v.t, 0, "and it stays stopped");
+  assert.equal(at.v.x, 0, "taking hold changes nothing yet");
+});
+
 test("a visit: with a lap, the clock runs on", () => {
   const at = _.visit(made({ time: { of: "t", lap: 4, says: () => "" }, model: { ...made().model, variables: { x: { start: 0, min: 0, max: 10 }, t: { start: 0 } } } }), "en", Next.random(1));
   at.play(); for (let i = 0; i < 9; i++) at.tick(1); assert.equal(at.v.t, 9); assert.equal(at.playing, true);

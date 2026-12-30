@@ -64,6 +64,8 @@ declare namespace Next {
     show(name: string, x?: any): string;
     covers(name: string): boolean;
     set(change: object): void;
+    /** The learner takes hold of what this changes. If running time changes the same, the animation pauses (S18). */
+    hold(change: object): void;
     play(): void;
     pause(): void;
     /** Running time has passed. */
@@ -87,8 +89,8 @@ declare namespace Next {
     cueing(): boolean;
     redraw(): void;
     helpButton(name: string): HTMLElement;
-    /** A drag starts or ends. */
-    held(on: boolean): void;
+    /** A drag starts, with what it is about to change, or ends. */
+    held(on: boolean, change?: object): void;
     change(c: object): void;
     /** Show a variable's values beside an element. */
     open(variable: string, from: Element): void;

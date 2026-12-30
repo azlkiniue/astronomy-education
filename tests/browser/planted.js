@@ -6,7 +6,7 @@ const fs = require("node:fs"), os = require("node:os"), path = require("node:pat
 const root = path.join(__dirname, "../.."), NEXT = "assets/js/next/", MOON = "assets/js/next-sims/moonphases/", CSS = NEXT + "next.css", PAGE = NEXT + "page.js", VIEW = MOON + "view.js", INVENTORY = "docs/inventory/moonphases.md";
 
 /** The names of the checks, as in sims.test.js. */
-const DISK = "opens from disk", STILL = "opens still", REACH = "still reaches every value", NUMBERS = "writes and reads numbers", TEXT = "contrast in every text", LINE = "contrast in every line", SIDEWAYS = "never scrolls sideways", LAID = "is laid out the same", BOX = "whole in the box", TOUCH = "touch areas", SIZE = "no text smaller";
+const DISK = "opens from disk", STILL = "opens still", STOPS = "stops the animation when", REACH = "still reaches every value", NUMBERS = "writes and reads numbers", TEXT = "contrast in every text", LINE = "contrast in every line", SIDEWAYS = "never scrolls sideways", LAID = "is laid out the same", BOX = "whole in the box", TOUCH = "touch areas", SIZE = "no text smaller";
 const style = rule => [[CSS, null, rule]];
 /** A link over two lines, whose middle is the text between them. Where a text wraps by itself differs from machine to machine. */
 const WRAPPED = [[MOON + "strings.js", ">Moon Inclination</a>", ">Moon<br>Inclination</a>"], [MOON + "strings.js", ">Inklinasi Bulan</a>", ">Inklinasi<br>Bulan</a>"]];
@@ -21,6 +21,9 @@ const mistakes = [
   ["the clock runs from the start (S13)", STILL, /the animation runs/, [[PAGE, "lay(); show();\n", "lay(); show(); at.play();\n"]]],
   ["a picture moves by itself (S13)", STILL, /a picture changes/, [[VIEW, "ctx.strokeStyle = pic.colour.line;", "ctx.strokeStyle = pic.colour.line; ctx.fillRect(Date.now() / 9 % 200, 5, 9, 9); setTimeout(() => dispatchEvent(new Event('resize')), 50);"]]],
   ["a part of the page moves that isn't the cue (S13)", STILL, /is animated/, style("@keyframes sway { to { opacity: .5; } } h1 { animation: sway 1s infinite alternate; }")],
+
+  ["a drag that leaves the clock alone stops the animation (S18)", STOPS, /dragging "eye" stops the animation, though it only changes eyeX and eyeY/, [[PAGE, "if (change) at.hold(change);", "if (change) at.pause();"]]],
+  ["dragging what moves leaves the animation running (S18)", STOPS, /dragging "moon" leaves the animation running, though it moves day/, [[NEXT + "core.js", "if (playing && moving().some(name => name in c)) pause();", ""]]],
 
   ["a slider stops short", REACH, /C6: speed can't be 100, only 90/, [[MOON + "model.js", "min: 1, max: 100, step: 1", "min: 1, max: 90, step: 1"]]],
   ["a slider skips values", REACH, /C2: eyeY can't be -27[1-9]/, [[MOON + "model.js", "eyeY:  { start: 260, min: -280, max: 280, step: 1 }", "eyeY:  { start: 260, min: -280, max: 280, step: 10 }"]]],
