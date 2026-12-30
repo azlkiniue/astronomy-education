@@ -132,7 +132,8 @@ declare namespace Next {
     colour: Readonly<Record<Colour, string>>;
   }
   interface Thing<N, C, K> {
-    /** The learner drags it to (x, y), in the units of `area`. Return what that changes. */
+    /** The learner drags it to (x, y), in the units of `area`. Return what that changes. If running time changes the same, the
+     *  animation pauses. */
     drag?(x: number, y: number, now: N): C;
     /** What the bubble above the finger says. */
     says?(now: N): string;

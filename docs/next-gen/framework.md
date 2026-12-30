@@ -111,12 +111,13 @@ A typed number is read in the page's language, with one exception. A mark that c
 
 - A press goes to the nearest thing. If none is in reach, it goes to a `ring`, which is an orbit that can be pressed. After that it goes to a thing that is `anywhere`.
 - Every touch area is at least 44 × 44 px. In the picture, a press beside all of them scrolls the page.
-- `drag(x, y, now)` gets the place in the sim's own units and returns new values. A drag pauses the animation.
+- `drag(x, y, now)` gets the place in the sim's own units and returns new values.
+- A drag pauses the animation when it changes something that running time changes too, such as the Moon's day. Any other drag leaves it running, such as one that moves the learner's eye (S18). The framework sees this by comparing what `drag` returns with what `tick` returns.
 - The things in a picture aren't Tab stops. The HTML controls do the same job for the keyboard (S45), so anything that can be dragged needs a control or the time bar.
 
 ## Time
 
-`time` names the clock, which is one of the model's variables. Play, the time bar and a drag all move it. With `lap`, the bar covers one round and starts over while the clock keeps counting, so a drag can carry it past either end.
+`time` names the clock, which is one of the model's variables. Play, the time bar and dragging what the clock moves all move it. With `lap`, the bar covers one round and starts over while the clock keeps counting, so a drag can carry it past either end.
 
 - `first: true` makes pressing Play the first action (S17). The button is then wider and says "Play", until the learner has done something.
 - `marks` puts the moments worth finding under the bar, such as the two eclipses. Where two would touch, the second goes on a line below. One with no room there either is left out.
@@ -135,6 +136,7 @@ Two kinds cover what the standard asks. The framework keeps the question, the co
 - `covers` names the views and numbers that stay hidden until the learner has answered. In `reach` they stay hidden until Check, so nobody finds the answer by sweeping around.
 - The Why view explains what is on show, so it would give the answer away too. It waits until the learner has answered, without being told.
 - In `reach`, a goal that is already met is never asked: the framework poses another case. After a miss, any change covers the answer again. Once the goal is met, it stays open.
+- A control that would change what the question asks about stands still meanwhile: `off: now => now.asked?.id === "put"`. In the pilot, "Put it there" asks what Earth sees, so "View from" stays on Earth. Otherwise the view, the arrow and Why would show something else than the explanation says.
 - The words for each idea are in `ideas`. For `reach`, `rule` explains a miss that no idea does.
 
 ## Script order
@@ -215,6 +217,8 @@ It takes about 20 seconds for one sim. [`tests/browser/sims.test.js`](../../test
 
 - that the page opens from disk, asks for nothing from elsewhere, and has no error on the way
 - that it opens still (S13)
+- that a drag stops the animation when it moves what the animation moves, and at no other drag (S18)
+- that every box is wide enough for its longest number (S39)
 - that [every value the Original's controls allowed](../inventory/README.md#the-values-of-a-control) can still be set
 - numbers (S33), contrast (S38), sideways scrolling (S39), touch areas (S40) and text size (S41)
 - that everything stands where it stood after the window had another size for a while, as when a tablet is turned

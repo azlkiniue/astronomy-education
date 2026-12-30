@@ -237,6 +237,8 @@
     }
 
     function pause() { if (playing) { playing = false; update(); } }
+    /** What running time changes, by name. */
+    const moving = () => Object.keys(model.tick?.(v, 1 / 60) ?? {});
 
     /** @param {string} id */
     function pose(id) {
@@ -280,6 +282,7 @@
       get locked() { return locked(); },
       covers: name => !!ask && !ask.verdict && !!ask.is.covers?.includes(name),
       set(c) { fresh = false; put(c); },
+      hold(c) { if (playing && moving().some(name => name in c)) pause(); },
       play() {
         if (playing || !time) return;
         const { min = 0, max } = /** @type {Next.Range} */ (vars[String(time.of)]);

@@ -290,7 +290,7 @@
     /** @type {Next.Host} */
     const host = {
       now: () => at.now, words: at.words, helping: () => helping, locked: () => at.locked, cueing, redraw, helpButton,
-      held: on => { if (on) { shut(); at.pause(); } redraw(); },
+      held: (on, change) => { if (on) shut(); if (change) at.hold(change); redraw(); },
       change: at.set, open: values
     };
     /** @param {Next.AnyView} view @param {string} cls */

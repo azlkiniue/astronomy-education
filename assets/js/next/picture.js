@@ -314,12 +314,14 @@
       over.setPointerCapture(e.pointerId);
       const { name, is, off } = n, [x0, y0] = here(e);
       let moved = false;
+      /** What the drag changes with the finger there. @param {number} x @param {number} y */
+      const to = (x, y) => is.drag?.(...back(x - off[0], y - off[1]), host.now()) ?? {};
       /** @param {PointerEvent} e */
       const drag = e => {
         const [x, y] = here(e);
         if (!is.drag || !moved && !n.jump && Math.hypot(x - x0, y - y0) < 4) return;
         moved = true;
-        host.change(is.drag(...back(x - off[0], y - off[1]), host.now()));
+        host.change(to(x, y));
       };
       /** @param {PointerEvent} e */
       const move = e => { if (e.pointerId === id) drag(e); };
@@ -340,7 +342,7 @@
       over.addEventListener("pointermove", move);
       for (const k of ends) over.addEventListener(k, end);
       holding = { id, letGo };
-      if (is.drag) { held = name; over.style.cursor = "grabbing"; host.held(true); }
+      if (is.drag) { held = name; over.style.cursor = "grabbing"; host.held(true, to(x0, y0)); }
       if (n.jump) drag(e);
     });
     // with help open, a press anywhere in the picture goes to the nearest "?"

@@ -41,6 +41,12 @@ describe("Next-gen sims in a browser", { concurrency: true }, () => {
 
     it("opens still (S13)", () => Promise.all([SMALL, LARGE].map(async screen => none(await visit(engine, sim, "en", { screen, motion: "no-preference" }, page => page.evaluate(() => __check.still())), "it doesn't open still"))));
 
+    it("stops the animation when the thing that moves is dragged, and at no other drag (S18)", async () => none(await visit(engine, sim, "en", {}, async page => {
+      const things = await page.evaluate(() => { const { sim } = __check.at; return sim.time ? [sim.main, sim.second, sim.third].flatMap(view => Object.entries(view?.things ?? {}).filter(([, is]) => is.drag).map(([name]) => name)) : []; }), out = [];
+      for (const name of things) out.push(...await stops(page, name));
+      return out;
+    }), "a drag does something else to the animation than it should"));
+
     const file = `docs/inventory/${sim.id}.md`, inventory = fs.existsSync(path.join(root, file)) ? tables(read(file)).Controls : null;
     it("still reaches every value that the Original's controls allowed", { skip: !inventory && asked && !sim.page.startsWith("next-sims/") && "a sim that only tests the framework has no Inventory" }, async () => {
       assert.ok(inventory, `there is no ${file}`);
@@ -102,22 +108,55 @@ async function other(page, name) {
     await page.locator(".play").click(); await page.waitForTimeout(250); await page.locator(".tostart").click();
     return await page.evaluate(() => { const { at } = __check; return at.playing || at.v[at.sim.time.of] !== at.vars[at.sim.time.of].start; }) ? ["the button doesn't go back to the start"] : [];
   }
-  // a thing in the picture that only stands there in some states, such as the eye in "From space"
-  const there = await page.evaluate(async name => {
+  const there = await onShow(page, name);
+  if (there === null) return [];
+  if (!there) return [`"${name}" is never in the picture`];
+  const was = (await state()).now;
+  for (const way of WAYS) { await pull(page, name, way); if ((await state()).now !== was) return []; }
+  return [`dragging "${name}" changes nothing`];
+}
+
+/** Brings a thing in the picture on show that can be dragged, also one that only stands there in some states, such as the eye in
+ *  "From space". Says whether that went, or null when nothing of that name can be dragged. */
+function onShow(page, name) {
+  return page.evaluate(async name => {
     const { at } = __check, thing = Object.values({ main: at.sim.main, second: at.sim.second, third: at.sim.third, why: at.sim.why }).some(view => view?.things?.[name]?.drag), on = () => { const e = document.querySelector(`.hit[data-thing="${name}"]`); return !!e && e.getBoundingClientRect().width > 0; };
     if (!thing) return null;
+    if (at.sim.third) { document.querySelectorAll(".vhead input")[at.sim.third.things?.[name] ? 1 : 0].click(); await __check.settle(); }      // it takes turns with the second
     if (on()) return true;
     for (const [other, d] of Object.entries(at.vars)) for (const x of "options" in d ? d.options : typeof d.start === "boolean" ? [true, false] : []) { at.reset(); at.set({ [other]: x }); await __check.settle(); if (on()) return true; }
     return false;
   }, name);
-  if (there === null) return [];
-  if (!there) return [`"${name}" is never in the picture`];
-  const { x, y, width, height } = await page.locator(`.hit[data-thing="${name}"]`).boundingBox(), was = (await state()).now, at = [x + width / 2, y + height / 2];
-  for (const [dx, dy] of [[-40, -30], [40, 30]]) {
-    await page.mouse.move(...at); await page.mouse.down(); await page.mouse.move(at[0] + dx / 2, at[1] + dy / 2); await page.mouse.move(at[0] + dx, at[1] + dy); await page.mouse.up();
-    if ((await state()).now !== was) return [];
+}
+/** Two ways to drag something, because it may stand at the end of the one. */
+const WAYS = [[-40, -30], [40, 30]];
+/** Drags a thing with the mouse, also one that is moving. */
+async function pull(page, name, [dx, dy]) {
+  for (let i = 0; i < 5; i++) {
+    const { x, y, width, height } = await page.locator(`.hit[data-thing="${name}"]`).boundingBox(), at = [x + width / 2, y + height / 2];
+    await page.mouse.move(...at); await page.mouse.down();
+    const has = await page.evaluate(() => [...document.querySelectorAll(".over")].some(e => e.style.cursor === "grabbing"));   // what moves may be gone already
+    if (has) { await page.mouse.move(at[0] + dx / 2, at[1] + dy / 2); await page.mouse.move(at[0] + dx, at[1] + dy); }
+    await page.mouse.up();
+    if (has) return;
   }
-  return [`dragging "${name}" changes nothing`];
+  throw Error(`"${name}" can't be taken hold of`);
+}
+/** Whether dragging a thing stops the animation just when it should (S18). What moves by itself is seen, not read from the sim: what
+ *  changes while the animation runs is compared with what the drag changes while it stands still. */
+async function stops(page, name) {
+  if (!await onShow(page, name)) return [`"${name}" is never in the picture`];
+  const state = () => page.evaluate(() => ({ ...__check.at.v })), changed = (a, b) => Object.keys(a).filter(k => a[k] !== b[k]), run = on => page.evaluate(on => { const { at } = __check; if (on) at.play(); else at.pause(); }, on);
+  const start = await state();
+  await run(true); await page.waitForTimeout(150); await run(false);
+  const still = await state(), moves = changed(start, still);
+  let drags = [];
+  for (const way of WAYS) if (!drags.length) { await pull(page, name, way); drags = changed(still, await state()); }
+  if (!moves.length || !drags.length) return [`${moves.length ? `dragging "${name}"` : "Play"} changes nothing`];
+  await run(true); await pull(page, name, WAYS[0]);
+  const runs = await page.evaluate(() => __check.at.playing), same = drags.some(k => moves.includes(k));
+  await run(false);
+  return runs !== same ? [] : [same ? `dragging "${name}" leaves the animation running, though it moves ${drags.join(" and ")}, as running time does` : `dragging "${name}" stops the animation, though it only changes ${drags.join(" and ")}, which running time doesn't`];
 }
 
 /** The numbers with a point or a comma in an English text, against those in the same Indonesian one: "299,792.5" is "299.792,5". */
