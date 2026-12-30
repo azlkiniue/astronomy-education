@@ -14,7 +14,7 @@ Decided on 2026-12-28 in [What is the batch roster and order?](https://github.co
 
 ## Before batch 1
 
-One job has to be finished: [Try the second checker on the pilot, and build the picture comparison and the sign-off check](https://github.com/azlkiniue/astronomy-education/issues/35)
+Every job is finished.
 
 Settled, both on 2026-12-30:
 
@@ -23,9 +23,10 @@ Settled, both on 2026-12-30:
 
 Done:
 
-- [**The foundation**](https://github.com/azlkiniue/astronomy-education/issues/21). The [browser checks](framework.md#in-a-browser) are in the repo, and all checks run on every pull request and before each deploy. The starting-list tool reads the 13 Originals in ActionScript 3, and the harness runs all 104 rebuilds.
-- [**The early rebuild fixes**](https://github.com/azlkiniue/astronomy-education/issues/22). The 13 rebuilds that showed something false or didn't work are fixed, and 26 sims got a box to type values in.
-- [**The Indonesian for batch 1**](https://github.com/azlkiniue/astronomy-education/issues/34). The words it needs are on [the Term list](terms.md), [`npm run check` holds every text against that list](indonesian.md#what-the-machine-checks), 29 titles have new names, and the pilot is translated again.
+- [**The second checker, the picture comparison and the sign-off check**](https://github.com/azlkiniue/astronomy-education/issues/35), on 2026-12-30. The [instructions for the second checker](second-checker.md) were tried on the pilot with mistakes planted in it. [`npm run pictures`](done.md#when-a-shared-drawing-or-the-framework-changes) compares every sim before and after a change, and a sim that isn't signed off can't go live.
+- [**The Indonesian for batch 1**](https://github.com/azlkiniue/astronomy-education/issues/34), on 2026-12-30. The words it needs are on [the Term list](terms.md), [`npm run check` holds every text against that list](indonesian.md#what-the-machine-checks), 29 titles have new names, and the pilot is translated again.
+- [**The foundation**](https://github.com/azlkiniue/astronomy-education/issues/21), on 2026-12-28. The [browser checks](framework.md#in-a-browser) are in the repo, and all checks run on every pull request and before each deploy. The starting-list tool reads the 13 Originals in ActionScript 3, and the harness runs all 104 rebuilds.
+- [**The early rebuild fixes**](https://github.com/azlkiniue/astronomy-education/issues/22), on 2026-12-28. The 13 rebuilds that showed something false or didn't work are fixed, and 26 sims got a box to type values in.
 
 **The other Family patterns** hold up nothing yet. Each has to exist before its family's first batch, and batches 1 and 2 already have theirs. For the others, the links under [The sims](#the-sims) go to the ticket that settles it.
 
