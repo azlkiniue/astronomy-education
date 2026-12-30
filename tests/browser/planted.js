@@ -6,7 +6,7 @@ const fs = require("node:fs"), os = require("node:os"), path = require("node:pat
 const root = path.join(__dirname, "../.."), NEXT = "assets/js/next/", MOON = "assets/js/next-sims/moonphases/", CSS = NEXT + "next.css", PAGE = NEXT + "page.js", VIEW = MOON + "view.js", INVENTORY = "docs/inventory/moonphases.md";
 
 /** The names of the checks, as in sims.test.js. */
-const DISK = "opens from disk", STILL = "opens still", STOPS = "stops the animation when", REACH = "still reaches every value", NUMBERS = "writes and reads numbers", TYPES = "straight after a press", TEXT = "contrast in every text", LINE = "contrast in every line", SIDEWAYS = "never scrolls sideways", LAID = "is laid out the same", STAYS = "in view while there is room", BOX = "whole in the box", TOUCH = "touch areas", SIZE = "no text smaller";
+const DISK = "opens from disk", STILL = "opens still", STOPS = "stops the animation when", REACH = "still reaches every value", NUMBERS = "writes and reads numbers", TYPES = "straight after a press", TEXT = "contrast in every text", LINE = "contrast in every line", SIDEWAYS = "never scrolls sideways", LAID = "is laid out the same", STAYS = "in view while there is room", ASKS = "shows the question", BOX = "whole in the box", TOUCH = "touch areas", SIZE = "no text smaller";
 const style = rule => [[CSS, null, rule]];
 /** A link over two lines, whose middle is the text between them. Where a text wraps by itself differs from machine to machine. */
 const WRAPPED = [[MOON + "strings.js", ">Moon Inclination</a>", ">Moon<br>Inclination</a>"], [MOON + "strings.js", ">Inklinasi Bulan</a>", ">Inklinasi<br>Bulan</a>"]];
@@ -57,6 +57,10 @@ const mistakes = [
 
   ["the panel slides over the Challenges", STAYS, /the panel lies \d\d px over offer "Put it there/, [[PAGE, "add(bench, chal?.offers);", "add(two, chal?.offers);"], [CSS, null, ".chal { grid-column: 1 / -1; }"]]],
   ["the panel scrolls away from an open Why", STAYS, /the panel scrolls out of view with \d+ px of room left/, style(".side { position: static; }")],
+
+  ["a question stays above the window", ASKS, /the question of "put" is \d+ px above the window/, [[PAGE, 'e.scrollIntoView({ block: "nearest", behavior: glide() });', ""]]],
+  ["a question stays behind the picture on a phone", ASKS, /the question of "put" is behind the picture .*\(360 × 640/, [[PAGE, "b.left < c.right ? c.height : 0", "b.left < c.right ? 0 : 0"]]],
+  ["the page moves though the question is on show", ASKS, /the question of "\w+" was on show, and still the page jumps/, [[PAGE, 'e.focus({ preventScroll: true });\n        const b', 'e.focus({ preventScroll: true }); e.scrollIntoView({ block: "center" });\n        const b']]],
 
   ["a button is too low (S40)", TOUCH, /× 3\d px: reset/, style(".reset { min-height: 2.2rem; height: 2.2rem; }")],
   ["a link in a paragraph is too low (S40)", TOUCH, /"UNL"/, [[MOON + "strings.js", 'about: "<p>Half of', 'about: "<p><a href=\\"https://astro.unl.edu\\">UNL</a> Half of'], [CSS, ".aboutbody a { position: relative; padding-block: .75rem; }", ""]]],
