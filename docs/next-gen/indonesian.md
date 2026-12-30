@@ -73,11 +73,14 @@ If the maintainer would rewrite more than three texts of that sim, the whole bat
 
 ## What the machine checks
 
-Built in [Get the Indonesian ready for batch 1](https://github.com/azlkiniue/astronomy-education/issues/34), as part of `npm run check`. Until then, the machine only sees that every text exists in both languages, with the same gaps.
+[`tests/indonesian.test.js`](../../tests/indonesian.test.js) does this, as part of `npm run check`. It reads the words from [the Term list](terms.md), so a new row there needs no new code. When it finds something, it says which sim and which text.
 
-- The same English name has the same Indonesian name in every sim and in the framework, unless the Term list gives it two rows. A name is a text of at most three words in English.
-- No word from "Not to use" appears.
-- *Kamu* and *yang mana* don't appear. Neither does *di mana* as a connecting word. A question, *di mana saja* and *di mana pun* are fine.
+- The same English name has the same Indonesian name in every sim and in the framework, unless the Term list gives it two rows. A name is a text of at most three words in English. A name that is on the Term list has the word from the list in it.
+- No word from "Not to use" appears, in a sim, the framework or the catalog. Only whole words count, with or without *-nya*, whatever the capitals.
+- *Kamu* and *yang mana* don't appear. Neither does *di mana* as a connecting word: after a comma, or after a noun such as *tempat*, *saat* or *titik*. A question, *di mana saja* and *di mana pun* are fine.
+- Every row of the Term list has all its cells.
+
+It also sees that every text exists in both languages, with the same gaps ([`tests/sims.test.js`](../../tests/sims.test.js)).
 
 Whether a text sounds natural still needs a reader.
 

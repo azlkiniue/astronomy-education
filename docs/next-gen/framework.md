@@ -185,6 +185,7 @@ npm run check
   - it has one first action, with a cue of at most three words
   - in 500 cases of each Challenge there is one right answer, no two answers look the same, every wrong one has its sentence, and no goal is met from the start
   - its title and its Original are the catalog's, and its page loads the right files in the right order
+- **[`tests/indonesian.test.js`](../../tests/indonesian.test.js) holds the Indonesian against [the Term list](terms.md)**, in every sim, in the framework's own words and in the catalog. [What it checks](indonesian.md#what-the-machine-checks) is on the page about the Indonesian.
 - **A sim's own rules** go in `tests/<id>.test.js`, such as "half a Moon on day 7". [`tests/moonphases.test.js`](../../tests/moonphases.test.js) is an example.
 - **`tests/core.test.js`** checks the framework itself: numbers, variables, and a visit with a Challenge in it.
 
