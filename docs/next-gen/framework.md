@@ -213,7 +213,7 @@ SIMS=moonphases npm run check:browser
 npm run check:browser
 ```
 
-It takes about half a minute for one sim. [`tests/browser/sims.test.js`](../../tests/browser/sims.test.js) goes through every tab, fold, note, choice and Challenge, at 360 × 640, 640 × 360 and 1280 × 720, in both languages, in Chromium and WebKit. It checks:
+It takes about 40 seconds for one sim. [`tests/browser/sims.test.js`](../../tests/browser/sims.test.js) goes through every tab, fold, note, choice and Challenge, at 360 × 640, 640 × 360 and 1280 × 720, in both languages, in Chromium and WebKit. It checks:
 
 - that the page opens from disk, asks for nothing from elsewhere, and has no error on the way
 - that it opens still (S13)
