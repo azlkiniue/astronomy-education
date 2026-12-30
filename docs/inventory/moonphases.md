@@ -10,6 +10,7 @@ Original: `originals/classaction/animations/lunarcycles/moonphases.swf`, live at
 | 28 December 2026, the Brief | the maintainer | The [Brief](../brief/moonphases.md) | Not written down |
 | 28 December 2026, after the build | the maintainer | The finished sim by eye, on a laptop and a phone | Nothing to change |
 | 30 December 2026, after a change | the maintainer | The column "Values" under Controls, which was added on 28 December, after the build was signed off | Nothing to change |
+| 30 December 2026, the Indonesian | the reader | Every text of the sim and of the framework, translated again from the English: first alone, then beside the English | 19 texts had to change: 16 of the sim and 3 of the framework. They were changed and read again, and nothing was left. The reader also found faults in the English, which are with the maintainer |
 
 Also on 28 December, after the sign-off, the new browser checks found two texts that lay on something bright: "Sinar Matahari" in the Why view, on a phone held sideways, and the ✗ on a wrong answer. The first was moved and the second got a dark background. The checks pass.
 

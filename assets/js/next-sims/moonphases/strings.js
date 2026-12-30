@@ -44,39 +44,39 @@ const MoonphasesStrings = Next.strings({
   id: {
     title: "Simulator Tiga Pandangan",
 
-    sun:   { name: "Matahari", help: "Matahari menyinari separuh Bumi dan separuh Bulan pada setiap saat. Ukuran dan jarak di sini tidak sesuai skala." },
-    earth: { name: "Bumi", help: "Bumi dilihat dari atas kutub utara. Bumi mengelilingi Matahari sekali setahun dan berputar sekali sehari." },
-    moon:  { name: "Bulan", cue: "Seret Bulan", help: "Bulan mengelilingi Bumi dalam waktu sekitar empat minggu. Untuk menggeser waktu, seret Bulan atau tekan di mana saja pada orbitnya. Fase Bulan tidak disebabkan oleh bayangan Bumi, yang hampir selalu meleset dari Bulan." },
-    eye:   { name: "", help: "Ini Anda, di suatu tempat di antariksa. Seret matanya, atau tekan di mana saja pada gambar, untuk melihat dari tempat lain." },
+    sun:   { name: "Matahari", help: "Setiap saat, Matahari menerangi separuh Bumi dan separuh Bulan. Ukuran dan jarak pada gambar ini tidak sesuai skala." },
+    earth: { name: "Bumi", help: "Bumi dilihat dari atas kutub utaranya. Bumi mengelilingi Matahari sekali dalam setahun dan berputar pada porosnya sekali dalam sehari." },
+    moon:  { name: "Bulan", cue: "Seret Bulan", help: "Bulan mengelilingi Bumi dalam waktu sekitar empat minggu. Untuk mengubah waktu, seret Bulan atau tekan bagian mana pun pada orbitnya. Fase Bulan bukan akibat bayangan Bumi: bayangan itu hampir tidak pernah mengenai Bulan." },
+    eye:   { name: "", help: "Anda berada di sini, di suatu tempat di antariksa. Seret ikon mata ini, atau tekan di mana saja pada gambar, untuk melihat dari tempat lain." },
 
-    day:   { name: "Hari dalam sebulan", now: "Hari {x}", of: "{a} dari {b}", help: "Satu kali Bulan mengelilingi Bumi. Di sini lamanya 28 hari, tetapi dari purnama ke purnama sebenarnya 29,5 hari." },
-    from:  { name: "Dilihat dari", options: { earth: "Bumi", sun: "Matahari", space: "Antariksa" }, says: { earth: "dari Bumi", sun: "dari Matahari", space: "dari antariksa" }, help: "Dari mana Anda melihat. Panah merah muda menunjukkannya pada gambar. Dari Matahari tampak bahwa setiap sisi Bulan mendapat giliran disinari." },
-    place: { name: "Tempat Anda", help: "Tempat Anda pada gambar. Matahari berada di 0 dan 0." },
-    speed: { name: "Kecepatan animasi", help: "Seberapa cepat waktu berjalan, dari lambat (1) sampai cepat (100). Pada 50, Bulan mengelilingi Bumi sekali dalam sekitar 10 detik." },
-    shown: { name: "Tampilkan Bulan", help: "Sembunyikan gambarnya untuk menebak sendiri seperti apa Bulan tampak, lalu tampilkan lagi." },
+    day:   { name: "Hari dalam sebulan", now: "Hari ke-{x}", of: "{a} dari {b}", help: "Satu kali perjalanan Bulan mengelilingi Bumi. Di sini lamanya 28 hari, padahal selang waktu dari satu purnama ke purnama berikutnya sebenarnya 29,5 hari." },
+    from:  { name: "Dilihat dari", options: { earth: "Bumi", sun: "Matahari", space: "Antariksa" }, says: { earth: "dari Bumi", sun: "dari Matahari", space: "dari antariksa" }, help: "Tempat Anda berada saat melihat Bulan, seperti ditunjukkan panah merah muda pada gambar. Dari Matahari, terlihat bahwa semua sisi Bulan mendapat cahaya secara bergiliran." },
+    place: { name: "Posisi Anda", help: "Posisi Anda pada gambar. Matahari berada di posisi 0 dan 0." },
+    speed: { name: "Kecepatan animasi", help: "Seberapa cepat waktu berjalan, dari lambat (1) sampai cepat (100). Pada angka 50, Bulan mengelilingi Bumi sekali dalam waktu sekitar 10 detik." },
+    shown: { name: "Tampilan Bulan", help: "Sembunyikan gambar Bulan, perkirakan sendiri bentuknya, lalu tampilkan lagi." },
 
-    second:  { name: "Bulan tampak", help: "Bulan seperti yang terlihat dari pangkal panah merah muda, dengan utara di atas. Di langit yang sebenarnya, Bulan bisa tampak miring atau rebah, seperti yang sering terlihat dari Indonesia." },
-    numbers: { help: "Fase adalah nama untuk seberapa banyak separuh terang Bulan yang tampak. “Awal” berarti sedang membesar, “akhir” berarti sedang mengecil." },
-    phase: "Fase", lit: "Bagian terang yang tampak", dayOfYear: "Hari dalam setahun",
-    phases: ["Bulan Baru", "Sabit Awal", "Kuartal Pertama", "Cembung Awal", "Purnama", "Cembung Akhir", "Kuartal Ketiga", "Sabit Akhir"],
-    why: { you: "Anda", sunlight: "Sinar Matahari", unseen: "Bagaimana cara mengetahuinya?", asks: ["Mengapa gelap?", "Mengapa sabit?", "Mengapa separuh?", "Mengapa lebih dari separuh?", "Mengapa purnama?"], help: "Bulan, diperbesar dan dilihat dari atas. Tepi merah muda menandai separuh yang menghadap Anda. Yang tampak hanya bagian yang terang dan menghadap Anda." },
+    second:  { name: "Tampilan Bulan", help: "Bulan dilihat dari pangkal panah merah muda, dengan arah utara di atas. Di langit yang sebenarnya, Bulan bisa tampak miring atau rebah, seperti yang sering terlihat dari Indonesia." },
+    numbers: { help: "Fase menyatakan seberapa besar bagian terang Bulan yang terlihat. Dalam nama fase, “awal” berarti bagian itu sedang membesar, sedangkan “akhir” berarti sedang mengecil." },
+    phase: "Fase", lit: "Bagian terang yang terlihat", dayOfYear: "Hari dalam setahun",
+    phases: ["Bulan Baru", "Sabit Awal", "Separuh Awal", "Cembung Awal", "Purnama", "Cembung Akhir", "Separuh Akhir", "Sabit Akhir"],
+    why: { you: "Anda", sunlight: "Sinar Matahari", unseen: "Bagaimana memperkirakan bentuk Bulan?", asks: ["Mengapa gelap?", "Mengapa sabit?", "Mengapa separuh?", "Mengapa lebih dari separuh?", "Mengapa purnama?"], help: "Gambar Bulan yang diperbesar, dilihat dari atas. Tepi merah muda menandai separuh Bulan yang menghadap Anda. Dari separuh itu, hanya bagian terangnya yang terlihat." },
 
-    see: { name: "Apa yang akan tampak?", says: "Tempat Bulan dan tempat Anda sudah ditentukan. Pilih seperti apa Bulan tampak.", ask: "Seperti apa Bulan tampak dari pangkal panah merah muda?", right: "Yang tampak adalah bagian terang yang menghadap Anda.",
+    see: { name: "Apa yang akan terlihat?", says: "Posisi Bulan dan posisi Anda sudah ditentukan. Pilih bentuk Bulan yang terlihat.", ask: "Seperti apa bentuk Bulan jika dilihat dari pangkal panah merah muda?", right: "Yang terlihat adalah bagian terang Bulan yang menghadap Anda.",
       ideas: {
-        mirror: "Itu bayangan cerminnya. Sisi yang terang selalu sisi yang menghadap Matahari, jadi periksa Matahari ada di sebelah mana Bulan.",
-        above: "Itu tampilan Bulan dari atas, yang separuhnya selalu terang. Yang tampak hanya sebanyak bagian terang yang menghadap Anda.",
-        dark: "Bagian terang dan gelapnya tertukar. Yang terang adalah bagian yang disinari Matahari.",
-        shadow: "Bulan berada di belakang Bumi, tetapi bayangan Bumi hampir selalu meleset dari Bulan. Jadi seluruh separuh terangnya tampak.",
-        earth: "Itu tampilan Bulan dari Bumi pada saat ini. Anda berada di tempat lain, jadi separuh Bulan yang menghadap Anda juga lain."
+        mirror: "Gambar itu terbalik kiri-kanan. Sisi Bulan yang terang selalu menghadap Matahari, jadi perhatikan di sebelah mana Matahari berada.",
+        above: "Seperti itulah Bulan jika dilihat dari atas: separuhnya selalu terang. Dari posisi Anda, yang terlihat hanya bagian terang yang menghadap Anda.",
+        dark: "Pada gambar itu, bagian terang dan bagian gelapnya tertukar. Bagian yang terang adalah bagian yang disinari Matahari.",
+        shadow: "Bulan memang berada di belakang Bumi, tetapi bayangan Bumi hampir tidak pernah mengenainya. Jadi, separuh Bulan yang terang itu terlihat seluruhnya.",
+        earth: "Seperti itulah Bulan jika dilihat dari Bumi pada saat yang sama. Anda berada di tempat lain, jadi separuh Bulan yang menghadap Anda pun berbeda."
       } },
-    put: { name: "Letakkan di sana", says: "Pindahkan Bulan sampai Bumi melihat fase yang diminta.", ask: "Pindahkan Bulan supaya dari Bumi tampak: {x}", right: "Dari sana, sebanyak itulah bagian terang yang menghadap Bumi.",
-      rule: "Dari sana, Bumi melihat fase lain, seperti pada gambar sekarang. Pindahkan Bulan dan periksa lagi.",
+    put: { name: "Tempatkan Bulan", says: "Pindahkan Bulan sampai fase yang diminta terlihat dari Bumi.", ask: "Pindahkan Bulan agar fase {x} terlihat dari Bumi.", right: "Di posisi ini, bagian terang Bulan yang menghadap Bumi memang sebesar itu.",
+      rule: "Di posisi ini, yang terlihat dari Bumi adalah fase lain, seperti yang kini ditunjukkan Tampilan Bulan. Pindahkan Bulan, lalu periksa lagi.",
       ideas: {
-        mirror: "Dari sana, bagian terang yang tampak sama banyak, tetapi di sisi yang lain. Bulan harus berada di sisi orbit yang berseberangan.",
-        swap: "Itu fase kebalikannya. Bulan baru berada di sisi Matahari dari Bumi, purnama di sisi seberangnya.",
-        shadow: "Di belakang Bumi, Bulan justru purnama, karena bayangan Bumi hampir selalu meleset. Bulan baru gelap karena separuh terangnya membelakangi Bumi."
+        mirror: "Dari Bumi, besar bagian terangnya memang sudah sesuai, tetapi letaknya di sisi yang berlawanan. Bulan harus berada di sisi orbit yang satu lagi.",
+        swap: "Itu fase kebalikannya. Saat bulan baru, Bulan berada di antara Matahari dan Bumi. Saat purnama, Bumilah yang berada di antara Matahari dan Bulan.",
+        shadow: "Di belakang Bumi, Bulan justru purnama karena bayangan Bumi hampir tidak pernah mengenainya. Saat bulan baru, Bulan gelap karena separuhnya yang terang membelakangi Bumi."
       } },
 
-    about: "<p>Separuh Bulan selalu terang, yaitu separuh yang menghadap Matahari. Fase Bulan adalah seberapa banyak bagian terang itu yang tampak dari tempat Anda.</p><p>Dari Bumi, fasenya berubah sepanjang bulan karena Bulan terus bergerak mengelilingi kita. Saat Bulan berada di sisi Matahari, bagian terangnya membelakangi kita: bulan baru. Di sisi seberangnya, seluruh bagian terangnya tampak: purnama. Bayangan Bumi tidak berperan. Bulan memasukinya hanya saat gerhana, dan <a href=\"../sims/mooninc.html\">Inklinasi Bulan</a> menunjukkan mengapa gerhana jarang terjadi.</p><p>Dari tempat lain, Bulan yang sama pada hari yang sama menunjukkan fase yang lain. Dari Matahari, Bulan selalu purnama dan tampak berputar. Jadi tidak ada sisi Bulan yang selalu gelap. Yang ada adalah sisi yang tidak pernah tampak dari Bumi, karena Bulan berputar sekali pada porosnya setiap kali mengelilingi kita.</p><p>Permukaan Bulan di sini adalah peta dari Scientific Visualization Studio NASA.</p>"
+    about: "<p>Separuh Bulan selalu terang, yaitu separuh yang menghadap Matahari. Fase Bulan menunjukkan seberapa besar bagian dari separuh itu yang terlihat dari tempat Anda.</p><p>Dilihat dari Bumi, fase Bulan terus berubah selama sebulan karena Bulan tidak berhenti mengelilingi kita. Ketika Bulan berada di antara Matahari dan Bumi, separuhnya yang terang membelakangi kita. Itulah bulan baru. Ketika Bumi berada di antara Matahari dan Bulan, separuh yang terang itu terlihat seluruhnya. Itulah purnama. Bayangan Bumi tidak berperan dalam perubahan ini. Bayangan itu baru mengenai Bulan saat terjadi gerhana, dan simulasi <a href=\"../sims/mooninc.html\">Inklinasi Bulan</a> menunjukkan mengapa gerhana jarang terjadi.</p><p>Dari tempat lain, Bulan yang sama pada hari yang sama menampakkan fase yang berbeda. Dari Matahari, Bulan selalu purnama dan terlihat berputar. Jadi, tidak ada sisi Bulan yang selalu gelap. Namun, ada sisi yang tidak pernah terlihat dari Bumi karena setiap kali mengelilingi Bumi, Bulan juga berputar sekali pada porosnya.</p><p>Gambar permukaan Bulan berasal dari peta buatan Scientific Visualization Studio NASA.</p>"
   }
 });
