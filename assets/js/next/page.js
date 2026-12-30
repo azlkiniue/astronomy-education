@@ -486,7 +486,8 @@
         e.focus({ preventScroll: true });
         const b = e.getBoundingClientRect(), c = card.getBoundingClientRect(), over = narrow.matches && b.left < c.right ? c.height : 0;   // held sideways, the picture is beside it
         const part = side.contains(e) ? side.getBoundingClientRect() : null;    // in full screen the panel scrolls by itself
-        if (b.top >= Math.max(over, part?.top ?? 0) - 2 && b.bottom <= Math.min(innerHeight, part?.bottom ?? innerHeight) + 2) return;   // 2 px have no letters in them
+        const rim = e === question ? -2 : 5;                                    // the question has no letters in its first and last 2 px, a card has the focus ring round it
+        if (b.top - rim >= Math.max(over, part?.top ?? 0) && b.bottom + rim <= Math.min(innerHeight, part?.bottom ?? innerHeight)) return;
         e.style.setProperty("--over", over + "px");
         e.scrollIntoView({ block: "nearest", behavior: glide() });
       };

@@ -92,8 +92,8 @@ describe("Next-gen sims in a browser", { concurrency: true }, () => {
     })))).flat(), "something has moved"));
     it("keeps the picture and the panel in view while there is room, and never over the rest of the page", async () => none((await Promise.all(Object.keys(SCREENS).flatMap(screen => LANGS.map(async lang =>
       (await visit(engine, sim, lang, { screen }, page => page.evaluate(() => __check.stays()))).map(x => `${x}   (${screen}, ${lang})`))))).flat(), "one of them is where it shouldn't be"));
-    it("shows the question when a Challenge asks it, and the Challenge's card after it", async () => none((await Promise.all([...Object.keys(SCREENS).map(screen => [screen, false]), [LARGE, true]].flatMap(([screen, full]) => LANGS.map(async lang =>
-      (await visit(engine, sim, lang, { screen }, page => page.evaluate(full => __check.asks(full), full))).map(x => `${x}   (${screen}, ${lang})`))))).flat(), "it is out of sight, or the page jumps"));
+    it("shows the question when a Challenge asks it, and the Challenge's card after it", async () => none((await Promise.all([...Object.keys(SCREENS).map(screen => [screen, false]), [LARGE, true]].flatMap(([screen, full]) => [["en"], ["id"], ["en", "no-preference"]].map(async ([lang, motion]) =>
+      (await visit(engine, sim, lang, { screen, motion }, page => page.evaluate(how => __check.asks(how), { full, glides: !!motion }))).map(x => `${x}   (${screen}, ${lang})`))))).flat(), "it is out of sight, or the page jumps"));
     it("never scrolls sideways (S39)", async () => none(await everywhere("S39"), "it is wider than the screen"));
     it("shows every number whole in the box it is typed in (S39)", async () => none(await everywhere("box"), "a number is cut off"));
     it("has touch areas of at least 44 × 44 px (S40)", async () => none(await everywhere("S40"), "a touch area is too small"));
