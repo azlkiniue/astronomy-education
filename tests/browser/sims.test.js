@@ -74,6 +74,14 @@ describe("Next-gen sims in a browser", { concurrency: true }, () => {
       none([...new Set(out)], "a number doesn't follow the language");
     });
 
+    it("lets a learner type a number straight after a press in its box", async () => {
+      const out = [];
+      await Promise.all(Object.entries({ mouse: LARGE, finger: SMALL }).map(([by, screen]) => visit(engine, sim, "en", { screen }, async page => {
+        for (const [i, name] of (await page.evaluate(() => __check.typeable())).entries()) for (const what of await types(page, name, by, i ? [PARTS[i % 3]] : PARTS)) out.push(`${what}   (with a ${by})`);
+      })));
+      none(out, "typing doesn't do what it should");
+    });
+
     it("has enough contrast in every text and mark (S38)", async () => none(await everywhere("S38"), "the contrast is too low"));
     it("has enough contrast in every line it draws (S38)", async () => none((await Promise.all([SMALL, LARGE].map(async screen => (await visit(engine, sim, "en", { screen }, page => page.evaluate(() => __check.faint()))).map(x => `${screen}: ${x}`)))).flat(), "a line is too faint"));
     it("is laid out the same after the window had another size for a while", async () => none((await Promise.all([[LARGE, { width: 800, height: 720 }], [SMALL, { width: 1280, height: 720 }]].map(([screen, other]) => visit(engine, sim, "en", { screen }, async page => {
@@ -159,6 +167,37 @@ async function stops(page, name) {
   const runs = await page.evaluate(() => __check.at.playing), same = drags.some(k => moves.includes(k));
   await run(false);
   return runs !== same ? [] : [same ? `dragging "${name}" leaves the animation running, though it moves ${drags.join(" and ")}, as running time does` : `dragging "${name}" stops the animation, though it only changes ${drags.join(" and ")}, which running time doesn't`];
+}
+
+/** Where to press in a number box: at the left, in the middle and at the right. All boxes come from the same code, so only a sim's first
+ *  one is pressed in all three places, and the others in one each. */
+const PARTS = [0.2, 0.5, 0.8];
+/** Presses twice in the box of a variable, and then once more to type. The first press has to select the number, so that
+ *  what is typed takes its place, also when the hand slips a little, or over the edge of the box. The second has to put the cursor between two digits. */
+async function types(page, name, by, parts) {
+  const out = [], mouse = by === "mouse", rest = () => page.waitForTimeout(mouse ? 60 : 400);   // two quick taps select a word, as everywhere
+  for (const part of parts) {
+    const box = await page.evaluate(name => __check.box(name), name);
+    if (!box) return [];                                                     // it is never on show, which another check finds
+    await rest();
+    const x = box.left + part * box.width, y = box.top + box.height / 2, press = () => mouse ? page.mouse.click(x, y) : page.touchscreen.tap(x, y);
+    const slip = async (from, to) => { await page.mouse.move(from, y); await page.mouse.down(); await page.mouse.move(to, y); await page.mouse.up(); }, edge = box.left + box.width;
+    const now = () => page.evaluate(name => { const e = document.activeElement; return { there: e.matches("input[type=text]"), shows: e.value, cursor: e.selectionStart === e.selectionEnd, is: __check.at.v[name] }; }, name);
+    await press(); await rest();
+    if (!(await now()).there) { out.push(`a press on the box of ${name} doesn't get there`); continue; }
+    await press(); await rest();
+    if (!(await now()).cursor) out.push(`a second press in the box of ${name} doesn't put the cursor there`);
+    await page.evaluate(() => document.activeElement.blur());
+    if (!mouse || part === 0.2) await press(); else if (part === 0.5) await slip(x, x + 1); else await slip(edge - 2, edge + 3);
+    await page.waitForTimeout(60);
+    await page.keyboard.type(box.text);
+    const { shows } = await now();
+    if (shows !== box.text) { out.push(`typing ${box.text} in the box of ${name} gives "${shows}"`); continue; }
+    await page.keyboard.press("Enter");
+    const { is } = await now();
+    if (Math.abs(is - box.want) > 1e-9 * Math.max(1, Math.abs(box.want))) out.push(`${name} is ${is} after typing ${box.text}`);
+  }
+  return out;
 }
 
 /** The numbers with a point or a comma in an English text, against those in the same Indonesian one: "299,792.5" is "299.792,5". */

@@ -442,6 +442,25 @@
     }
     return at.v[name];
   }
+  /** The variables that have a box to type in. */
+  check.typeable = () => all(".ctl").flatMap(e => e.dataset.of.split(" ").filter((_, i) => all("input[type=text]", e)[i]));
+  /** The box of a variable, brought on show with another number in it than the one that will be typed, and what the variable has to be then. */
+  check.box = async name => {
+    const { at } = check, d = at.vars[name], at1 = part => Next._.snap(d, d.min + part * (d.max - d.min)), text = String(at1(0.93));
+    document.activeElement?.blur();
+    at.reset(); await settle(); at.set({ [name]: Number(text) });
+    const want = at.v[name];
+    at.reset(); await settle();
+    const e = await control(name), box = e && all("input[type=text]", e)[e.dataset.of.split(" ").indexOf(name)];
+    if (!box) return null;
+    at.set({ [name]: at1(0.137) }); await settle();
+    for (const block of ["center", "end", "start"]) {                      // clear of the picture, which stays in view on a phone
+      box.scrollIntoView({ block, behavior: "instant" });
+      const { left, top, width, height } = box.getBoundingClientRect();
+      if (whose(left + width / 2, top + height / 2) === box) return { text, want, left, top, width, height };
+    }
+    throw Error(`the box of ${name} can't be pressed`);
+  };
   /** Which of these values the variable can't be given. A limit may depend on another variable, so what fails from the
    *  opening screen is tried again with each of the others at its ends. */
   check.reach = async (name, values) => {

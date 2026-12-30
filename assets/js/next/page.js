@@ -239,6 +239,13 @@
         at.set({ [name]: next(d, at.v[name], way) });
       };
       const take = () => { const x = read(at.lang, typed.value); if (x !== null) set(x); typed.value = says(at.v[name]); };
+      // The press that brings the cursor into the box selects the whole number, so that typing replaces it. When that press ends, WebKit
+      // would put the cursor there, and a hand that slipped, also out of the box, has selected only a part. What is still selected isn't
+      // selected again: in Chromium the next tap would then not put the cursor there
+      const whole = () => typed.selectionStart === 0 && typed.selectionEnd === typed.value.length;
+      typed.onpointerdown = () => {
+        if (document.activeElement !== typed) addEventListener("mouseup", e => { if (document.activeElement !== typed) return; e.preventDefault(); if (!whole()) typed.select(); }, { once: true });
+      };
       typed.onfocus = () => typed.select();
       typed.onchange = take;
       typed.onkeydown = e => { if (e.key !== "Enter") return; take(); if (matchMedia("(pointer: coarse)").matches) typed.blur(); else typed.select(); };   // on a phone the keyboard goes away
