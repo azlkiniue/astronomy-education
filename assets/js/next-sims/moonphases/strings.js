@@ -5,7 +5,7 @@ const MoonphasesStrings = Next.strings({
     // things in the picture
     sun:   { name: "Sun", help: "The Sun lights one half of Earth and one half of the Moon at any moment. Sizes and distances here are not to scale." },
     earth: { name: "Earth", help: "Earth, seen from above its north pole. It goes round the Sun once a year and turns once a day." },
-    moon:  { name: "Moon", cue: "Drag the Moon", help: "The Moon goes round Earth in about four weeks. To move time, drag it or press anywhere on its orbit. Earth’s shadow does not make its phases: it almost always misses the Moon." },
+    moon:  { name: "Moon", cue: "Drag the Moon", help: "The Moon goes round Earth in about four weeks, and time moves along when you drag it or press anywhere on its orbit. Earth’s shadow does not make its phases: it almost always misses the Moon." },
     eye:   { name: "", help: "This is you, somewhere in space. Drag the eye, or press anywhere in the picture, to look from another place." },
 
     // variables
@@ -17,10 +17,10 @@ const MoonphasesStrings = Next.strings({
 
     // views and numbers
     second:  { name: "View of Moon", help: "The Moon as it looks from where the pink arrow starts, with north up. In the real sky it can look tilted or lie on its side, as it often does from Indonesia." },
-    numbers: { help: "A phase is a name for how much of the Moon’s lit half you can see. “Waxing” means growing, “waning” shrinking, and “gibbous” more than half." },
+    numbers: { help: "A phase is a name for how much of the Moon’s lit half you can see: “waxing” means growing, “waning” shrinking, and “gibbous” more than half. At a “quarter” you see half: the Moon has gone a quarter of its way round Earth since new or full moon." },
     phase: "Phase", lit: "Lit part of the disc", dayOfYear: "Day of the year",
     phases: ["New Moon", "Waxing Crescent", "First Quarter", "Waxing Gibbous", "Full Moon", "Waning Gibbous", "Third Quarter", "Waning Crescent"],
-    why: { you: "You", sunlight: "Sunlight", unseen: "How can you work it out?", asks: ["Why dark?", "Why a crescent?", "Why half?", "Why more than half?", "Why full?"], help: "The Moon, enlarged and seen from above. The pink edge marks the half that faces you. You see only the part that is lit and faces you." },
+    why: { you: "You", sunlight: "Sunlight", unseen: "How can you work it out?", asks: ["Why dark?", "Why a crescent?", "Why half?", "Why more than half?", "Why full?"], help: "The Moon, enlarged and seen from above, with a pink edge round the half that faces you. Of that half, you see only the part that is lit." },
 
     // Challenges
     see: { name: "What will you see?", says: "The Moon’s place and yours are set. You pick how the Moon looks.", ask: "How does the Moon look from where the pink arrow starts?", right: "You see the part of the lit half that faces you.",
@@ -46,7 +46,7 @@ const MoonphasesStrings = Next.strings({
 
     sun:   { name: "Matahari", help: "Setiap saat, Matahari menerangi separuh Bumi dan separuh Bulan. Ukuran dan jarak pada gambar ini tidak sesuai skala." },
     earth: { name: "Bumi", help: "Bumi dilihat dari atas kutub utaranya. Bumi mengelilingi Matahari sekali dalam setahun dan berputar pada porosnya sekali dalam sehari." },
-    moon:  { name: "Bulan", cue: "Seret Bulan", help: "Bulan mengelilingi Bumi dalam waktu sekitar empat minggu. Untuk mengubah waktu, seret Bulan atau tekan bagian mana pun pada orbitnya. Fase Bulan bukan akibat bayangan Bumi: bayangan itu hampir tidak pernah mengenai Bulan." },
+    moon:  { name: "Bulan", cue: "Seret Bulan", help: "Bulan mengelilingi Bumi dalam waktu sekitar empat minggu, dan waktu ikut berubah saat Anda menyeret Bulan atau menekan bagian mana pun pada orbitnya. Fase Bulan bukan akibat bayangan Bumi: bayangan itu hampir tidak pernah mengenai Bulan." },
     eye:   { name: "", help: "Anda berada di sini, di suatu tempat di antariksa. Seret ikon mata ini, atau tekan di mana saja pada gambar, untuk melihat dari tempat lain." },
 
     day:   { name: "Hari dalam sebulan", now: "Hari ke-{x}", of: "{a} dari {b}", help: "Selang waktu dari satu purnama ke purnama berikutnya. Di sini lamanya 28 hari. Sebenarnya, selang waktu itu 29,5 hari." },
@@ -56,10 +56,10 @@ const MoonphasesStrings = Next.strings({
     shown: { name: "Tampilan Bulan", help: "Sembunyikan gambar Bulan, perkirakan sendiri bentuknya, lalu tampilkan lagi." },
 
     second:  { name: "Tampilan Bulan", help: "Bulan dilihat dari pangkal panah merah muda, dengan arah utara di atas. Di langit yang sebenarnya, Bulan bisa tampak miring atau rebah, seperti yang sering terlihat dari Indonesia." },
-    numbers: { help: "Fase menyatakan seberapa besar bagian terang Bulan yang terlihat. Dalam nama fase, “awal” berarti bagian itu sedang membesar, “akhir” berarti sedang mengecil, dan “cembung” berarti lebih dari separuh." },
+    numbers: { help: "Fase menyatakan seberapa besar bagian terang Bulan yang terlihat: dalam nama fase, “awal” berarti bagian itu sedang membesar, “akhir” sedang mengecil, dan “cembung” lebih dari separuh. Pada fase “separuh”, yang terlihat hanya separuhnya, yaitu saat Bulan sudah menempuh seperempat perjalanannya mengelilingi Bumi sejak bulan baru atau purnama." },
     phase: "Fase", lit: "Bagian terang piringan Bulan", dayOfYear: "Hari dalam setahun",
     phases: ["Bulan Baru", "Sabit Awal", "Separuh Awal", "Cembung Awal", "Purnama", "Cembung Akhir", "Separuh Akhir", "Sabit Akhir"],
-    why: { you: "Anda", sunlight: "Sinar Matahari", unseen: "Bagaimana memperkirakan bentuk Bulan?", asks: ["Mengapa gelap?", "Mengapa sabit?", "Mengapa separuh?", "Mengapa lebih dari separuh?", "Mengapa purnama?"], help: "Gambar Bulan yang diperbesar, dilihat dari atas. Tepi merah muda menandai separuh Bulan yang menghadap Anda. Dari separuh itu, hanya bagian terangnya yang terlihat." },
+    why: { you: "Anda", sunlight: "Sinar Matahari", unseen: "Bagaimana memperkirakan bentuk Bulan?", asks: ["Mengapa gelap?", "Mengapa sabit?", "Mengapa separuh?", "Mengapa lebih dari separuh?", "Mengapa purnama?"], help: "Gambar Bulan yang diperbesar dan dilihat dari atas, dengan tepi merah muda pada separuh yang menghadap Anda. Dari separuh itu, hanya bagian terangnya yang terlihat." },
 
     see: { name: "Apa yang akan terlihat?", says: "Posisi Bulan dan posisi Anda sudah ditentukan. Pilih bentuk Bulan yang terlihat.", ask: "Seperti apa bentuk Bulan jika dilihat dari pangkal panah merah muda?", right: "Yang terlihat adalah bagian terang Bulan yang menghadap Anda.",
       ideas: {
