@@ -80,6 +80,7 @@ The checks run on every pull request, and on `main` before each deploy. A failur
 | The Inventory file is complete | Inventory check | Node |
 | The Brief has every part filled in (S2) | standard | Node |
 | Every string is there in both languages (S32) | Inventory check, standard | Node |
+| The Indonesian keeps to [the Term list](terms.md), in every sim and every title ([how](indonesian.md#what-the-machine-checks)) | standard | Node |
 | Every value the Original's controls allowed can still be reached | Inventory check | browser |
 | The sim opens still (S13) | standard | browser |
 | Numbers follow the page's language (S33) | standard | browser |
