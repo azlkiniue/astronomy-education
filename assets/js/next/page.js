@@ -539,6 +539,7 @@
         add(side, tabs, chal?.run, chalPane, controls, numPane, whyPane, foot);
         add(bench, card, side);
       } else {
+        for (const e of [tabs, chalPane, whyPane]) e.remove();             // only the phone's layout has these, and even an empty one takes a gap
         add(side, chal?.run, controls, numPane, foot);
         add(bench, card, side, chal?.offers);
       }
