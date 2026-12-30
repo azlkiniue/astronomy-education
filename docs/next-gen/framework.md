@@ -232,7 +232,7 @@ What it can't see:
 - **A shape that is filled**, such as a planet: only lines, signs and the edges of controls are held to 3:1.
 - **A number in words**, or one that is wrong in both languages.
 
-After changing one of these checks, run `npm run check:planted`. It plants 35 mistakes one at a time, and sees that the right check finds each one, in both browsers. It also plants a link that wraps, which is fine and has to pass. It takes one to two minutes. On a busy Mac, WebKit sometimes gets stuck. After 150 seconds the page is then opened once more in a new browser, and the output says `webkit broke`. If that fails too, run it again with less going on.
+After changing one of these checks, run `npm run check:planted`. It plants 38 mistakes one at a time, and sees that the right check finds each one, in both browsers. It also plants a link that wraps, which is fine and has to pass. It takes one to two minutes. On a busy Mac, WebKit sometimes gets stuck. After 150 seconds the page is then opened once more in a new browser, and the output says `webkit broke`. If that fails too, run it again with less going on.
 
 ### The test sims
 

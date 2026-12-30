@@ -62,6 +62,14 @@ for (const home of sims) test(home.id, async t => {
     for (const [where, text] of en) assert.deepEqual(gaps(id.get(where)), gaps(text), where);
   });
 
+  await t.test("every help has one or two sentences (S28)", () => {
+    // in English: a translator may split a sentence that would be stiff in one piece (indonesian.md)
+    for (const [where, text] of texts(strings.en)) if (/(^|\.)help$/.test(where)) {
+      const ends = text.match(/[.!?](?=[”’)]*(\s|$))/g) ?? [];
+      assert.ok(ends.length === 1 || ends.length === 2, `${where} has ${ends.length} sentences: ${text}`);
+    }
+  });
+
   await t.test("it is in the catalog, under the same title and with the same Original", () => {
     const entry = catalog.filter(e => e.ready === sim.id && e.swf === "originals/" + sim.original)[0];
     assert.ok(entry, `the catalog has no "${sim.id}" with originals/${sim.original}`);
