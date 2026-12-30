@@ -49,7 +49,7 @@ const MoonphasesStrings = Next.strings({
     moon:  { name: "Bulan", cue: "Seret Bulan", help: "Bulan mengelilingi Bumi dalam waktu sekitar empat minggu. Untuk mengubah waktu, seret Bulan atau tekan bagian mana pun pada orbitnya. Fase Bulan bukan akibat bayangan Bumi: bayangan itu hampir tidak pernah mengenai Bulan." },
     eye:   { name: "", help: "Anda berada di sini, di suatu tempat di antariksa. Seret ikon mata ini, atau tekan di mana saja pada gambar, untuk melihat dari tempat lain." },
 
-    day:   { name: "Hari dalam sebulan", now: "Hari ke-{x}", of: "{a} dari {b}", help: "Satu kali perjalanan Bulan mengelilingi Bumi. Di sini lamanya 28 hari, padahal selang waktu dari satu purnama ke purnama berikutnya sebenarnya 29,5 hari." },
+    day:   { name: "Hari dalam sebulan", now: "Hari ke-{x}", of: "{a} dari {b}", help: "Satu kali perjalanan Bulan mengelilingi Bumi. Di sini lamanya 28 hari. Sebenarnya, selang waktu dari satu purnama ke purnama berikutnya 29,5 hari." },
     from:  { name: "Dilihat dari", options: { earth: "Bumi", sun: "Matahari", space: "Antariksa" }, says: { earth: "dari Bumi", sun: "dari Matahari", space: "dari antariksa" }, help: "Tempat Anda berada saat melihat Bulan, seperti ditunjukkan panah merah muda pada gambar. Dari Matahari, terlihat bahwa semua sisi Bulan mendapat cahaya secara bergiliran." },
     place: { name: "Posisi Anda", help: "Posisi Anda pada gambar. Matahari berada di posisi 0 dan 0." },
     speed: { name: "Kecepatan animasi", help: "Seberapa cepat waktu berjalan, dari lambat (1) sampai cepat (100). Pada angka 50, Bulan mengelilingi Bumi sekali dalam waktu sekitar 10 detik." },
