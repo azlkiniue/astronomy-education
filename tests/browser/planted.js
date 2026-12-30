@@ -6,7 +6,7 @@ const fs = require("node:fs"), os = require("node:os"), path = require("node:pat
 const root = path.join(__dirname, "../.."), NEXT = "assets/js/next/", MOON = "assets/js/next-sims/moonphases/", CSS = NEXT + "next.css", PAGE = NEXT + "page.js", VIEW = MOON + "view.js", INVENTORY = "docs/inventory/moonphases.md";
 
 /** The names of the checks, as in sims.test.js. */
-const DISK = "opens from disk", STILL = "opens still", REACH = "still reaches every value", NUMBERS = "writes and reads numbers", TEXT = "contrast in every text", LINE = "contrast in every line", SIDEWAYS = "never scrolls sideways", LAID = "is laid out the same", TOUCH = "touch areas", SIZE = "no text smaller";
+const DISK = "opens from disk", STILL = "opens still", REACH = "still reaches every value", NUMBERS = "writes and reads numbers", TEXT = "contrast in every text", LINE = "contrast in every line", SIDEWAYS = "never scrolls sideways", LAID = "is laid out the same", BOX = "whole in the box", TOUCH = "touch areas", SIZE = "no text smaller";
 const style = rule => [[CSS, null, rule]];
 /** A link over two lines, whose middle is the text between them. Where a text wraps by itself differs from machine to machine. */
 const WRAPPED = [[MOON + "strings.js", ">Moon Inclination</a>", ">Moon<br>Inclination</a>"], [MOON + "strings.js", ">Inklinasi Bulan</a>", ">Inklinasi<br>Bulan</a>"]];
@@ -44,6 +44,8 @@ const mistakes = [
 
   ["something is wider than a phone (S39)", SIDEWAYS, /360 × 640/, style(".reset { min-width: 26rem; }")],
   ["a long Indonesian word is wider than a phone (S39)", SIDEWAYS, /360 × 640, id/, [[MOON + "strings.js", 'name: "Kecepatan animasi"', 'name: "Kecepatananimasiyangpanjangsekalisampaitidakmuatlagi"']]],
+
+  ["a box is too narrow for its longest number on a phone (S39)", BOX, /"−\d+" is \d px too long for the box of eyeX {3}\(360 × 640/, style(".small .typed input { min-width: 3.27rem; }")],
 
   ["a part of the phone's layout stays behind on a laptop", LAID, /1280 × 720: ctl .* is new/, [[PAGE, "for (const e of [tabs, chalPane, whyPane]) e.remove();", ""]]],
 

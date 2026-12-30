@@ -258,7 +258,8 @@ input[type=range] {
 .dir { display: grid; }
 .typed {
   display: flex; align-items: center; gap: .3rem;
-  input { width: 3.4rem; height: var(--touch); padding: 0 .4rem; border: 1.5px solid var(--edge); border-radius: .5rem; background: var(--page); text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+  /* never narrower than its longest number, which page.js counts in digits, with the padding and the edge */
+  input { width: 3.4rem; min-width: calc(var(--long) * 1ch + .8rem + 3px); height: var(--touch); padding: 0 .4rem; border: 1.5px solid var(--edge); border-radius: .5rem; background: var(--page); text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
 }
 .unit { color: var(--quiet); font-weight: 400; }
 /* its name and its box on one line, the slider under them at full width */

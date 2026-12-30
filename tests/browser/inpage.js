@@ -193,6 +193,27 @@
     }
   }
 
+  /** How far a number sticks out of the box it is typed in (S39). It tries values from one end of the variable to the other, not only
+   *  the one on show, and puts that one back. A box that hasn't changed since is measured once. */
+  const measured = new Set();
+  function boxes(fault) {
+    const { at } = check;
+    for (const e of all(".typed input")) if (seen(e)) {
+      const ctl = e.closest(".ctl"), name = ctl ? ctl.dataset.of.split(" ")[all(".typed input", ctl).indexOf(e)] : document.querySelector("[data-pick][aria-expanded=true]")?.dataset.pick, d = at.vars[name];
+      if (!d) { fault("box", `nobody knows whose box ${called(e)} is`); continue; }
+      const once = [name, at.lang, innerWidth, innerHeight, e.clientWidth, getComputedStyle(e).fontSize].join(), was = e.value;
+      if (measured.has(once)) continue;
+      measured.add(once);
+      let most = 0, worst = "";
+      for (const text of new Set(Array.from({ length: 61 }, (_, i) => Next._.plain(at.show(name, Next._.snap(d, d.min + i / 60 * (d.max - d.min))))))) {
+        e.value = text;
+        if (e.scrollWidth - e.clientWidth > most) { most = e.scrollWidth - e.clientWidth; worst = text; }
+      }
+      e.value = was;
+      if (most) fault("box", `"${worst}" is ${most} px too long for the box of ${name}`);
+    }
+  }
+
   const PRESS = "button, a[href], a[aria-current], input, select, summary, textarea, [role=button]";
   /** Whose press a point is. */
   function whose(x, y) { const p = document.elementFromPoint(x, y); return p && (p.closest(PRESS) ?? p.closest("label")?.querySelector("input") ?? p); }
@@ -247,7 +268,7 @@
       await picture?.(name);
       if (!measure) return;
       const fault = (rule, what) => { const key = `${rule} ${what}`; if (!faults.has(key)) faults.set(key, { rule, what, state: name }); };
-      look(fault); states[name] = words();
+      look(fault); boxes(fault); states[name] = words();
       if (pressed) { presses(fault); await settle(); }                       // its scrolling would close what is opened next
     };
     const press = async e => { e.click(); await settle(); }, first = async () => { if (tabs().length) await press(tabs()[0]); };
