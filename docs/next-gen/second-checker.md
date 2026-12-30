@@ -10,7 +10,8 @@ There are two checks: one [before the build](#before-the-build) and one [after i
 - **See it, or it isn't checked.** You have checked something when you did it in this check and looked at the picture. Reading the code can show you where to look. It never proves that a learner sees it.
 - **The machine checks have passed already.** What they found can't be your job, so spend your time on what they can't see.
 - **Change nothing**: not the sim, its Inventory or its Brief. Your own notes and pictures go in `stills/look/<id>/`. The one thing you add is [your row](#the-report) in the Inventory's table "Signed off".
-- **A missed mistake goes live. A doubt costs a minute.** So report your doubts too, marked as doubts.
+- **A missed mistake goes live. A doubt costs a minute.** So report your doubts too, marked as doubts. After a change, this holds only for what the change can touch.
+- **Say for each fault whether it is serious or small**, by [the three questions in "When a sim is done"](done.md#serious-and-small-faults). Only the serious ones are repaired now. When you can't tell, it is small.
 
 ## The tool
 
@@ -66,16 +67,16 @@ You check the finished sim. If you didn't do the first check, read the Inventory
 
 ## After a change
 
-Look only at what changed and at what it can touch, with the steps above that fit. For a change to a shared drawing or the framework, `npm run pictures` lists the sims whose pictures differ. Look at each pair and say whether the change is as intended and the sim still holds.
+You have two questions: does the change hold, and did it break anything? Look only at what changed and at what it can touch, with the steps above that fit. Don't go through the rest of the sim again. If you happen to see another fault, report it in one line, and don't look for more like it. For a change to a shared drawing or the framework, `npm run pictures` lists the sims whose pictures differ. Look at each pair and say whether the change is as intended and the sim still holds.
 
 ## The report
 
 Your last message is the report. It has four parts.
 
-1. **What is wrong.** One row for each: what it is, how to see it (screen, language, option, steps), which row or requirement it breaks, and the picture. Say what is wrong, and leave the repair to the builder. One fault that shows in five places is one row.
+1. **What is wrong.** One row for each, the serious ones first: serious or small, what it is, how to see it (screen, language, option, steps), which row or requirement it breaks, and the picture. Say what is wrong, and leave the repair to the builder. One fault that shows in five places is one row. When your list is finished, and not before, open [the list of small faults](small-faults.md) and take out what is on it already.
 2. **Doubts.** The same, for what may be fine.
 3. **Every row and every requirement you checked**, each with "holds" or "doesn't", and in a few words what you did to see it. Nobody can tell an unchecked one from a good one unless you say so. So name what you couldn't check, and why.
-4. **Your row for the table** "Signed off", as in [how to write one](../inventory/README.md#signed-off). Put it in the file only when nothing is wrong any more. Until then the builder repairs, and you look again at that part. The check only takes the date in this form:
+4. **Your row for the table** "Signed off", as in [how to write one](../inventory/README.md#signed-off). Put it in the file only when nothing serious is wrong any more. Until then the builder repairs, and you look again at that part. The builder puts the small ones on the list. The check only takes the date in this form:
 
    ```text
    | 3 January 2027, before the build | the second checker | The Inventory and the Brief, against the running Original | Two rows were missing. They were added |

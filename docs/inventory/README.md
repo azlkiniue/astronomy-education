@@ -26,7 +26,7 @@ One row for each check, in this order. The first cell has the date and the name 
 | the Indonesian | the reader | every text, as decided in [How is the Indonesian written and checked for 103 sims?](https://github.com/azlkiniue/astronomy-education/issues/24) |
 | after a change | whoever looked again | only what changed. One more row each time |
 
-The last cell says what was found and what was done about it, or "nothing to change". [When a Next-gen sim is done](../next-gen/done.md) says what each check covers. For the pilot, the maintainer was the second checker.
+The last cell says what was found and what was done about it, or "nothing to change". For [a small fault](../next-gen/done.md#serious-and-small-faults), that is "on the list". [When a Next-gen sim is done](../next-gen/done.md) says what each check covers. For the pilot, the maintainer was the second checker.
 
 A row counts once it has a date in the form "3 January 2027" and all its cells are filled in. A cell that is still open has a "–". The check also fails when somebody signs who can't: the yes to the Brief is only the maintainer's.
 
