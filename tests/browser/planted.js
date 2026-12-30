@@ -35,7 +35,7 @@ const mistakes = [
 
   ["a number is written without the language (S33)", NUMBERS, /"0\.0 dari 28"/, [[VIEW, "a: now.num(now.r.dayOfMonth, 1)", "a: now.r.dayOfMonth.toFixed(1)"]]],
   ["a number on the canvas is written without the language (S33)", NUMBERS, /"29\.5" against "29\.5"/, [[VIEW, "ctx.strokeStyle = pic.colour.line;", 'ctx.font = `${16 * u}px sans-serif`; ctx.fillStyle = "#fff"; ctx.fillText("29.5", 40, 40); ctx.strokeStyle = pic.colour.line;']]],
-  ["a text has the English number in Indonesian (S33)", NUMBERS, /29\.5/, [[MOON + "strings.js", "sebenarnya 29,5 hari", "sebenarnya 29.5 hari"]]],
+  ["a text has the English number in Indonesian (S33)", NUMBERS, /29\.5/, [[MOON + "strings.js", "selang waktu itu 29,5 hari", "selang waktu itu 29.5 hari"]]],
   ["a box reads the comma as thousands (S33)", NUMBERS, /in the box of \w+ is read as/, [[NEXT + "core.js", 'return asThousands || Number(s.replace(",", "."));', 'return asThousands || Number(s.replace(",", ""));']], "eclipsing-binary"],
 
   ["a text is too dim (S38)", TEXT, /:1 "Educational/, style(".foot { color: #55607f; }")],
