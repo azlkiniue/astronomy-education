@@ -528,7 +528,7 @@
       b.onfocus = () => { if (tab !== name) b.click(); };
       add(tabs, b);
     }
-    const bench = el("main", "bench"), about = add(el("details", "about"), say(el("summary"), () => `<span>${t("about")}</span>${icon.down}`), say(el("div", "aboutbody"), () => at.now.text.about));
+    const two = el("div", "two"), bench = add(el("main", "bench"), two), about = add(el("details", "about"), say(el("summary"), () => `<span>${t("about")}</span>${icon.down}`), say(el("div", "aboutbody"), () => at.now.text.about));
     add(body, add(el("div", "page"), site, titleRow, bench, about, say(el("footer", "foot"), () => t("foot"))));
 
     function lay() {
@@ -539,11 +539,12 @@
       if (small) {
         add(chalPane, chal?.offers);
         add(side, tabs, chal?.run, chalPane, controls, numPane, whyPane, foot);
-        add(bench, card, side);
+        add(two, card, side);
       } else {
         for (const e of [tabs, chalPane, whyPane]) e.remove();             // only the phone's layout has these, and even an empty one takes a gap
         add(side, chal?.run, controls, numPane, foot);
-        add(bench, card, side, chal?.offers);
+        add(two, card, side);
+        add(bench, chal?.offers);
       }
       redraw();
     }

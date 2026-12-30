@@ -6,7 +6,7 @@ const fs = require("node:fs"), os = require("node:os"), path = require("node:pat
 const root = path.join(__dirname, "../.."), NEXT = "assets/js/next/", MOON = "assets/js/next-sims/moonphases/", CSS = NEXT + "next.css", PAGE = NEXT + "page.js", VIEW = MOON + "view.js", INVENTORY = "docs/inventory/moonphases.md";
 
 /** The names of the checks, as in sims.test.js. */
-const DISK = "opens from disk", STILL = "opens still", STOPS = "stops the animation when", REACH = "still reaches every value", NUMBERS = "writes and reads numbers", TEXT = "contrast in every text", LINE = "contrast in every line", SIDEWAYS = "never scrolls sideways", LAID = "is laid out the same", BOX = "whole in the box", TOUCH = "touch areas", SIZE = "no text smaller";
+const DISK = "opens from disk", STILL = "opens still", STOPS = "stops the animation when", REACH = "still reaches every value", NUMBERS = "writes and reads numbers", TEXT = "contrast in every text", LINE = "contrast in every line", SIDEWAYS = "never scrolls sideways", LAID = "is laid out the same", STAYS = "in view while there is room", BOX = "whole in the box", TOUCH = "touch areas", SIZE = "no text smaller";
 const style = rule => [[CSS, null, rule]];
 /** A link over two lines, whose middle is the text between them. Where a text wraps by itself differs from machine to machine. */
 const WRAPPED = [[MOON + "strings.js", ">Moon Inclination</a>", ">Moon<br>Inclination</a>"], [MOON + "strings.js", ">Inklinasi Bulan</a>", ">Inklinasi<br>Bulan</a>"]];
@@ -51,6 +51,9 @@ const mistakes = [
   ["a box is too narrow for its longest number on a phone (S39)", BOX, /"−\d+" is \d px too long for the box of eyeX {3}\(360 × 640/, style(".small .typed input { min-width: 3.27rem; }")],
 
   ["a part of the phone's layout stays behind on a laptop", LAID, /1280 × 720: ctl .* is new/, [[PAGE, "for (const e of [tabs, chalPane, whyPane]) e.remove();", ""]]],
+
+  ["the panel slides over the Challenges", STAYS, /the panel lies \d\d px over offer "Put it there/, [[PAGE, "add(bench, chal?.offers);", "add(two, chal?.offers);"], [CSS, null, ".chal { grid-column: 1 / -1; }"]]],
+  ["the panel scrolls away from an open Why", STAYS, /the panel scrolls out of view with \d+ px of room left/, style(".side { position: static; }")],
 
   ["a button is too low (S40)", TOUCH, /× 3\d px: reset/, style(".reset { min-height: 2.2rem; height: 2.2rem; }")],
   ["a link in a paragraph is too low (S40)", TOUCH, /"UNL"/, [[MOON + "strings.js", 'about: "<p>Half of', 'about: "<p><a href=\\"https://astro.unl.edu\\">UNL</a> Half of'], [CSS, ".aboutbody a { position: relative; padding-block: .75rem; }", ""]]],

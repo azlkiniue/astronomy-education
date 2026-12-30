@@ -113,7 +113,10 @@ h1 { min-width: 0; margin-right: auto; font-size: 1.5rem; font-weight: 650; line
 .aboutbody a { position: relative; padding-block: .75rem; }    /* a finger's height, over the lines beside it, without moving them apart */
 .foot { padding-bottom: 1rem; color: var(--quiet); font-size: .875rem; }
 
-.bench { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: .875rem 1.25rem; align-items: start; }
+.bench { display: grid; grid-template-columns: minmax(0, 1fr); gap: .875rem; }
+/* What stays in view slides down to the end of the grid that it is in, not of its row. So the picture and the panel have a grid of
+   their own, without the Challenges. */
+.two { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 1.25rem; align-items: start; }
 /* the picture and the panel fill the window down to the About line; `--rest` is all the height that isn't theirs */
 .card, .side { min-height: max(26rem, min(48rem, 100svh - var(--rest))); }
 body { --rest: 11.1rem; }
@@ -304,7 +307,6 @@ body:not(.small) .tabs { display: none; }
 
 /* ================================================================ Challenges */
 
-.chal { grid-column: 1 / -1; }
 .offers { display: flex; align-items: stretch; gap: .75rem; }
 .offers h2 { align-self: center; padding-right: .25rem; font-weight: 600; }
 .offer {
@@ -391,7 +393,7 @@ body:not(.small)[data-mode=reach] .run { padding-bottom: 1rem; border-bottom: 1p
   .tip { margin: 0 auto 0 .1rem; line-height: 1.2; }
   .about, .foot { padding-inline: .75rem; }
 
-  .bench { display: block; padding: 0; }
+  .bench, .two { display: block; padding: 0; }
   .card, .side { min-height: 0; border-radius: 0; }
   .card { top: 0; z-index: 5; }
   .eqs { padding: .5rem .75rem 0; }
@@ -456,7 +458,7 @@ body:not(.small)[data-mode=reach] .run { padding-bottom: 1rem; border-bottom: 1p
   .small {
     --eq: 1.25rem;
     .titlerow { height: 2.75rem; }
-    .bench { display: grid; grid-template-columns: minmax(0, 1fr) minmax(17rem, 42vw); gap: 0; align-items: stretch; }
+    .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(17rem, 42vw); gap: 0; align-items: stretch; }
     /* on a very low screen the page scrolls; the picture is never cut off */
     .card { min-height: calc(100svh - 2.75rem); align-self: start; }
     .eqs { padding-top: .25rem; }
@@ -481,7 +483,8 @@ body:not(.small)[data-mode=reach] .run { padding-bottom: 1rem; border-bottom: 1p
   .titlerow { max-width: none; }
   &:not(.small) {
     .titlerow { padding-left: 1.5rem; }
-    .bench { grid-template-rows: minmax(0, 1fr) auto; align-items: stretch; }
+    .bench { grid-template-rows: minmax(0, 1fr) auto; }
+    .two { align-items: stretch; }
     .card, .side { min-height: 0; }
     .card { position: static; }
     .side { max-height: calc(100svh - 4.75rem); overflow-y: auto; }        /* a panel taller than the screen scrolls by itself */

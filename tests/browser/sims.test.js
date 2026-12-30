@@ -82,6 +82,8 @@ describe("Next-gen sims in a browser", { concurrency: true }, () => {
       const is = await places();
       return [...was.filter(x => !is.includes(x)).map(x => `${screen}: ${x} isn't there any more`), ...is.filter(x => !was.includes(x)).map(x => `${screen}: ${x} is new`)];
     })))).flat(), "something has moved"));
+    it("keeps the picture and the panel in view while there is room, and never over the rest of the page", async () => none((await Promise.all(Object.keys(SCREENS).flatMap(screen => LANGS.map(async lang =>
+      (await visit(engine, sim, lang, { screen }, page => page.evaluate(() => __check.stays()))).map(x => `${x}   (${screen}, ${lang})`))))).flat(), "one of them is where it shouldn't be"));
     it("never scrolls sideways (S39)", async () => none(await everywhere("S39"), "it is wider than the screen"));
     it("shows every number whole in the box it is typed in (S39)", async () => none(await everywhere("box"), "a number is cut off"));
     it("has touch areas of at least 44 × 44 px (S40)", async () => none(await everywhere("S40"), "a touch area is too small"));
