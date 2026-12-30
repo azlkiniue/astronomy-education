@@ -110,7 +110,7 @@ const MODULE_ID = {
   "Extrasolar Planets": "Planet Luar Surya",
   "Variable Star Photometry": "Fotometri Bintang Variabel",
   "Cosmic Distance Ladder": "Tangga Jarak Kosmik",
-  "Habitable Zones": "Zona Layak Huni"
+  "Habitable Zones": "Zona Laik Huni"
 };
 
 // topic taxonomy for the home page
@@ -128,7 +128,7 @@ const TOPICS = [
   ["exoplanets", "Extrasolar Planets", "Planet Luar Surya", "Detecting planets by transits, radial velocity and timing.", "Mendeteksi planet via transit, kecepatan radial, dan pewaktuan."],
   ["galaxy", "The Milky Way", "Bima Sakti", "Galactic rotation, dark matter and spiral structure.", "Rotasi galaksi, materi gelap, dan struktur spiral."],
   ["cosmology", "Cosmology & Distances", "Kosmologi & Jarak", "Lookback time, redshift, the distance ladder and expansion.", "Waktu tilik-balik, pergeseran merah, tangga jarak, dan ekspansi."],
-  ["atmosphere", "Atmospheres & Habitable Zones", "Atmosfer & Zona Layak Huni", "Gas retention, escape velocity and where water can exist.", "Retensi gas, kecepatan lepas, dan tempat air bisa ada."]
+  ["atmosphere", "Atmospheres & Habitable Zones", "Atmosfer & Zona Laik Huni", "Gas retention, escape velocity and where water can exist.", "Retensi gas, kecepatan lepas, dan tempat air bisa ada."]
 ];
 
 const MODULE_TOPIC = {

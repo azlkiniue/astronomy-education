@@ -150,7 +150,7 @@ window.ANIM = {
    "id": "atmosphere",
    "title": {
     "en": "Atmospheres & Habitable Zones",
-    "id": "Atmosfer & Zona Layak Huni"
+    "id": "Atmosfer & Zona Laik Huni"
    },
    "desc": {
     "en": "Gas retention, escape velocity and where water can exist.",
@@ -178,7 +178,7 @@ window.ANIM = {
    "ready": "small-angle",
    "title": {
     "en": "Small-Angle Approximation Demonstrator",
-    "id": "Demonstrator Aproksimasi Sudut Kecil"
+    "id": "Peraga Sudut Kecil"
    },
    "desc": "Shows how small angles can be approximated.",
    "preview": "originals/classaction/animations/intro/smallangledemo.jpg",
@@ -217,7 +217,7 @@ window.ANIM = {
    "ready": "meridaltdiagram",
    "title": {
     "en": "Meridional Altitude Simulator",
-    "id": "Simulator Altitud Meridian"
+    "id": "Simulator Tinggi Benda Langit di Meridian"
    },
    "desc": "Shows the geometry for calculating the meridional altitude of objects.",
    "preview": "originals/classaction/animations/coordsmotion/meridaltdiagram.jpg",
@@ -256,7 +256,7 @@ window.ANIM = {
    "ready": "transitmovie",
    "title": {
     "en": "Union Seasons Demonstrator",
-    "id": "Demonstrator Musim Union"
+    "id": "Peraga Musim dari Bayangan Gedung"
    },
    "desc": "Demonstrates the changing declination of the sun with a time-lapse movie, which shows how the shadow of a building changes over the course of a year.",
    "preview": "originals/classaction/animations/coordsmotion/transitmovie.jpg",
@@ -269,7 +269,7 @@ window.ANIM = {
    "ready": "altazimuth",
    "title": {
     "en": "Azimuth/Altitude Demonstrator",
-    "id": "Demonstrator Azimut/Altitud"
+    "id": "Peraga Azimut dan Tinggi Benda Langit"
    },
    "desc": "Demonstrates the horizon coordinate system, where altitude and azimuth define an object's position in the sky.",
    "preview": "originals/classaction/animations/coordsmotion/altazimuth.jpg",
@@ -321,7 +321,7 @@ window.ANIM = {
    "ready": "longlat",
    "title": {
     "en": "Longitude/Latitude Demonstrator",
-    "id": "Demonstrator Bujur/Lintang"
+    "id": "Peraga Lintang dan Bujur"
    },
    "desc": "Demonstrates latitude and longitude with an interactive globe, providing an analogy to the celestial and horizon coordinate systems.",
    "preview": "originals/classaction/animations/coordsmotion/longlat.jpg",
@@ -334,7 +334,7 @@ window.ANIM = {
    "ready": "radecdemo",
    "title": {
     "en": "Celestial-Equatorial (RA/Dec) Demonstrator",
-    "id": "Demonstrator Ekuatorial-Langit (AR/Dek)"
+    "id": "Peraga Koordinat Ekuatorial (RA/Dec)"
    },
    "desc": "Demonstrates the celestial-equatorial (RA/dec) coordinate system, where declination and right ascension define an object's position on the celestial sphere.",
    "preview": "originals/classaction/animations/coordsmotion/radecdemo.jpg",
@@ -399,7 +399,7 @@ window.ANIM = {
    "ready": "horizon",
    "title": {
     "en": "Sun's Position on Horizon",
-    "id": "Posisi Matahari di Ufuk"
+    "id": "Arah Terbit dan Terbenam Matahari"
    },
    "desc": "Shows how the direction of the sun at sunrise or sunset changes over the course of the year.",
    "preview": "originals/classaction/animations/coordsmotion/horizon.jpg",
@@ -438,7 +438,7 @@ window.ANIM = {
    "ready": "ce_hc",
    "title": {
     "en": "Rotating Sky Explorer",
-    "id": "Penjelajah Langit Berputar"
+    "id": "Jelajah Perputaran Langit"
    },
    "desc": "Shows how the rotation of the earth leads to the apparent rotation of the sky, and how celestial sphere and horizon diagram representations of the sky are correlated.",
    "preview": "originals/naap/motion2/animations/ce_hc.jpg",
@@ -451,7 +451,7 @@ window.ANIM = {
    "ready": "daylighthoursexplorer",
    "title": {
     "en": "Daylight Hours Explorer",
-    "id": "Penjelajah Jam Siang"
+    "id": "Jelajah Durasi Siang"
    },
    "desc": "Shows the hours of daylight received during the year for an observer at a given latitude. This is an important factor contributing to the seasons.",
    "preview": "originals/classaction/animations/coordsmotion/daylighthoursexplorer.jpg",
@@ -464,7 +464,7 @@ window.ANIM = {
    "ready": "antipodesexplorer",
    "title": {
     "en": "Antipodes Explorer",
-    "id": "Penjelajah Antipoda"
+    "id": "Jelajah Antipode"
    },
    "desc": "Demonstrates antipodal points, which are points on opposite sides of the Earth from each other.",
    "preview": "originals/classaction/animations/coordsmotion/antipodesexplorer.jpg",
@@ -477,7 +477,7 @@ window.ANIM = {
    "ready": "siderealtimeandhourangledemo",
    "title": {
     "en": "Sidereal Time and Hour Angle Demonstrator",
-    "id": "Demonstrator Waktu Sideris dan Sudut Jam"
+    "id": "Peraga Waktu Sideris dan Sudut Jam"
    },
    "desc": "Shows how sidereal time and the hour angle of a star are related.",
    "preview": "originals/classaction/animations/200level/siderealTimeAndHourAngleDemo.jpg",
@@ -621,7 +621,7 @@ window.ANIM = {
    "ready": "phaseDemonstrator",
    "title": {
     "en": "Phase Positions Demonstrator",
-    "id": "Demonstrator Posisi Fase"
+    "id": "Peraga Posisi dan Fase Benda Langit"
    },
    "desc": "Demonstrates how planet and moon phases depend on orbital geometry. Users can drag two bodies around to see how the observed appearances change.",
    "preview": "originals/classaction/animations/lunarcycles/phaseDemonstrator.jpg",
@@ -816,7 +816,7 @@ window.ANIM = {
    "ready": "ellipsedemo",
    "title": {
     "en": "Eccentricity Demonstrator",
-    "id": "Demonstrator Eksentrisitas"
+    "id": "Peraga Eksentrisitas Elips"
    },
    "desc": "Demonstrates the parameters that define the eccentricity of an ellipse.",
    "preview": "originals/classaction/animations/renaissance/ellipsedemo.jpg",
@@ -881,7 +881,7 @@ window.ANIM = {
    "ready": "spectrum010",
    "title": {
     "en": "Spectrum Explorer",
-    "id": "Penjelajah Spektrum"
+    "id": "Jelajah Spektrum"
    },
    "desc": "Allows one to generate a variety of simulated spectra, depending on factors such as the type of source, luminosity class, spectral type, and individually selected elements.",
    "preview": "originals/classaction/animations/light/spectrum010.jpg",
@@ -907,7 +907,7 @@ window.ANIM = {
    "ready": "blackbody",
    "title": {
     "en": "Blackbody Curves and Filters Explorer",
-    "id": "Penjelajah Kurva Benda Hitam dan Filter"
+    "id": "Jelajah Kurva Benda Hitam dan Filter"
    },
    "desc": "Demonstrates how the blackbody spectrum varies with temperature. This explorer also shows how the relative intensities observed through different filters (a 'color index') can give an estimate of temperature.",
    "preview": "originals/naap/blackbody/animations/blackbody.jpg",
@@ -946,7 +946,7 @@ window.ANIM = {
    "ready": "threeviewsspectra",
    "title": {
     "en": "Three Views Spectrum Demonstrator",
-    "id": "Demonstrator Spektrum Tiga Pandangan"
+    "id": "Peraga Spektrum dari Tiga Pandangan"
    },
    "desc": "Demonstrates how different spectra can arise from a light bulb (a thermal source) and a cold, thin gas cloud. The spectrometer shows emission, absorption, or continuous spectra based on where the draggable telescope is pointed.",
    "preview": "originals/classaction/animations/light/threeviewsspectra.jpg",
@@ -959,7 +959,7 @@ window.ANIM = {
    "ready": "radialvelocitydemo",
    "title": {
     "en": "Extrasolar Planet Radial Velocity Demonstrator",
-    "id": "Demonstrator Kecepatan Radial Planet Luar Surya"
+    "id": "Peraga Kecepatan Radial Eksoplanet"
    },
    "desc": "Demonstrates how the spectrum of a star is shifted as it and its planet orbit their common center of mass.",
    "preview": "originals/classaction/animations/light/radialvelocitydemo.jpg",
@@ -972,7 +972,7 @@ window.ANIM = {
    "ready": "dopplershift",
    "title": {
     "en": "Doppler Shift Demonstrator",
-    "id": "Demonstrator Pergeseran Doppler"
+    "id": "Peraga Pergeseran Doppler"
    },
    "desc": "Shows circular waves expanding from a source. Movement of the source or observer affects the frequency of the waves seen by the observer, demonstrating doppler shift.",
    "preview": "originals/classaction/animations/light/dopplershift.jpg",
@@ -1011,7 +1011,7 @@ window.ANIM = {
    "ready": "snellslaw",
    "title": {
     "en": "Snell's Law Demonstrator",
-    "id": "Demonstrator Hukum Snell"
+    "id": "Peraga Hukum Snellius"
    },
    "desc": "Demonstrates Snell's Law, a formula that describes how light is refracted when it moves between different media.",
    "preview": "originals/classaction/animations/telescopes/snellslaw.jpg",
@@ -1050,7 +1050,7 @@ window.ANIM = {
    "ready": "stellarmag",
    "title": {
     "en": "Distance Modulus Explorer",
-    "id": "Penjelajah Modulus Jarak"
+    "id": "Jelajah Modulus Jarak"
    },
    "desc": "Shows how the distance modulus formula combines apparent and absolute magnitudes to give the distance to a star.",
    "preview": "originals/classaction/animations/stellarprops/stellarmag.jpg",
@@ -1128,7 +1128,7 @@ window.ANIM = {
    "ready": "hr-diagram",
    "title": {
     "en": "Hertzsprung-Russell Diagram Explorer",
-    "id": "Penjelajah Diagram Hertzsprung-Russell"
+    "id": "Jelajah Diagram Hertzsprung-Russell"
    },
    "desc": "Introduces the Hertzsprung-Russell Diagram, a plot showing the relationship between luminosity and temperature for stars.",
    "preview": "originals/naap/hr/animations/hrExplorer.jpg",
@@ -1258,7 +1258,7 @@ window.ANIM = {
    "ready": "solarsystemproperties",
    "title": {
     "en": "Solar System Properties Explorer",
-    "id": "Penjelajah Sifat Tata Surya"
+    "id": "Jelajah Sifat Planet di Tata Surya"
    },
    "desc": "Allows one to explore a set of histograms for characteristics like number of satellites, mass, orbital period, etc. for the terrestial and jovian planets, plus Pluto.",
    "preview": "originals/classaction/animations/solar/solarsystemproperties.jpg",
@@ -1453,7 +1453,7 @@ window.ANIM = {
    "ready": "parallax",
    "title": {
     "en": "Parallax Explorer",
-    "id": "Penjelajah Paralaks"
+    "id": "Jelajah Paralaks"
    },
    "desc": "Demonstrates the concept of parallax and how it can be used to determine distance using an analogy of a boat on a lake.",
    "preview": "originals/naap/distance/animations/parallaxExplorer.jpg",
@@ -1466,7 +1466,7 @@ window.ANIM = {
    "ready": "clusterFittingExplorer",
    "title": {
     "en": "HR Diagram Star Cluster Fitting Explorer",
-    "id": "Penjelajah Pencocokan Gugus Bintang Diagram HR"
+    "id": "Jelajah Jarak Gugus Bintang lewat Diagram HR"
    },
    "desc": "Allows determining the distance to a cluster by fitting the cluster's stars to the main sequence in an HR diagram.",
    "preview": "originals/naap/distance/animations/clusterFittingExplorer.jpg",
@@ -1479,7 +1479,7 @@ window.ANIM = {
    "ready": "snCurveExplorer",
    "title": {
     "en": "Supernova Light Curve Fitting Explorer",
-    "id": "Penjelajah Pencocokan Kurva Cahaya Supernova"
+    "id": "Jelajah Jarak Supernova lewat Kurva Cahaya"
    },
    "desc": "Allows determining the distance to a supernova by fitting observations to a theoretical Type Ia curve.",
    "preview": "originals/naap/distance/animations/snCurveExplorer.jpg",
@@ -1492,7 +1492,7 @@ window.ANIM = {
    "ready": "habitable-zone",
    "title": {
     "en": "Circumstellar Habitable Zone Simulator",
-    "id": "Simulator Zona Layak Huni Sekitar Bintang"
+    "id": "Simulator Zona Laik Huni di Sekitar Bintang"
    },
    "desc": "Demonstrates location and evolution of the stellar habitable zone, which is the region around a star where surface water may exist on a earth like planet.",
    "preview": "originals/naap/habitablezones/animations/stellarHabitableZone.jpg",
@@ -1505,7 +1505,7 @@ window.ANIM = {
    "ready": "milkyWayHabitability",
    "title": {
     "en": "Milky Way Habitability Explorer",
-    "id": "Penjelajah Kelayakhunian Bima Sakti"
+    "id": "Jelajah Zona Laik Huni di Bima Sakti"
    },
    "desc": "Shows how two factors important to life – metallicity and extinction risk – vary throughout the Milky Way Galaxy.",
    "preview": "originals/naap/habitablezones/animations/milkyWayHabitability.jpg",
@@ -1557,7 +1557,7 @@ window.ANIM = {
        "swf": "originals/classaction/animations/intro/smallangledemo.swf",
        "title": {
         "en": "Small-Angle Approximation Demonstrator",
-        "id": "Demonstrator Aproksimasi Sudut Kecil"
+        "id": "Peraga Sudut Kecil"
        },
        "desc": "Shows how small angles can be approximated.",
        "ready": "small-angle",
@@ -1607,7 +1607,7 @@ window.ANIM = {
        "swf": "originals/classaction/animations/coordsmotion/meridaltdiagram.swf",
        "title": {
         "en": "Meridional Altitude Simulator",
-        "id": "Simulator Altitud Meridian"
+        "id": "Simulator Tinggi Benda Langit di Meridian"
        },
        "desc": "Shows the geometry for calculating the meridional altitude of objects.",
        "ready": "meridaltdiagram",
@@ -1649,7 +1649,7 @@ window.ANIM = {
        "swf": "originals/classaction/animations/coordsmotion/transitmovie.swf",
        "title": {
         "en": "Union Seasons Demonstrator",
-        "id": "Demonstrator Musim Union"
+        "id": "Peraga Musim dari Bayangan Gedung"
        },
        "desc": "Demonstrates the changing declination of the sun with a time-lapse movie, which shows how the shadow of a building changes over the course of a year.",
        "ready": "transitmovie",
@@ -1663,7 +1663,7 @@ window.ANIM = {
        "swf": "originals/classaction/animations/coordsmotion/altazimuth.swf",
        "title": {
         "en": "Azimuth/Altitude Demonstrator",
-        "id": "Demonstrator Azimut/Altitud"
+        "id": "Peraga Azimut dan Tinggi Benda Langit"
        },
        "desc": "Demonstrates the horizon coordinate system, where altitude and azimuth define an object's position in the sky.",
        "ready": "altazimuth",
@@ -1719,7 +1719,7 @@ window.ANIM = {
        "swf": "originals/classaction/animations/coordsmotion/longlat.swf",
        "title": {
         "en": "Longitude/Latitude Demonstrator",
-        "id": "Demonstrator Bujur/Lintang"
+        "id": "Peraga Lintang dan Bujur"
        },
        "desc": "Demonstrates latitude and longitude with an interactive globe, providing an analogy to the celestial and horizon coordinate systems.",
        "ready": "longlat",
@@ -1733,7 +1733,7 @@ window.ANIM = {
        "swf": "originals/classaction/animations/coordsmotion/radecdemo.swf",
        "title": {
         "en": "Celestial-Equatorial (RA/Dec) Demonstrator",
-        "id": "Demonstrator Ekuatorial-Langit (AR/Dek)"
+        "id": "Peraga Koordinat Ekuatorial (RA/Dec)"
        },
        "desc": "Demonstrates the celestial-equatorial (RA/dec) coordinate system, where declination and right ascension define an object's position on the celestial sphere.",
        "ready": "radecdemo",
@@ -1775,7 +1775,7 @@ window.ANIM = {
        "swf": "originals/classaction/animations/coordsmotion/sunmotions.swf",
        "title": {
         "en": "Sun Motions Demonstrator",
-        "id": "Demonstrator Gerak Matahari"
+        "id": "Peraga Gerak Matahari"
        },
        "desc": "Models the motions of the sun in the sky using a horizon diagram, demonstrating daily and seasonal changes in the sun's position.",
        "ready": "sun-motions",
@@ -1804,7 +1804,7 @@ window.ANIM = {
        "swf": "originals/classaction/animations/coordsmotion/horizon.swf",
        "title": {
         "en": "Sun's Position on Horizon",
-        "id": "Posisi Matahari di Ufuk"
+        "id": "Arah Terbit dan Terbenam Matahari"
        },
        "desc": "Shows how the direction of the sun at sunrise or sunset changes over the course of the year.",
        "ready": "horizon",
@@ -1862,7 +1862,7 @@ window.ANIM = {
        "swf": "originals/classaction/animations/coordsmotion/daylighthoursexplorer.swf",
        "title": {
         "en": "Daylight Hours Explorer",
-        "id": "Penjelajah Jam Siang"
+        "id": "Jelajah Durasi Siang"
        },
        "desc": "Shows the hours of daylight received during the year for an observer at a given latitude. This is an important factor contributing to the seasons.",
        "ready": "daylighthoursexplorer",
@@ -1876,7 +1876,7 @@ window.ANIM = {
        "swf": "originals/classaction/animations/coordsmotion/antipodesexplorer.swf",
        "title": {
         "en": "Antipodes Explorer",
-        "id": "Penjelajah Antipoda"
+        "id": "Jelajah Antipode"
        },
        "desc": "Demonstrates antipodal points, which are points on opposite sides of the Earth from each other.",
        "ready": "antipodesexplorer",
@@ -1890,7 +1890,7 @@ window.ANIM = {
        "swf": "originals/classaction/animations/200level/siderealTimeAndHourAngleDemo.swf",
        "title": {
         "en": "Sidereal Time and Hour Angle Demonstrator",
-        "id": "Demonstrator Waktu Sideris dan Sudut Jam"
+        "id": "Peraga Waktu Sideris dan Sudut Jam"
        },
        "desc": "Shows how sidereal time and the hour angle of a star are related.",
        "ready": "siderealtimeandhourangledemo",
@@ -2055,7 +2055,7 @@ window.ANIM = {
        "swf": "originals/classaction/animations/lunarcycles/phaseDemonstrator.swf",
        "title": {
         "en": "Phase Positions Demonstrator",
-        "id": "Demonstrator Posisi Fase"
+        "id": "Peraga Posisi dan Fase Benda Langit"
        },
        "desc": "Demonstrates how planet and moon phases depend on orbital geometry. Users can drag two bodies around to see how the observed appearances change.",
        "ready": "phaseDemonstrator",
@@ -2277,7 +2277,7 @@ window.ANIM = {
        "swf": "originals/classaction/animations/renaissance/ellipsedemo.swf",
        "title": {
         "en": "Eccentricity Demonstrator",
-        "id": "Demonstrator Eksentrisitas"
+        "id": "Peraga Eksentrisitas Elips"
        },
        "desc": "Demonstrates the parameters that define the eccentricity of an ellipse.",
        "ready": "ellipsedemo",
@@ -2355,7 +2355,7 @@ window.ANIM = {
        "swf": "originals/classaction/animations/light/spectrum010.swf",
        "title": {
         "en": "Spectrum Explorer",
-        "id": "Penjelajah Spektrum"
+        "id": "Jelajah Spektrum"
        },
        "desc": "Allows one to generate a variety of simulated spectra, depending on factors such as the type of source, luminosity class, spectral type, and individually selected elements.",
        "ready": "spectrum010",
@@ -2428,7 +2428,7 @@ window.ANIM = {
        "swf": "originals/classaction/animations/light/threeviewsspectra.swf",
        "title": {
         "en": "Three Views Spectrum Demonstrator",
-        "id": "Demonstrator Spektrum Tiga Pandangan"
+        "id": "Peraga Spektrum dari Tiga Pandangan"
        },
        "desc": "Demonstrates how different spectra can arise from a light bulb (a thermal source) and a cold, thin gas cloud. The spectrometer shows emission, absorption, or continuous spectra based on where the draggable telescope is pointed.",
        "ready": "threeviewsspectra",
@@ -2442,7 +2442,7 @@ window.ANIM = {
        "swf": "originals/classaction/animations/light/radialvelocitydemo.swf",
        "title": {
         "en": "Extrasolar Planet Radial Velocity Demonstrator",
-        "id": "Demonstrator Kecepatan Radial Planet Luar Surya"
+        "id": "Peraga Kecepatan Radial Eksoplanet"
        },
        "desc": "Demonstrates how the spectrum of a star is shifted as it and its planet orbit their common center of mass.",
        "ready": "radialvelocitydemo",
@@ -2456,7 +2456,7 @@ window.ANIM = {
        "swf": "originals/classaction/animations/light/dopplershift.swf",
        "title": {
         "en": "Doppler Shift Demonstrator",
-        "id": "Demonstrator Pergeseran Doppler"
+        "id": "Peraga Pergeseran Doppler"
        },
        "desc": "Shows circular waves expanding from a source. Movement of the source or observer affects the frequency of the waves seen by the observer, demonstrating doppler shift.",
        "ready": "dopplershift",
@@ -2506,7 +2506,7 @@ window.ANIM = {
        "swf": "originals/classaction/animations/telescopes/snellslaw.swf",
        "title": {
         "en": "Snell's Law Demonstrator",
-        "id": "Demonstrator Hukum Snell"
+        "id": "Peraga Hukum Snellius"
        },
        "desc": "Demonstrates Snell's Law, a formula that describes how light is refracted when it moves between different media.",
        "ready": "snellslaw",
@@ -2564,7 +2564,7 @@ window.ANIM = {
        "swf": "originals/classaction/animations/stellarprops/stellarmag.swf",
        "title": {
         "en": "Distance Modulus Explorer",
-        "id": "Penjelajah Modulus Jarak"
+        "id": "Jelajah Modulus Jarak"
        },
        "desc": "Shows how the distance modulus formula combines apparent and absolute magnitudes to give the distance to a star.",
        "ready": "stellarmag",
@@ -2649,7 +2649,7 @@ window.ANIM = {
        "swf": "originals/classaction/animations/stellarprops/hrexplorer.swf",
        "title": {
         "en": "HR Explorer (NAAP)",
-        "id": "Penjelajah HR (NAAP)"
+        "id": "Jelajah Diagram HR (NAAP)"
        },
        "desc": "Introduces the Hertzsprung-Russell Diagram, a plot showing the relationship between luminosity and temperature for stars.",
        "ready": "hr-diagram",
@@ -2823,7 +2823,7 @@ window.ANIM = {
        "swf": "originals/classaction/animations/solar/solarsystemproperties.swf",
        "title": {
         "en": "Solar System Properties Explorer",
-        "id": "Penjelajah Sifat Tata Surya"
+        "id": "Jelajah Sifat Planet di Tata Surya"
        },
        "desc": "Allows one to explore a set of histograms for characteristics like number of satellites, mass, orbital period, etc. for the terrestial and jovian planets, plus Pluto.",
        "ready": "solarsystemproperties",
@@ -2888,7 +2888,7 @@ window.ANIM = {
        "swf": "originals/classaction/animations/light/radialvelocitydemo.swf",
        "title": {
         "en": "Extrasolar Planet Radial Velocity Demonstrator",
-        "id": "Demonstrator Kecepatan Radial Planet Luar Surya"
+        "id": "Peraga Kecepatan Radial Eksoplanet"
        },
        "desc": "Demonstrates how the spectrum of a star is shifted as it and its planet orbit their common center of mass.",
        "ready": "radialvelocitydemo",
@@ -2918,7 +2918,7 @@ window.ANIM = {
        "swf": "originals/classaction/animations/light/dopplershift.swf",
        "title": {
         "en": "Doppler Shift Demonstrator",
-        "id": "Demonstrator Pergeseran Doppler"
+        "id": "Peraga Pergeseran Doppler"
        },
        "desc": "Shows circular waves expanding from a source. Movement of the source or observer affects the frequency of the waves seen by the observer, demonstrating doppler shift.",
        "ready": "dopplershift",
@@ -3021,7 +3021,7 @@ window.ANIM = {
        "swf": "originals/classaction/animations/200level/siderealTimeAndHourAngleDemo.swf",
        "title": {
         "en": "Sidereal Time and Hour Angle Demonstrator",
-        "id": "Demonstrator Waktu Sideris dan Sudut Jam"
+        "id": "Peraga Waktu Sideris dan Sudut Jam"
        },
        "desc": "Shows how sidereal time and the hour angle of a star are related.",
        "ready": "siderealtimeandhourangledemo",
@@ -3111,7 +3111,7 @@ window.ANIM = {
        "swf": "originals/naap/motion2/animations/ce_hc.swf",
        "title": {
         "en": "Rotating Sky Explorer",
-        "id": "Penjelajah Langit Berputar"
+        "id": "Jelajah Perputaran Langit"
        },
        "desc": "Shows how the rotation of the earth leads to the apparent rotation of the sky, and how celestial sphere and horizon diagram representations of the sky are correlated.",
        "ready": "ce_hc",
@@ -3241,7 +3241,7 @@ window.ANIM = {
        "swf": "originals/naap/blackbody/animations/blackbody.swf",
        "title": {
         "en": "Blackbody Curves and Filters Explorer",
-        "id": "Penjelajah Kurva Benda Hitam dan Filter"
+        "id": "Jelajah Kurva Benda Hitam dan Filter"
        },
        "desc": "Demonstrates how the blackbody spectrum varies with temperature. This explorer also shows how the relative intensities observed through different filters (a 'color index') can give an estimate of temperature.",
        "ready": "blackbody",
@@ -3299,7 +3299,7 @@ window.ANIM = {
        "swf": "originals/naap/hr/animations/hrExplorer.swf",
        "title": {
         "en": "Hertzsprung-Russell Diagram Explorer",
-        "id": "Penjelajah Diagram Hertzsprung-Russell"
+        "id": "Jelajah Diagram Hertzsprung-Russell"
        },
        "desc": "Introduces the Hertzsprung-Russell Diagram, a plot showing the relationship between luminosity and temperature for stars.",
        "ready": "hr-diagram",
@@ -3479,7 +3479,7 @@ window.ANIM = {
        "swf": "originals/naap/distance/animations/parallaxExplorer.swf",
        "title": {
         "en": "Parallax Explorer",
-        "id": "Penjelajah Paralaks"
+        "id": "Jelajah Paralaks"
        },
        "desc": "Demonstrates the concept of parallax and how it can be used to determine distance using an analogy of a boat on a lake.",
        "ready": "parallax",
@@ -3507,7 +3507,7 @@ window.ANIM = {
        "swf": "originals/naap/distance/animations/clusterFittingExplorer.swf",
        "title": {
         "en": "HR Diagram Star Cluster Fitting Explorer",
-        "id": "Penjelajah Pencocokan Gugus Bintang Diagram HR"
+        "id": "Jelajah Jarak Gugus Bintang lewat Diagram HR"
        },
        "desc": "Allows determining the distance to a cluster by fitting the cluster's stars to the main sequence in an HR diagram.",
        "ready": "clusterFittingExplorer",
@@ -3521,7 +3521,7 @@ window.ANIM = {
        "swf": "originals/naap/distance/animations/snCurveExplorer.swf",
        "title": {
         "en": "Supernova Light Curve Fitting Explorer",
-        "id": "Penjelajah Pencocokan Kurva Cahaya Supernova"
+        "id": "Jelajah Jarak Supernova lewat Kurva Cahaya"
        },
        "desc": "Allows determining the distance to a supernova by fitting observations to a theoretical Type Ia curve.",
        "ready": "snCurveExplorer",
@@ -3532,7 +3532,7 @@ window.ANIM = {
     {
      "title": {
       "en": "Habitable Zones",
-      "id": "Zona Layak Huni"
+      "id": "Zona Laik Huni"
      },
      "items": [
       {
@@ -3543,7 +3543,7 @@ window.ANIM = {
        "swf": "originals/naap/habitablezones/animations/stellarHabitableZone.swf",
        "title": {
         "en": "Circumstellar Habitable Zone Simulator",
-        "id": "Simulator Zona Layak Huni Sekitar Bintang"
+        "id": "Simulator Zona Laik Huni di Sekitar Bintang"
        },
        "desc": "Demonstrates location and evolution of the stellar habitable zone, which is the region around a star where surface water may exist on a earth like planet.",
        "ready": "habitable-zone",
@@ -3557,7 +3557,7 @@ window.ANIM = {
        "swf": "originals/naap/habitablezones/animations/milkyWayHabitability.swf",
        "title": {
         "en": "Milky Way Habitability Explorer",
-        "id": "Penjelajah Kelayakhunian Bima Sakti"
+        "id": "Jelajah Zona Laik Huni di Bima Sakti"
        },
        "desc": "Shows how two factors important to life – metallicity and extinction risk – vary throughout the Milky Way Galaxy.",
        "ready": "milkyWayHabitability",
