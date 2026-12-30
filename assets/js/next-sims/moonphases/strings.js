@@ -17,7 +17,7 @@ const MoonphasesStrings = Next.strings({
 
     // views and numbers
     second:  { name: "View of Moon", help: "The Moon as it looks from where the pink arrow starts, with north up. In the real sky it can look tilted or lie on its side, as it often does from Indonesia." },
-    numbers: { help: "A phase is a name for how much of the Moon’s lit half you can see: at a “quarter” you see half of it, and “gibbous” means more than half. From Earth, “waxing” means growing, “waning” shrinking, and at a “quarter” the Moon has gone one or three quarters of its way round since new moon." },
+    numbers: { help: "A phase is a name for how much of the Moon’s lit half you can see: half of it at a “quarter”, and more when it is “gibbous”. From Earth, “waxing” means growing, “waning” shrinking, and a “quarter” is a quarter of an orbit away from new moon." },
     phase: "Phase", lit: "Lit part of the disc", dayOfYear: "Day of the year",
     phases: ["New Moon", "Waxing Crescent", "First Quarter", "Waxing Gibbous", "Full Moon", "Waning Gibbous", "Third Quarter", "Waning Crescent"],
     why: { you: "You", sunlight: "Sunlight", unseen: "How can you work it out?", asks: ["Why dark?", "Why a crescent?", "Why half?", "Why more than half?", "Why full?"], help: "The Moon, enlarged and seen from above, with a pink edge round the half that faces you. Of that half, you see only the part that is lit." },
@@ -46,7 +46,7 @@ const MoonphasesStrings = Next.strings({
 
     sun:   { name: "Matahari", help: "Setiap saat, Matahari menerangi separuh Bumi dan separuh Bulan. Ukuran dan jarak pada gambar ini tidak sesuai skala." },
     earth: { name: "Bumi", help: "Bumi dilihat dari atas kutub utaranya. Bumi mengelilingi Matahari sekali dalam setahun dan berputar pada porosnya sekali dalam sehari." },
-    moon:  { name: "Bulan", cue: "Seret Bulan", help: "Bulan mengelilingi Bumi dalam waktu sekitar empat minggu, dan waktu ikut berubah saat Anda menyeret Bulan atau menekan bagian mana pun pada orbitnya. Fase Bulan bukan akibat bayangan Bumi: bayangan itu hampir tidak pernah mengenai Bulan." },
+    moon:  { name: "Bulan", cue: "Seret Bulan", help: "Bulan mengelilingi Bumi dalam waktu sekitar empat minggu, dan waktu ikut berubah saat Bulan diseret atau orbitnya ditekan di mana saja. Fase Bulan bukan akibat bayangan Bumi: bayangan itu hampir tidak pernah mengenai Bulan." },
     eye:   { name: "", help: "Anda berada di sini, di suatu tempat di antariksa. Seret ikon mata ini, atau tekan di mana saja pada gambar, untuk melihat dari tempat lain." },
 
     day:   { name: "Hari dalam sebulan", now: "Hari ke-{x}", of: "{a} dari {b}", help: "Selang waktu dari satu purnama ke purnama berikutnya. Di sini lamanya 28 hari. Sebenarnya, selang waktu itu 29,5 hari." },
@@ -56,7 +56,7 @@ const MoonphasesStrings = Next.strings({
     shown: { name: "Tampilan Bulan", help: "Sembunyikan gambar Bulan, perkirakan sendiri bentuknya, lalu tampilkan lagi." },
 
     second:  { name: "Tampilan Bulan", help: "Bulan dilihat dari pangkal panah merah muda, dengan arah utara di atas. Di langit yang sebenarnya, Bulan bisa tampak miring atau rebah, seperti yang sering terlihat dari Indonesia." },
-    numbers: { help: "Fase menyatakan seberapa besar bagian terang Bulan yang terlihat: pada fase “separuh”, yang terlihat hanya separuhnya, dan “cembung” berarti lebih dari separuh. Dilihat dari Bumi, “awal” dalam nama fase berarti bagian yang terlihat sedang membesar, “akhir” berarti sedang mengecil, dan fase “separuh” terjadi saat Bulan sudah menempuh seperempat atau tiga perempat perjalanannya mengelilingi Bumi sejak bulan baru." },
+    numbers: { help: "Fase menyatakan seberapa banyak dari separuh Bulan yang terang dapat Anda lihat: setengahnya pada fase “separuh”, dan lebih dari itu pada fase “cembung”. Dilihat dari Bumi, “awal” berarti membesar, “akhir” berarti mengecil, dan pada fase “separuh” Bulan berjarak seperempat orbit dari posisi bulan baru." },
     phase: "Fase", lit: "Bagian terang piringan Bulan", dayOfYear: "Hari dalam setahun",
     phases: ["Bulan Baru", "Sabit Awal", "Separuh Awal", "Cembung Awal", "Purnama", "Cembung Akhir", "Separuh Akhir", "Sabit Akhir"],
     why: { you: "Anda", sunlight: "Sinar Matahari", unseen: "Bagaimana memperkirakan bentuk Bulan?", asks: ["Mengapa gelap?", "Mengapa sabit?", "Mengapa separuh?", "Mengapa lebih dari separuh?", "Mengapa purnama?"], help: "Gambar Bulan yang diperbesar dan dilihat dari atas, dengan tepi merah muda pada separuh yang menghadap Anda. Dari separuh itu, hanya bagian terangnya yang terlihat." },
