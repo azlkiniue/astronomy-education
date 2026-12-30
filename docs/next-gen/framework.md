@@ -221,7 +221,7 @@ It takes about half a minute for one sim. [`tests/browser/sims.test.js`](../../t
 - that every box is wide enough for its longest number (S39)
 - that a number typed straight after a press in its box takes the place of the old one, with a mouse and with a finger
 - that the picture and the panel stay in view while the page scrolls, and never lie over anything else on the page
-- that the question of a Challenge is on show when it is asked and after Next, and the Challenge's card after "Back to Explore", wherever the page was scrolled to. When it is on show already, the page has to stay where it is
+- that the question of a Challenge is on show when it is asked and after Next, and the Challenge's card after "Back to Explore", wherever the page was scrolled to. When it is on show already, the page has to stay where it is, and a page that glides there has to go straight there
 - that [every value the Original's controls allowed](../inventory/README.md#the-values-of-a-control) can still be set
 - numbers (S33), contrast (S38), sideways scrolling (S39), touch areas (S40) and text size (S41)
 - that everything stands where it stood after the window had another size for a while, as when a tablet is turned
@@ -235,7 +235,7 @@ What it can't see:
 - **A shape that is filled**, such as a planet: only lines, signs and the edges of controls are held to 3:1.
 - **A number in words**, or one that is wrong in both languages.
 
-After changing one of these checks, run `npm run check:planted`. It plants 45 mistakes one at a time, and sees that the right check finds each one, in both browsers. It also plants a link that wraps, which is fine and has to pass. It takes one to two minutes. On a busy Mac, WebKit sometimes gets stuck. After 150 seconds the page is then opened once more in a new browser, and the output says `webkit broke`. If that fails too, run it again with less going on: `npm run check:planted -- S38` plants only the mistakes that have S38 in their name. Keep the Mac's display on. While it is off, WebKit puts every press of the mouse in the wrong place.
+After changing one of these checks, run `npm run check:planted`. It plants 46 mistakes one at a time, and sees that the right check finds each one, in both browsers. It also plants a link that wraps, which is fine and has to pass. It takes one to two minutes. On a busy Mac, WebKit sometimes gets stuck. After 150 seconds the page is then opened once more in a new browser, and the output says `webkit broke`. If that fails too, run it again with less going on: `npm run check:planted -- S38` plants only the mistakes that have S38 in their name. Keep the Mac's display on. While it is off, WebKit puts every press of the mouse in the wrong place.
 
 ### The test sims
 

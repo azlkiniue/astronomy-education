@@ -61,6 +61,7 @@ const mistakes = [
   ["a question stays above the window", ASKS, /the question of "put" is \d+ px above the window/, [[PAGE, 'e.scrollIntoView({ block: "nearest", behavior: glide() });', ""]]],
   ["a question stays behind the picture on a phone", ASKS, /the question of "put" is behind the picture .*\(360 × 640/, [[PAGE, "b.left < c.right ? c.height : 0", "b.left < c.right ? 0 : 0"]]],
   ["the page moves though the question is on show", ASKS, /the question of "\w+" was on show, and still the page jumps/, [[PAGE, 'e.focus({ preventScroll: true });\n        const b', 'e.focus({ preventScroll: true }); e.scrollIntoView({ block: "center" });\n        const b']]],
+  ["the browser moves the page while it glides to a question", ASKS, /on the way to the question of "see" the page goes \d+ px too far first/, [[CSS, "html, .side { overflow-anchor: none; }", ""]]],
 
   ["a button is too low (S40)", TOUCH, /× 3\d px: reset/, style(".reset { min-height: 2.2rem; height: 2.2rem; }")],
   ["a link in a paragraph is too low (S40)", TOUCH, /"UNL"/, [[MOON + "strings.js", 'about: "<p>Half of', 'about: "<p><a href=\\"https://astro.unl.edu\\">UNL</a> Half of'], [CSS, ".aboutbody a { position: relative; padding-block: .75rem; }", ""]]],
