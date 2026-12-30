@@ -17,7 +17,7 @@ const MoonphasesStrings = Next.strings({
 
     // views and numbers
     second:  { name: "View of Moon", help: "The Moon as it looks from where the pink arrow starts, with north up. In the real sky it can look tilted or lie on its side, as it often does from Indonesia." },
-    numbers: { help: "A phase is a name for how much of the Moon’s lit half you can see: “waxing” means growing, “waning” shrinking, and “gibbous” more than half. At a “quarter” you see half: the Moon has gone a quarter of its way round Earth since new or full moon." },
+    numbers: { help: "A phase is a name for how much of the Moon’s lit half you can see: at a “quarter” you see half of it, and “gibbous” means more than half. From Earth, “waxing” means growing, “waning” shrinking, and at a “quarter” the Moon has gone one or three quarters of its way round since new moon." },
     phase: "Phase", lit: "Lit part of the disc", dayOfYear: "Day of the year",
     phases: ["New Moon", "Waxing Crescent", "First Quarter", "Waxing Gibbous", "Full Moon", "Waning Gibbous", "Third Quarter", "Waning Crescent"],
     why: { you: "You", sunlight: "Sunlight", unseen: "How can you work it out?", asks: ["Why dark?", "Why a crescent?", "Why half?", "Why more than half?", "Why full?"], help: "The Moon, enlarged and seen from above, with a pink edge round the half that faces you. Of that half, you see only the part that is lit." },
@@ -56,7 +56,7 @@ const MoonphasesStrings = Next.strings({
     shown: { name: "Tampilan Bulan", help: "Sembunyikan gambar Bulan, perkirakan sendiri bentuknya, lalu tampilkan lagi." },
 
     second:  { name: "Tampilan Bulan", help: "Bulan dilihat dari pangkal panah merah muda, dengan arah utara di atas. Di langit yang sebenarnya, Bulan bisa tampak miring atau rebah, seperti yang sering terlihat dari Indonesia." },
-    numbers: { help: "Fase menyatakan seberapa besar bagian terang Bulan yang terlihat: dalam nama fase, “awal” berarti bagian itu sedang membesar, “akhir” sedang mengecil, dan “cembung” lebih dari separuh. Pada fase “separuh”, yang terlihat hanya separuhnya, yaitu saat Bulan sudah menempuh seperempat perjalanannya mengelilingi Bumi sejak bulan baru atau purnama." },
+    numbers: { help: "Fase menyatakan seberapa besar bagian terang Bulan yang terlihat: pada fase “separuh”, yang terlihat hanya separuhnya, dan “cembung” berarti lebih dari separuh. Dilihat dari Bumi, “awal” dalam nama fase berarti bagian yang terlihat sedang membesar, “akhir” berarti sedang mengecil, dan fase “separuh” terjadi saat Bulan sudah menempuh seperempat atau tiga perempat perjalanannya mengelilingi Bumi sejak bulan baru." },
     phase: "Fase", lit: "Bagian terang piringan Bulan", dayOfYear: "Hari dalam setahun",
     phases: ["Bulan Baru", "Sabit Awal", "Separuh Awal", "Cembung Awal", "Purnama", "Cembung Akhir", "Separuh Akhir", "Sabit Akhir"],
     why: { you: "Anda", sunlight: "Sinar Matahari", unseen: "Bagaimana memperkirakan bentuk Bulan?", asks: ["Mengapa gelap?", "Mengapa sabit?", "Mengapa separuh?", "Mengapa lebih dari separuh?", "Mengapa purnama?"], help: "Gambar Bulan yang diperbesar dan dilihat dari atas, dengan tepi merah muda pada separuh yang menghadap Anda. Dari separuh itu, hanya bagian terangnya yang terlihat." },
